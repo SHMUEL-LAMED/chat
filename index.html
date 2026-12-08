@@ -849,7 +849,7 @@ function attachmentType(a) {
 // נטפרי חוסם או מעכב וידאו ושמע שמגיעים מהרשת, אבל מעביר טקסט.
 // לכן וידאו ושמע יורדים כחלקים של JSON עם base64 (עד 4MB כל חלק, 4 במקביל, 3 ניסיונות לכל חלק),
 // והקובץ נבנה מחדש בתוך הדפדפן. אם השרת לא תומך במצב הזה, חוזרים להורדה הרגילה.
-const B64_STEP = 4 * 1024 * 1024;
+const B64_STEP = 2 * 1024 * 1024, B64_PAR = 8;
 const fromB64 = (s) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 async function b64Part(base, offset) {
   let last;
@@ -865,28 +865,53 @@ async function b64Part(base, offset) {
   }
   throw last || new Error("אין חיבור לשרת הקבצים. נסה שוב.");
 }
-async function b64Blob(base, a, onProgress) {
+// האם הסרטון בנוי כך שאפשר להתחיל לנגן לפני שכולו ירד (moov לפני mdat)
+function moovFirst(u) {
+  for (let o = 0; o + 8 <= u.length && o < 64 * 1024 * 1024;) {
+    const size = ((u[o] << 24) >>> 0) + (u[o + 1] << 16) + (u[o + 2] << 8) + u[o + 3];
+    const type = String.fromCharCode(u[o + 4], u[o + 5], u[o + 6], u[o + 7]);
+    if (type === "moov") return true;
+    if (type === "mdat") return false;
+    if (size < 8) return false;
+    o += size;
+  }
+  return false;
+}
+async function b64Blob(base, a, onProgress, onEarly) {
   const first = await b64Part(base, 0);
   if (!first) throw new Error("הקובץ ריק");
   const total = Math.min(first.total || first.size, MAX_FILE), parts = [fromB64(first.data)];
-  const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
-  let done = 1;
-  if (onProgress) onProgress(done, offsets.length + 1);
-  for (let i = 0; i < offsets.length; i += 4) {
-    const got = await Promise.all(offsets.slice(i, i + 4).map((o) => b64Part(base, o)));
-    for (const g of got) { if (g) parts.push(fromB64(g.data)); done++; }
-    if (onProgress) onProgress(done, offsets.length + 1);
-  }
   const type = attachmentType({ name: a.name, type: first.type }) || attachmentType(a);
-  const b = new Blob(parts, { type });
+  const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
+  const n = offsets.length + 1;
+  let done = 1, early = !!onEarly && offsets.length >= 2 && /^video\//.test(type) && moovFirst(parts[0]);
+  if (onProgress) onProgress(done, n);
+  // התחלה מוקדמת: כשיש כבר את תחילת הסרטון ברצף (בערך 6MB), מתחילים לנגן ממנו, ומחליפים לקובץ המלא כשהוא מוכן
+  const tryEarly = () => {
+    if (!early) return;
+    let k = 0; while (k < offsets.length && rest[k]) k++;
+    if ((k + 1) * B64_STEP >= Math.min(6 * 1024 * 1024, total)) { early = false; onEarly(URL.createObjectURL(new Blob([parts[0], ...rest.slice(0, k)], { type }))); }
+  };
+  // 8 חלקים של 2MB במקביל, וכל חלק נכנס למקומו; החלקים הראשונים יורדים קודם
+  const rest = new Array(offsets.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(B64_PAR, offsets.length) }, async () => {
+    while (next < offsets.length) {
+      const i = next++, g = await b64Part(base, offsets[i]);
+      rest[i] = g ? fromB64(g.data) : new Uint8Array(0); done++;
+      if (onProgress) onProgress(done, n);
+      tryEarly();
+    }
+  }));
+  const b = new Blob([parts[0], ...rest], { type });
   return { url: URL.createObjectURL(b), type: b.type, blob: b };
 }
-function blobOf(a, onProgress) {
+function blobOf(a, onProgress, onEarly) {
   if (!st.blobs.has(a.ref)) {
     const p = (async () => {
       if (/^(video|audio)\//.test(attachmentType(a))) {
         const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
-        try { return await b64Blob(base, a, onProgress); } catch (e) { console.warn("b64 download failed, falling back", e); }
+        try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) { console.warn("b64 download failed, falling back", e); }
       }
       const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
       const parts = [], step = 4*1024*1024, ranged = /^video\//.test(attachmentType(a));
@@ -1460,13 +1485,29 @@ function attEl(a) {
   b.onclick = media ? async () => {
     try {
       b.disabled = true; const lbl = b.querySelector("span"), orig = lbl.textContent; lbl.textContent = "טוען…";
-      const r = await blobOf(a, (d, n) => { lbl.textContent = n > 1 ? "טוען… " + Math.round((d / n) * 100) + "%" : "טוען…"; });
-      lbl.textContent = orig;
       const wrap = el("div"), p = el(media[1]), d = el("button","file"), status = el("div");
+      p.controls = true; p.preload = "auto"; p.playsInline = true; p.setAttribute("aria-label",a.name);
+      let earlyUrl = "", full = false;
+      p.addEventListener("error", () => { if (full || !earlyUrl) status.textContent = "לא ניתן לנגן את הקובץ בדפדפן. אפשר להוריד אותו."; });
+      // מתחילים לנגן מתחילת הסרטון כבר כשהיא הגיעה, וממשיכים להוריד את השאר ברקע
+      const onEarly = (url) => {
+        earlyUrl = url; lbl.textContent = orig; b.replaceWith(wrap); wrap.append(p, status);
+        status.className = "stt"; status.textContent = "ממשיך לטעון את שאר הסרטון…";
+        p.src = url; p.play().catch(() => {});
+      };
+      const r = await blobOf(a, (d2, n) => { const pc = n > 1 ? Math.round((d2 / n) * 100) + "%" : ""; if (earlyUrl) status.textContent = "ממשיך לטעון את שאר הסרטון… " + pc; else lbl.textContent = "טוען… " + pc; }, onEarly);
+      full = true;
       d.type = "button"; d.append(icon("file"),el("span","","הורדת " + a.name)); d.onclick = () => saveAs(r.url,a.name);
-      p.controls = true; p.preload = "metadata"; p.playsInline = true; p.setAttribute("aria-label",a.name);
-      p.addEventListener("error", () => { status.textContent = "לא ניתן לנגן את הקובץ בדפדפן. אפשר להוריד אותו."; });
-      wrap.append(p,status,d); b.replaceWith(wrap); p.src = r.url; p.play().catch(() => {});
+      if (earlyUrl) {
+        // מעבר לקובץ המלא מאותה נקודה, בלי לעצור את הנגינה
+        const at = p.currentTime, playing = !p.paused && !p.ended;
+        status.textContent = "";
+        p.addEventListener("loadedmetadata", () => { try { p.currentTime = at; } catch (e) {} if (playing || p.ended) p.play().catch(() => {}); URL.revokeObjectURL(earlyUrl); }, { once: true });
+        p.src = r.url; wrap.append(d);
+      } else {
+        lbl.textContent = orig;
+        wrap.append(p,status,d); b.replaceWith(wrap); p.src = r.url; p.play().catch(() => {});
+      }
     }
     catch (e) { b.disabled = false; const s2 = b.querySelector("span"); if (s2) s2.textContent = a.name; toast(e.message); }
   } : () => download(a);
