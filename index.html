@@ -128,6 +128,14 @@ body.side #main{margin-inline-end:0}
 .tgrp .ib.on{border-radius:12px}
 .vh h2{margin:0;font-size:24px;font-weight:400;font-family:"Google Sans",Roboto,Arial,sans-serif;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vh .who{flex:1;min-width:0;margin-inline-start:4px}
+#cname{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;background:none;border:0;padding:4px 8px 4px 4px;border-radius:12px;color:inherit;font:inherit;cursor:pointer;text-align:start}
+#cname:hover,#cname[aria-expanded=true]{background:var(--hov,rgba(68,71,70,.08))}
+#cname .who{display:flex;flex-direction:column;min-width:0}
+#cname .who b,#cname .who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cname .cchev{width:20px;height:20px;flex:none;display:grid;place-items:center;color:var(--ink2,#444746)}
+#cname .cchev svg{width:20px;height:20px}
+.msep{height:1px;background:var(--line,#c4c7c5);margin:6px 0}
+#cmore{display:none}
 .vh .who b{display:block;font-size:22px;line-height:28px;font-weight:400;font-family:"Google Sans",Roboto,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vh .who small{display:block;color:var(--tmute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .back{display:none}
@@ -685,8 +693,7 @@ body.navx #main{margin-inline-start:16px}
     <section id="conv" class="view pane hide">
       <div class="vh" id="convhead">
         <button class="ib back" id="back" data-i="back" aria-label="חזרה"></button>
-        <div id="cav"></div>
-        <div class="who" style="flex:0 1 auto"><b id="ctitle"></b><small id="csub"></small></div>
+        <button type="button" id="cname" aria-haspopup="menu" title="אפשרויות השיחה"><span id="cav"></span><span class="who"><b id="ctitle"></b><small id="csub"></small></span><i data-i="chev" class="cchev"></i></button>
         <button class="ib" id="findbtn" data-i="search" title="חיפוש בשיחה" aria-label="חיפוש בשיחה"></button>
         <span class="grow"></span>
         <div class="tgrp">
@@ -2076,6 +2083,33 @@ function exportChat() {
   const url = URL.createObjectURL(new Blob(["﻿" + s.title + "\n\n" + lines.join("\n")], { type: "text/plain;charset=utf-8" }));
   saveAs(url, s.title.replace(/[\\/:*?"<>|]/g, "_") + ".txt"); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+// התפריט שנפתח בלחיצה על שם השיחה, באותו סדר כמו בגוגל צ'אט
+function nameMenu(anchor) {
+  const s = st.cur; if (!s) return;
+  const sep = () => el("div", "msep");
+  const items = [
+    menuItem("link", "פתיחת הצ'אט בחלון קופץ", () => window.open(linkOf(s.space), "_blank", "popup,width=520,height=760")),
+    menuItem("search", "חיפוש בצ'אט הזה", () => { if ($("findbar").classList.contains("hide")) toggleFind(); else $("find").focus(); }),
+    sep(),
+  ];
+  if (!s.dm) items.push(menuItem("people", "ניהול המשתמשים בחדר", showInfo), menuItem("info", "פרטי המרחב המשותף", showInfo));
+  else items.push(menuItem("info", "פרטי השיחה וקבצים", showInfo));
+  items.push(menuItem("sum", "סיכום השיחה", summarize), sep());
+  items.push(
+    menuItem("unread", "סימון ההודעה כלא נקראה", async () => { try { await api("unread", { space: s.space, at: s.last || new Date().toISOString() }); s.unread = true; if (st.seen) st.seen[s.space] = s.last; closeConv(); } catch (err) { toast(err.message); } }),
+    menuItem("pin", s.pinned ? "ביטול ההצמדה" : "הצמדה", () => flip(s, "pin")),
+  );
+  if (!s.dm) items.push(menuItem(s.muted ? "bell" : "mute", s.muted ? "ביטול ההשתקה של השיחה" : "השתקת השיחה", () => flip(s, "mute")));
+  items.push(
+    menuItem("link", "העתקת הקישור לשיחה", () => copy(linkOf(s.space), "הקישור הועתק")),
+    menuItem("dl", "שמירת השיחה כקובץ טקסט", exportChat),
+    sep(),
+  );
+  if (!s.dm) items.push(sureItem("out", "יציאה", "ללחוץ שוב כדי לצאת מהמרחב", () => { closeMenu(); leave(s); }));
+  items.push(menuItem("hide", "הסתרת השיחה", () => { st.hidden[s.space] = s.last || "1"; saveJ("chat_hidden", st.hidden); closeConv(true); renderNav(); renderView(); toast("השיחה הוסתרה עד הודעה חדשה"); }));
+  popMenu(items, anchor);
+}
+$("cname").onclick = (e) => { e.stopPropagation(); nameMenu($("cname")); };
 $("cmore").onclick = (e) => {
   e.stopPropagation(); const s = st.cur; if (!s) return;
   const items = [
