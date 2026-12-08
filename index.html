@@ -573,10 +573,16 @@ async function api(op, body, q) {
   return j;
 }
 // קובץ מהשיחה: יורד ברקע ונשמר בזיכרון, כך שהאסימון לא מופיע בשורת הכתובת ולא בהיסטוריה
+function attachmentType(a) {
+  const type = String(a.type || "").split(";")[0].trim().toLowerCase();
+  if (type && type !== "application/octet-stream") return type;
+  const ext = String(a.name || "").split(".").pop().toLowerCase();
+  return ({mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime",ogv:"video/ogg",mkv:"video/x-matroska",avi:"video/x-msvideo",mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg",wav:"audio/wav"})[ext] || type;
+}
 function blobOf(a) {
   if (!st.blobs.has(a.ref)) {
     const p = fetch(API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token))
-      .then(async (r) => { if (!r.ok) throw new Error("לא הצלחתי להוריד את הקובץ"); const b = await r.blob(); return { url: URL.createObjectURL(b), type: b.type || a.type || "", blob: b }; });
+      .then(async (r) => { if (!r.ok) throw new Error("לא הצלחתי להוריד את הקובץ"); let b = await r.blob(); const type = attachmentType({name:a.name,type:b.type}) || attachmentType(a); if (type && type !== b.type) b = b.slice(0,b.size,type); return { url: URL.createObjectURL(b), type: b.type, blob: b }; });
     p.catch(() => st.blobs.delete(a.ref));
     st.blobs.set(a.ref, p);
   }
@@ -1011,11 +1017,18 @@ function attEl(a) {
     b._load = () => blobOf(a).then((r) => { const i = el("img"); i.alt = a.name; i.src = r.url; b.replaceChildren(i); b.onclick = () => openViewer(a, r.url); }).catch(() => { b.textContent = "התמונה לא נטענה"; });
     io.observe(b); return b;
   }
-  const media = /^(audio|video)\//.exec(a.type);
+  const media = /^(audio|video)\//.exec(attachmentType(a));
   const b = el("button", "file"); b.type = "button";
   b.append(icon(media ? "play" : "file"), el("span", "", a.name));
   b.onclick = media ? async () => {
-    try { b.disabled = true; const r = await blobOf(a); const p = el(media[1]); p.controls = true; p.src = r.url; p.autoplay = true; b.replaceWith(p); }
+    try {
+      b.disabled = true; const r = await blobOf(a);
+      const wrap = el("div"), p = el(media[1]), d = el("button","file"), status = el("div");
+      d.type = "button"; d.append(icon("file"),el("span","","הורדת " + a.name)); d.onclick = () => saveAs(r.url,a.name);
+      p.controls = true; p.preload = "metadata"; p.playsInline = true; p.setAttribute("aria-label",a.name);
+      p.addEventListener("error", () => { status.textContent = "לא ניתן לנגן את הקובץ בדפדפן. אפשר להוריד אותו."; });
+      wrap.append(p,status,d); b.replaceWith(wrap); p.src = r.url;
+    }
     catch (e) { b.disabled = false; toast(e.message); }
   } : () => download(a);
   return b;
@@ -1327,19 +1340,19 @@ function setFiles(p, list) {
   count(p);
 }
 function setQuote(p, m) { p.quote = m; p.quotebar.classList.toggle("hide", !m); p.quotebar.querySelector(".qt").textContent = m ? (m.mine ? "" : m.who + ": ") + (m.text || "קובץ מצורף") : ""; }
-function pickFile(p, f) {
+async function pickFile(p, f) {
   if (!f || !p.space) return;
   if (p.edit) return toast("אי אפשר לצרף קובץ בזמן עריכת הודעה");
   if (p.files.length >= MAX_FILES) return toast("אפשר לצרף עד " + MAX_FILES + " קבצים להודעה");
   if (p.files.reduce((n, x) => n + x.size, 0) + f.size > MAX_FILE) return toast("הקבצים גדולים מדי (עד 8 מגה יחד)");
   if (!f.size) return toast("הקובץ ריק");
   const key = pk(p), rd = new FileReader();
-  rd.onload = () => { if (pk(p) !== key) return; setFiles(p, p.files.concat({ name: f.name || "file", type: f.type || "application/octet-stream", size: f.size, data: String(rd.result).split(",")[1] || "" })); p.text.focus(); };
+  rd.onload = () => { if (pk(p) !== key) return; setFiles(p, p.files.concat({ name: f.name || "file", type: attachmentType(f) || "application/octet-stream", size: f.size, data: String(rd.result).split(",")[1] || "" })); p.text.focus(); };
   rd.onerror = () => toast("לא הצלחתי לקרוא את הקובץ");
-  rd.readAsDataURL(f);
+  await new Promise((resolve) => { rd.addEventListener("loadend", resolve, {once:true}); rd.readAsDataURL(f); });
 }
 // הקריאה של כל קובץ מסתיימת לפני הבא, כדי שהמגבלות ייבדקו נכון
-async function pickFiles(p, list) { for (const f of [...list]) { pickFile(p, f); await new Promise((r) => setTimeout(r, 60)); } }
+async function pickFiles(p, list) { for (const f of [...list]) { await pickFile(p, f); } }
 // הקלטה קולית: לחיצה מתחילה, לחיצה נוספת מסיימת ומצרפת את ההקלטה להודעה
 let rec = null;
 function stopRec(discard) {
