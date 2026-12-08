@@ -608,10 +608,10 @@ body.navx #main{margin-inline-start:16px}
 .inote{text-align:center;color:var(--mute);font-size:13px;padding:4px 24px 8px}
 
 /* תמונות פרופיל וסמלי מרחבים */
-.av.pic{background:var(--soft)!important;overflow:hidden}
-.av.pic img{width:100%;height:100%;object-fit:cover;display:block}
-.av.sq.pic.emo img{width:62%;height:62%;object-fit:contain}
-.av.sq.pic{background:var(--soft)!important}
+.av.avimg{background:var(--soft)!important;overflow:hidden;position:relative}
+.av.avimg img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
+.av.sq.avimg.emo img{inset:19%;width:62%;height:62%;object-fit:contain}
+.av.sq.avimg{background:var(--soft)!important}
 /* פסי גלילה דקים שמופיעים רק במעבר עכבר, כמו בגוגל צ'אט */
 *{scrollbar-width:thin;scrollbar-color:transparent transparent}
 *:hover{scrollbar-color:rgba(60,64,67,.35) transparent}
@@ -995,7 +995,7 @@ function avatar(name, cls, img) {
   const a = el("div", "av" + (cls ? " " + cls : ""), initial(name)); a.style.background = colorOf(name); a.setAttribute("aria-hidden", "true");
   if (img) {
     const i = el("img"); i.alt = ""; i.referrerPolicy = "no-referrer"; i.decoding = "async";
-    i.onload = () => { a.textContent = ""; a.append(i); a.classList.add("pic"); a.style.background = ""; };
+    i.onload = () => { a.textContent = ""; a.append(i); a.classList.add("avimg"); a.style.background = ""; };
     i.src = img;
   }
   return a;
