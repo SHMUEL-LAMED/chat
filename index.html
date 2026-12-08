@@ -1071,7 +1071,7 @@ function renderView() {
     const sw = el("button", "tgl" + (st.hf === "unread" ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(st.hf === "unread"));
     sw.append(el("span", "", "לא נקראו"), el("i")); sw.onclick = () => { st.hf = st.hf === "unread" ? "all" : "unread"; st.unonly = st.hf === "unread"; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); renderView(); }; acts.append(sw);
     for (const [k, label, ic] of [["dm", "צ'אטים", "person"], ["sp", "מרחבים", "people"]]) {
-      const c = el("button", "pchip" + (st.hf === k ? " on" : "")); c.type = "button"; c.append(icon(ic === "person" ? "chat" : ic), el("span", "", label)); c.onclick = () => { st.hf = st.hf === k ? "all" : k; renderView(); }; acts.append(c);
+      const c = el("button", "pchip" + (st.hf === k ? " on" : "")); c.type = "button"; c.append(icon(ic === "person" ? "chat" : ic), el("span", "", label)); c.onclick = () => { st.hf = st.hf === k ? "all" : k; if (st.unonly) { st.unonly = false; store.set("chat_unonly", ""); renderNav(); } renderView(); }; acts.append(c);
     }
     if (st.spaces.some((s) => s.unread)) acts.append(ibtn("check", "סימון הכל כנקרא", markAllRead, ""));
     const L = st.spaces.filter((s) => !isHidden(s) && (st.hf === "all" || (st.hf === "unread" ? unreadOf(s) : st.hf === "dm" ? s.dm : !s.dm))).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
