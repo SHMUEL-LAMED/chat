@@ -901,7 +901,7 @@ function blobOf(a, onProgress, opts) {
       if (/^(video|audio)\//.test(attachmentType(a))) {
         const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
         try { return await b64Blob(base, a, (d, n) => tellProg(a.ref, d, n), opts && opts.limit); }
-        catch (e) { if (e.big) throw e; console.warn("b64 download failed, falling back", e); }
+        catch (e) { if (e.big || (opts && opts.limit)) throw e; console.warn("b64 download failed, falling back", e); }
       }
       const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
       const parts = [], step = 4*1024*1024, ranged = /^video\//.test(attachmentType(a));
@@ -1485,7 +1485,9 @@ function attEl(a) {
       b.disabled = true; const lbl = b.querySelector("span"), orig = lbl.textContent;
       const ready = prog.get(a.ref) && prog.get(a.ref).ready;
       if (!ready) lbl.textContent = "טוען…";
-      const r = await blobOf(a, (d, n, rdy) => { if (!rdy) lbl.textContent = n > 1 ? "טוען… " + Math.round((d / n) * 100) + "%" : "טוען…"; });
+      const cb = (d, n, rdy) => { if (!rdy) lbl.textContent = n > 1 ? "טוען… " + Math.round((d / n) * 100) + "%" : "טוען…"; };
+      // אם הטעינה מראש נעצרה כי הקובץ גדול, הלחיצה מתחילה הורדה מלאה בלי מגבלה
+      const r = await blobOf(a, cb).catch((e) => { if (e.big) return blobOf(a, cb); throw e; });
       lbl.textContent = orig;
       const wrap = el("div"), p = el(media[1]), d = el("button","file"), status = el("div");
       d.type = "button"; d.append(icon("file"),el("span","","הורדת " + a.name)); d.onclick = () => saveAs(r.url,a.name);
