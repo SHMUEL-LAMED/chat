@@ -1477,8 +1477,8 @@ function attEl(a) {
     // טעינה מראש: כשההודעה מגיעה למסך, הסרטון יורד ברקע, כך שהלחיצה מנגנת מיד
     const st2 = el("small", "pre"); b.append(st2);
     const show = (d, n, ready) => { st2.textContent = ready ? "מוכן" : n > 1 ? Math.round((d / n) * 100) + "%" : ""; b.classList.toggle("ready", !!ready); };
-    b._load = () => { onProg(a.ref, show); prefetch(a); };
-    io.observe(b);
+    // מתחילים להוריד מיד כשההודעה מגיעה לאתר, בלי לחכות שתגיע למסך
+    onProg(a.ref, show); prefetch(a);
   }
   b.onclick = media ? async () => {
     try {
@@ -1499,7 +1499,7 @@ function attEl(a) {
   } : () => download(a);
   return b;
 }
-// תור הטעינה מראש: שני קבצים בכל פעם, רק בשיחה הפתוחה, ורק קבצים עד 120MB (גדולים יותר יורדים רק בלחיצה)
+// תור הטעינה מראש: כל סרטון בשיחה הפתוחה מתחיל לרדת ברגע שההודעה מגיעה, מהחדש לישן; שני קבצים בכל פעם, ורק קבצים עד 120MB (גדולים יותר יורדים רק בלחיצה)
 const PREFETCH_MAX = 120 * 1024 * 1024, preQ = [];
 let preBusy = 0;
 function prefetch(a) {
