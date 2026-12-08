@@ -604,6 +604,7 @@ body.navx #main{margin-inline-start:16px}
 .iacts2{display:flex;gap:12px;justify-content:center;padding:8px 24px 20px}
 .iacts2 .btn{margin:0}
 .iacts2 .chip{height:40px;padding:0 20px;border-radius:20px}
+.gcl{display:inline-flex;align-items:center;height:40px;padding:0 20px;border-radius:20px;text-decoration:none;color:var(--acc)}
 .inote{text-align:center;color:var(--mute);font-size:13px;padding:4px 24px 8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1020,8 +1021,15 @@ function openInvite(iv) {
   const no = el("button", "chip", "דחייה"); no.type = "button";
   no.onclick = async () => { no.disabled = true; try { await api("decline", { space: iv.space }); st.invites = st.invites.filter((x) => x.space !== iv.space); renderNav(); closeSheet(); toast("ההזמנה נדחתה"); } catch (e) { no.disabled = false; toast(e.message); } };
   row.append(ok, no);
-  const note = el("div", "inote", iv.state === "INVITED" ? "הוזמנת להצטרף למרחב הזה." : "ההזמנה נמצאה במייל. אם כבר אין אפשרות להצטרף, אפשר לדחות אותה.");
-  openSheet("הזמנה למרחב", [h, note, row]);
+  const note = el("div", "inote", "אם גוגל לא מאפשרת להצטרף מכאן, לחצו על \"פתיחה בגוגל צ'אט\" ואשרו שם את ההזמנה.");
+  openSheet("הזמנה למרחב", [h, note, row, gcLink(iv.space)]);
+}
+// הזמנה למרחב חיצוני: גוגל לא נותנת לאשר אותה דרך החיבור של האתר, אז פותחים את דף ההזמנה של גוגל צ'אט
+function gcLink(space) {
+  const w = el("div", "iacts2"), a = el("a", "chip gcl", "פתיחה בגוגל צ'אט");
+  a.href = "https://chat.google.com/preview/room/" + encodeURIComponent(String(space).replace(/^spaces\//, ""));
+  a.target = "_blank"; a.rel = "noopener noreferrer";
+  w.append(a); return w;
 }
 async function joinSpace(space, title, btn) {
   if (btn) btn.disabled = true;
@@ -1031,7 +1039,11 @@ async function joinSpace(space, title, btn) {
     closeSheet(); toast(j.state === "INVITED" ? "נשלחה בקשת הצטרפות" : "הצטרפת אל " + title);
     await loadSpaces();
     openSpace(spaceOf(space) || { space, title, dm: false });
-  } catch (e) { if (btn) btn.disabled = false; toast(e.message); }
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    if (!/גוגל לא אישר/.test(e.message)) return toast(e.message);
+    openSheet("צריך לאשר בגוגל צ'אט", [el("div", "inote", "גוגל לא מאפשרת להצטרף למרחב הזה דרך האתר (זה מרחב מחוץ לארגון שלך). אפשר לפתוח אותו בגוגל צ'אט וללחוץ שם על \"הצטרפות\". אחרי זה הוא יופיע כאן ברשימה."), gcLink(space)]);
+  }
 }
 let brTimer = 0, brSeq = 0;
 function browseFetch(q) {
