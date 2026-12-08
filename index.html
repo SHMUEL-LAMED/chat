@@ -846,9 +846,48 @@ function attachmentType(a) {
   const ext = String(a.name || "").split(".").pop().toLowerCase();
   return ({mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime",ogv:"video/ogg",mkv:"video/x-matroska",avi:"video/x-msvideo",mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg",wav:"audio/wav"})[ext] || type;
 }
-function blobOf(a) {
+// נטפרי חוסם או מעכב וידאו ושמע שמגיעים מהרשת, אבל מעביר טקסט.
+// לכן וידאו ושמע יורדים כחלקים של JSON עם base64 (עד 4MB כל חלק, 4 במקביל, 3 ניסיונות לכל חלק),
+// והקובץ נבנה מחדש בתוך הדפדפן. אם השרת לא תומך במצב הזה, חוזרים להורדה הרגילה.
+const B64_STEP = 4 * 1024 * 1024;
+const fromB64 = (s) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+async function b64Part(base, offset) {
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch(base + "&b64=1&range=" + enc("bytes=" + offset + "-" + (offset + B64_STEP - 1)));
+      if (r.status === 416) return null;
+      if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) { last = new Error("הורדת הקובץ נכשלה (" + r.status + ")"); if (r.status < 500) break; continue; }
+      const j = await r.json();
+      if (typeof j.data !== "string") throw new Error("תשובה לא תקינה");
+      return j;
+    } catch (e) { last = e; }
+  }
+  throw last || new Error("אין חיבור לשרת הקבצים. נסה שוב.");
+}
+async function b64Blob(base, a, onProgress) {
+  const first = await b64Part(base, 0);
+  if (!first) throw new Error("הקובץ ריק");
+  const total = Math.min(first.total || first.size, MAX_FILE), parts = [fromB64(first.data)];
+  const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
+  let done = 1;
+  if (onProgress) onProgress(done, offsets.length + 1);
+  for (let i = 0; i < offsets.length; i += 4) {
+    const got = await Promise.all(offsets.slice(i, i + 4).map((o) => b64Part(base, o)));
+    for (const g of got) { if (g) parts.push(fromB64(g.data)); done++; }
+    if (onProgress) onProgress(done, offsets.length + 1);
+  }
+  const type = attachmentType({ name: a.name, type: first.type }) || attachmentType(a);
+  const b = new Blob(parts, { type });
+  return { url: URL.createObjectURL(b), type: b.type, blob: b };
+}
+function blobOf(a, onProgress) {
   if (!st.blobs.has(a.ref)) {
     const p = (async () => {
+      if (/^(video|audio)\//.test(attachmentType(a))) {
+        const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
+        try { return await b64Blob(base, a, onProgress); } catch (e) { console.warn("b64 download failed, falling back", e); }
+      }
       const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
       const parts = [], step = 4*1024*1024, ranged = /^video\//.test(attachmentType(a));
       let type = attachmentType(a);
@@ -1420,14 +1459,16 @@ function attEl(a) {
   b.append(icon(media ? "play" : "file"), el("span", "", a.name));
   b.onclick = media ? async () => {
     try {
-      b.disabled = true; const r = await blobOf(a);
+      b.disabled = true; const lbl = b.querySelector("span"), orig = lbl.textContent; lbl.textContent = "טוען…";
+      const r = await blobOf(a, (d, n) => { lbl.textContent = n > 1 ? "טוען… " + Math.round((d / n) * 100) + "%" : "טוען…"; });
+      lbl.textContent = orig;
       const wrap = el("div"), p = el(media[1]), d = el("button","file"), status = el("div");
       d.type = "button"; d.append(icon("file"),el("span","","הורדת " + a.name)); d.onclick = () => saveAs(r.url,a.name);
       p.controls = true; p.preload = "metadata"; p.playsInline = true; p.setAttribute("aria-label",a.name);
       p.addEventListener("error", () => { status.textContent = "לא ניתן לנגן את הקובץ בדפדפן. אפשר להוריד אותו."; });
-      wrap.append(p,status,d); b.replaceWith(wrap); p.src = r.url;
+      wrap.append(p,status,d); b.replaceWith(wrap); p.src = r.url; p.play().catch(() => {});
     }
-    catch (e) { b.disabled = false; toast(e.message); }
+    catch (e) { b.disabled = false; const s2 = b.querySelector("span"); if (s2) s2.textContent = a.name; toast(e.message); }
   } : () => download(a);
   return b;
 }
