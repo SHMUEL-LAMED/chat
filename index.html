@@ -76,6 +76,12 @@ body.navx #main{margin-inline-start:16px}
 .brand i{width:34px;height:30px;color:var(--logo);display:grid;place-items:center}
 .brand i svg{width:34px;height:30px;stroke:none;fill:currentColor}
 .brand i svg .eye{fill:#fff}
+.dcnt{margin-inline-start:auto;font-weight:500;font-size:12px;color:var(--ink2,#444746)}
+.dcnt:empty{display:none}
+.nfind{color:var(--ink2,#444746)}
+.nfind svg{width:18px;height:18px}
+.sec .ib.sm{opacity:0;transition:opacity .15s}
+.sec:hover .ib.sm,.sec .ib.sm:focus-visible{opacity:1}
 #sbox{flex:1;max-width:720px;height:48px;border-radius:24px;padding-inline:8px!important;background:var(--field);display:flex;align-items:center;padding:0 4px;gap:2px;min-width:0;transition:background .15s,box-shadow .15s}
 #sbox:focus-within{background:var(--panel);box-shadow:var(--pop)}
 #sbox input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:16px;padding:0 4px}
@@ -639,7 +645,7 @@ body.navx #main{margin-inline-start:16px}
 <div id="app" class="hide">
   <header id="top">
     <button class="ib" id="navbtn" data-i="menu" title="תפריט ראשי" aria-label="תפריט ראשי"></button>
-    <div class="brand"><i data-i="logo"></i><span>Chat</span></div>
+    <div class="brand"><i data-i="logo"></i><span>צ'אטים</span></div>
     <label id="sbox"><span class="ib sm" data-i="search"></span><input id="search" type="search" placeholder="חיפוש בצ'אט" aria-label="חיפוש בצ'אט" autocomplete="off"><button class="ib sm hide" id="sclear" data-i="x" aria-label="ניקוי החיפוש"></button></label>
     <span class="grow wide"></span>
     <span id="offline" class="hide">אין חיבור</span>
@@ -655,6 +661,7 @@ body.navx #main{margin-inline-start:16px}
       <button class="ni" data-v="home" data-i="home">דף הבית</button>
       <button class="ni" data-v="mentions" data-i="at">תיוגים</button>
       <button class="ni" data-v="starred" data-i="star">מסומן בכוכב</button>
+      <button class="ni" data-v="drafts" data-i="file">טיוטות<b class="dcnt" id="dcnt"></b></button>
       <button class="ni" data-v="browse" data-i="explore">עיון במרחבים</button>
       <a class="ni mobonly" href="claude.html" data-i="bot">שיחה עם Claude</a>
       <a class="ni mobonly" href="gpt.html" data-i="bot">העמוד של ChatGPT</a>
@@ -770,7 +777,7 @@ const store = {
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
   token: store.get("chat_token", ""), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
-  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), hidden: store.json("chat_hidden", {}),
+  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
 };
@@ -779,10 +786,11 @@ const saveJ = (k, v) => store.set(k, JSON.stringify(v));
 function el(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 // סמלים קבועים בלבד (לא טקסט מהשרת)
 const ICON = {
+  blank: '',
   explore: '<path d="m300-300 280-80 80-280-280 80-80 280Zm180-120q-25 0-42.5-17.5T420-480q0-25 17.5-42.5T480-540q25 0 42.5 17.5T540-480q0 25-17.5 42.5T480-420Zm0 340q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Zm0-320Z"/>',
   explore_f: '<path d="m300-300 280-80 80-280-280 80-80 280Zm180-120q-25 0-42.5-17.5T420-480q0-25 17.5-42.5T480-540q25 0 42.5 17.5T540-480q0 25-17.5 42.5T480-420Zm0 340q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>',
   invite: '<path d="M500-482q29-32 44.5-73t15.5-85q0-44-15.5-85T500-798q60 8 100 53t40 105q0 60-40 105t-100 53Zm220 322v-120q0-36-16-68.5T662-406q51 18 94.5 46.5T800-280v120h-80Zm80-280v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80Zm-593-87q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM0-160v-112q0-34 17.5-62.5T64-378q62-31 126-46.5T320-440q66 0 130 15.5T576-378q29 15 46.5 43.5T640-272v112H0Zm320-400q33 0 56.5-23.5T400-640q0-33-23.5-56.5T320-720q-33 0-56.5 23.5T240-640q0 33 23.5 56.5T320-560ZM80-240h480v-32q0-11-5.5-20T540-306q-54-27-109-40.5T320-360q-56 0-111 13.5T100-306q-9 5-14.5 14T80-272v32Zm240-400Zm0 400Z"/>',
-  logo: '<path d="M8 3h18a7 7 0 0 1 7 7v7a7 7 0 0 1-7 7H14l-6.5 5.2a.8.8 0 0 1-1.3-.7l.8-4.6A7 7 0 0 1 1 17v-7a7 7 0 0 1 7-7z"/><path class="eye" d="M11 13.2a1 1 0 0 1 1.8-.6 6 6 0 0 0 8.4 0 1 1 0 1 1 1.4 1.4 8 8 0 0 1-11.2 0 1 1 0 0 1-.4-.8z"/>',
+  logo: '<rect x="3" y="2" width="28" height="26" rx="9"/><circle class="eye" cx="11" cy="15" r="2.2"/><circle class="eye" cx="17" cy="15" r="2.2"/><circle class="eye" cx="23" cy="15" r="2.2"/>',
   more: '<path d="M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z"/>',
   quote: '<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/>',
   fwd: '<path d="m640-280-57-56 184-184-184-184 57-56 240 240-240 240ZM80-200v-160q0-83 58.5-141.5T280-560h247L383-704l57-56 240 240-240 240-57-56 144-144H280q-50 0-85 35t-35 85v160H80Z"/>',
@@ -1055,15 +1063,18 @@ async function loadSpaces() {
 }
 // שיחה מוסתרת חוזרת לרשימה כשיש בה פעילות חדשה
 const isHidden = (s) => st.hidden[s.space] && s.last <= st.hidden[s.space] && !(st.cur && st.cur.space === s.space);
+const sortSec = (id, L) => (st.sort[id] === "abc" ? L.slice().sort((a, b) => a.title.localeCompare(b.title, "he")) : L);
 function navList() {
-  const L = st.spaces.filter((s) => !isHidden(s) && (!st.unonly || unreadOf(s) || (st.cur && st.cur.space === s.space)));
-  return [["pins", "מוצמדים", L.filter((s) => s.pinned)], ["dms", "צ'אטים אישיים", L.filter((s) => s.dm && !s.pinned), () => openNew(false)], ["sps", "מרחבים", L.filter((s) => !s.dm && !s.pinned), () => openNew(true)]];
+  const L0 = st.spaces.filter((s) => !isHidden(s) && (!st.unonly || unreadOf(s) || (st.cur && st.cur.space === s.space)));
+  const L = L0.slice().sort((a, b) => (b.last || "").localeCompare(a.last || ""));
+  return [["pins", "מוצמדים", L.filter((s) => s.pinned)], ["dms", "צ'אטים אישיים", sortSec("dms", L.filter((s) => s.dm && !s.pinned)), () => openNew(false)], ["sps", "מרחבים", sortSec("sps", L.filter((s) => !s.dm && !s.pinned)), () => openNew(true)]];
 }
 const preview = (s) => (s.preview ? (s.previewWho ? s.previewWho + ": " : "") + s.preview : s.dm ? "צ'אט" : "מרחב");
 function renderNav() {
   const un = st.spaces.filter(unreadOf).length;
   document.title = (un ? "(" + un + ") " : "") + TITLE;
   document.querySelectorAll(".navs [data-v]").forEach((b) => b.classList.toggle("on", !st.cur && st.view === b.dataset.v && !isMob()));
+  const dn = draftList().length; $("dcnt").textContent = dn || "";
   const out = [];
   const f = el("div", "filt");
   const u = el("button", "chip" + (st.unonly ? " on" : ""), "לא נקראו" + (un ? " (" + un + ")" : "")); u.onclick = () => { st.unonly = !st.unonly; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); };
@@ -1085,13 +1096,26 @@ function renderNav() {
     b.append(icon("tri"), el("span", "", title));
     const n = list.filter(unreadOf).length; if (n) b.append(el("span", "cnt", n));
     b.onclick = () => { st.coll[id] = !st.coll[id]; saveJ("chat_coll", st.coll); renderNav(); };
-    h.append(b); if (add) h.append(ibtn("plus", id === "dms" ? "צ'אט חדש" : "יצירת מרחב", add));
+    h.append(b);
+    if (add) { const sm = ibtn("more", "פעולות בחלק", (e) => { e.stopPropagation(); secMenu(id, add, sm); }, "sm"); h.append(sm); }
     out.push(h);
     if (st.coll[id]) continue;
     if (!list.length) out.push(el("div", "nempty", st.unonly ? "אין כאן שיחות שלא נקראו" : "אין עדיין"));
     for (const s of list) out.push(navItem(s));
+    if (id === "sps") { const f = el("button", "ni nfind"); f.type = "button"; f.append(icon("explore"), el("span", "", "חיפוש מרחבים")); f.onclick = () => go("browse"); out.push(f); }
   }
   $("lists").replaceChildren(...out);
+}
+// תפריט "פעולות בחלק" (שלוש הנקודות ליד הכותרת), כמו בגוגל צ'אט
+function secMenu(id, add, anchor) {
+  const abc = st.sort[id] === "abc";
+  const setSort = (v) => { st.sort[id] = v; saveJ("chat_sort", st.sort); renderNav(); };
+  popMenu([
+    menuItem(id === "dms" ? "chatadd" : "plus", id === "dms" ? "צ'אט חדש" : "יצירת מרחב חדש", add),
+    menuItem("explore", "חיפוש מרחבים", () => go("browse")),
+    menuItem(abc ? "blank" : "check", "מיון מהחדש לישן", () => setSort("recent")),
+    menuItem(abc ? "check" : "blank", "מיון לפי סדר אלפביתי", () => setSort("abc")),
+  ], anchor);
 }
 function inviteItem(iv) {
   const w = el("div", "spw"), b = el("button", "ni sp un");
@@ -1242,6 +1266,26 @@ function hrow(s, q) {
   w.oncontextmenu = (e) => { e.preventDefault(); spaceMenu(s, b); };
   w.append(b, more); return w;
 }
+// טיוטות: כל הודעה שהתחלת לכתוב בשיחה או בשרשור ועוד לא נשלחה
+function draftList() {
+  const out = [];
+  for (const [k, text] of Object.entries(st.drafts || {})) {
+    if (!text || !String(text).trim()) continue;
+    const i = k.indexOf("|"), s = spaceOf(k.slice(0, i));
+    if (s) out.push([s, k.slice(i + 1), String(text)]);
+  }
+  return out.sort((a, b) => (b[0].last || "").localeCompare(a[0].last || ""));
+}
+function draftRow(s, th, text) {
+  const w = el("div", "spw"), b = el("button", "hr");
+  const t = el("div", "t"), n = el("div", "n"), d = el("div", "d");
+  n.append(el("span", "", s.title + (th ? " · בשרשור" : "")));
+  d.append(el("em", "", "טיוטה: "), text.replace(/\s+/g, " ").slice(0, 140));
+  t.append(n, d); b.append(spAv(s), t);
+  b.onclick = () => th ? openSpace(s, { thread: th }) : openSpace(s);
+  const x = ibtn("trash", "מחיקת הטיוטה", (e) => { e.stopPropagation(); delete st.drafts[s.space + "|" + th]; saveJ("chat_drafts", st.drafts); renderNav(); renderView(); toast("הטיוטה נמחקה"); }, "sm more");
+  w.append(b, x); return w;
+}
 function hl(text, q) { const f = document.createDocumentFragment(); const low = text.toLowerCase(); let i = 0, j; if (q) while ((j = low.indexOf(q, i)) >= 0) { f.append(text.slice(i, j), el("mark", "", text.slice(j, j + q.length))); i = j + q.length; } f.append(text.slice(i)); return f; }
 // כרטיס של הודעה (באזכורים, במסומנים ובחיפוש): לחיצה פותחת את השיחה וקופצת להודעה
 function msgCard(m, q, onx) {
@@ -1282,6 +1326,12 @@ function renderView() {
     const L = Object.values(st.cache).flatMap((c) => [...c.values()]).filter((m) => m.toMe && !m.mine).sort((a, b) => b.at.localeCompare(a.at));
     for (const m of L.slice(0, 100)) out.push(msgCard(m));
     if (!L.length) { const e = el("div", "empty"); e.append(icon("at"), st.scanning ? "מחפש..." : "אין אזכורים בהודעות האחרונות"); out.push(e); }
+  } else if (v === "drafts") {
+    $("vtitle").textContent = "טיוטות";
+    chips.append(el("span", "stt", "הודעות שהתחלת לכתוב ועוד לא שלחת"));
+    const L = draftList();
+    for (const [s, th, text] of L) out.push(draftRow(s, th, text));
+    if (!L.length) { const e = el("div", "empty"); e.append(icon("file"), "אין טיוטות"); out.push(e); }
   } else if (v === "starred") {
     $("vtitle").textContent = "מסומן בכוכב";
     chips.append(el("span", "stt", "הודעות שסימנת בכוכב נשמרות בדפדפן הזה"));
@@ -1744,18 +1794,18 @@ async function flip(s, op, after) {
 // תפריט של שיחה ברשימה
 function spaceMenu(sp, anchor) {
   const items = [
-    menuItem("pin", sp.pinned ? "ביטול הצמדה" : "הצמדה", () => flip(sp, "pin")),
+    menuItem("pin", sp.pinned ? "ביטול ההצמדה של השיחה" : "הצמדת השיחה", () => flip(sp, "pin")),
   ];
-  if (sp.unread) items.push(menuItem("check", "סימון כנקרא", async () => { try { await api("read", { space: sp.space }); sp.unread = false; if (st.seen) st.seen[sp.space] = ""; renderNav(); renderView(); } catch (e) { toast(e.message); } }));
-  else if (sp.last) items.push(menuItem("unread", "סימון כלא נקרא", async () => {
+  if (sp.unread) items.unshift(menuItem("check", "סימון כפריט שנקרא", async () => { try { await api("read", { space: sp.space }); sp.unread = false; if (st.seen) st.seen[sp.space] = ""; renderNav(); renderView(); } catch (e) { toast(e.message); } }));
+  else if (sp.last) items.unshift(menuItem("unread", "סימון כפריט שלא נקרא", async () => {
     try {
       if (st.cur && st.cur.space === sp.space) closeConv(true);
       await api("unread", { space: sp.space, at: sp.last }); sp.unread = true; if (st.seen) st.seen[sp.space] = sp.last; renderNav(); renderView();
     } catch (e) { toast(e.message); }
   }));
-  if (!sp.dm) items.push(menuItem(sp.muted ? "bell" : "mute", sp.muted ? "ביטול השתקה" : "השתקה", () => flip(sp, "mute")));
-  items.push(menuItem("link", "העתקת קישור לשיחה", () => copy(linkOf(sp.space), "הקישור הועתק")));
-  items.push(menuItem("hide", "הסתרה מהרשימה (עד הודעה חדשה)", () => { st.hidden[sp.space] = sp.last || "1"; saveJ("chat_hidden", st.hidden); if (st.cur && st.cur.space === sp.space) closeConv(true); renderNav(); renderView(); toast("השיחה הוסתרה"); }));
+  if (!sp.dm) items.push(menuItem(sp.muted ? "bell" : "mute", sp.muted ? "ביטול ההשתקה של השיחה" : "השתקת השיחה", () => flip(sp, "mute")));
+  items.push(menuItem("link", "העתקת הקישור לשיחה", () => copy(linkOf(sp.space), "הקישור הועתק")));
+  items.push(menuItem("hide", "הסתרת השיחה (עד הודעה חדשה)", () => { st.hidden[sp.space] = sp.last || "1"; saveJ("chat_hidden", st.hidden); if (st.cur && st.cur.space === sp.space) closeConv(true); renderNav(); renderView(); toast("השיחה הוסתרה"); }));
   popMenu(items, anchor);
 }
 function openMenu(p, m, anchor) {
