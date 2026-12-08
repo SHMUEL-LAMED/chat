@@ -1820,12 +1820,16 @@ async function openStickers(p, anchor) {
   } catch (e) { g.append(el("div", "l", "הסטיקרים לא נטענו")); return; }
   const groups = [["ברכות", STK.map((x) => ({ src: "stickers/" + x.k + ".gif", name: x.k + ".gif", t: x.t }))]]
     .concat(EMS.map(([label, list]) => [label, list.map((c) => ({ src: "stickers/e/" + c + ".gif", name: "emoji-" + c + ".gif", t: label }))]));
+  // התמונות נטענות רק כשהן מתקרבות לאזור הגלילה, כדי לא להוריד את כל הקבוצה בבת אחת
+  let io = null;
   const show = (i) => {
     st.stkTab = i;
+    if (io) io.disconnect();
+    io = "IntersectionObserver" in window ? new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { e.target.src = e.target.dataset.src; io.unobserve(e.target); } }, { root: g, rootMargin: "120px" }) : null;
     tabs.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i));
     g.replaceChildren(...groups[i][1].map((x) => {
       const b = el("button"); b.type = "button"; b.title = x.t; b.setAttribute("aria-label", "סטיקר: " + x.t);
-      const im = el("img"); im.alt = ""; im.decoding = "async"; im.src = x.src;
+      const im = el("img"); im.alt = ""; im.decoding = "async"; im.dataset.src = x.src; if (io) io.observe(im); else im.src = x.src;
       b.append(im); b.onclick = (ev) => { ev.stopPropagation(); closeEmo(); sendSticker(p, x); }; return b;
     }));
     g.scrollTop = 0;
