@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ydcfafijktzasrkkxyux.supabase.co; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ydcfafijktzasrkkxyux.supabase.co; img-src data: blob: https://*.googleusercontent.com https://fonts.gstatic.com https://www.gstatic.com; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -606,6 +606,21 @@ body.navx #main{margin-inline-start:16px}
 .iacts2 .chip{height:40px;padding:0 20px;border-radius:20px}
 .gcl{display:inline-flex;align-items:center;height:40px;padding:0 20px;border-radius:20px;text-decoration:none;color:var(--acc)}
 .inote{text-align:center;color:var(--mute);font-size:13px;padding:4px 24px 8px}
+
+/* תמונות פרופיל וסמלי מרחבים */
+.av.pic{background:var(--soft)!important;overflow:hidden}
+.av.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.av.sq.pic.emo img{width:62%;height:62%;object-fit:contain}
+.av.sq.pic{background:var(--soft)!important}
+/* פסי גלילה דקים שמופיעים רק במעבר עכבר, כמו בגוגל צ'אט */
+*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover{scrollbar-color:rgba(60,64,67,.35) transparent}
+:root[data-theme=dark] *:hover{scrollbar-color:rgba(232,234,237,.3) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+:hover::-webkit-scrollbar-thumb{background:rgba(60,64,67,.35)}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-button{display:none;height:0;width:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -975,8 +990,19 @@ const initial = (t) => (String(t || "?").trim()[0] || "?");
 function hue(t) { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) % 360; return h; }
 const PAL = ["#1a73e8", "#c5221f", "#188038", "#e37400", "#8430ce", "#007b83", "#b0560c", "#5f6368", "#1967d2", "#a142f4", "#137333", "#d01884"];
 const colorOf = (t) => PAL[hue(t) % PAL.length];
-function avatar(name, cls) { const a = el("div", "av" + (cls ? " " + cls : ""), initial(name)); a.style.background = colorOf(name); a.setAttribute("aria-hidden", "true"); return a; }
-const spAv = (s, cls) => avatar(s.title, (cls || "") + (s.dm ? "" : " sq"));
+// תמונת פרופיל או סמל (אמוג'י / תמונה) כמו בגוגל צ'אט; אם התמונה לא נטענת – נשארת האות הראשונה
+function avatar(name, cls, img) {
+  const a = el("div", "av" + (cls ? " " + cls : ""), initial(name)); a.style.background = colorOf(name); a.setAttribute("aria-hidden", "true");
+  if (img) {
+    const i = el("img"); i.alt = ""; i.loading = "lazy"; i.referrerPolicy = "no-referrer"; i.decoding = "async";
+    i.onload = () => { a.textContent = ""; a.append(i); a.classList.add("pic"); a.style.background = ""; };
+    i.src = img;
+  }
+  return a;
+}
+const iconUrl = (v, px) => { if (!v) return ""; const m = /^e:([0-9a-f_]+)$/.exec(v); if (m) return "https://fonts.gstatic.com/s/e/notoemoji/17.0/" + m[1] + "/72.png"; return /googleusercontent\.com\//.test(v) ? v + "=s" + (px || 80) + "-c" : v; };
+const photoUrl = (v, px) => (v ? v + "=s" + (px || 80) + "-c" : "");
+const spAv = (s, cls) => { const sq = !s.dm, big = /s72/.test(cls || "") ? 144 : 80; const a = avatar(s.title, (cls || "") + (sq ? " sq" : ""), s.dm ? photoUrl(s.photo, big) : iconUrl(s.icon, big)); if (sq && s.icon && /^e:/.test(s.icon)) a.classList.add("emo"); return a; };
 const fmtTime = (iso) => (iso ? new Date(iso).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : "");
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 const fmtDay = (iso) => { if (!iso) return ""; const d = new Date(iso), n = new Date(); if (sameDay(d, n)) return "היום"; if (sameDay(d, new Date(n - 864e5))) return "אתמול"; return d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: d.getFullYear() === n.getFullYear() ? undefined : "2-digit" }); };
@@ -1518,7 +1544,7 @@ function msgEl(p, m, s, cont, q) {
   const row = el("div", "row" + (cont ? " cont" : "") + (m.mine ? " mine" : "") + (m.toMe && !m.mine ? " tome" : ""));
   const who = m.mine ? myName() : m.who;
   if (cont) { const g = el("div", "gut", fmtTime(m.at)); g.title = fullDate(m.at); row.append(g); }
-  else row.append(avatar(who, "s32"));
+  else row.append(avatar(who, "s32", m.mine ? "" : photoUrl(m.photo, 64)));
   const b = el("div", "mb");
   if (!cont) {
     const h = el("div", "hd"), t = el("time", "", fmtTime(m.at)); t.title = fullDate(m.at); t.dateTime = m.at;
