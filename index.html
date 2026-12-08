@@ -597,7 +597,7 @@ function blobOf(a) {
         let b; try { b = await r.blob(); } catch(e) { throw new Error("חיבור ההורדה נקטע. נסה שוב."); }
         type = attachmentType({name:a.name,type:b.type}) || type;
         parts.push(b);
-        if (!ranged || r.status!==206 || b.size<step) break;
+        if (!ranged || (r.status!==206 && r.headers.get("x-chat-partial")!=="1") || b.size<step) break;
         if (offset+step >= MAX_FILE) break;
       }
       const b = new Blob(parts,{type}); return {url:URL.createObjectURL(b),type:b.type,blob:b};
