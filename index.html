@@ -605,6 +605,8 @@ body.navx #main{margin-inline-start:16px}
 .iacts2 .btn{margin:0}
 .iacts2 .chip{height:40px;padding:0 20px;border-radius:20px}
 .gcl{display:inline-flex;align-items:center;height:40px;padding:0 20px;border-radius:20px;text-decoration:none;color:var(--acc)}
+.file .pre{margin-inline-start:auto;font-size:11px;color:var(--tmute);padding-inline-start:8px}
+.file.ready .pre{color:var(--acc);font-weight:500}
 .inote{text-align:center;color:var(--mute);font-size:13px;padding:4px 24px 8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -865,28 +867,41 @@ async function b64Part(base, offset) {
   }
   throw last || new Error("אין חיבור לשרת הקבצים. נסה שוב.");
 }
-async function b64Blob(base, a, onProgress) {
+async function b64Blob(base, a, onProgress, limit) {
   const first = await b64Part(base, 0);
   if (!first) throw new Error("הקובץ ריק");
+  if (limit && (first.total || 0) > limit) { const e = new Error("too big for prefetch"); e.big = true; throw e; }
   const total = Math.min(first.total || first.size, MAX_FILE), parts = [fromB64(first.data)];
   const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
   let done = 1;
   if (onProgress) onProgress(done, offsets.length + 1);
-  for (let i = 0; i < offsets.length; i += 4) {
-    const got = await Promise.all(offsets.slice(i, i + 4).map((o) => b64Part(base, o)));
-    for (const g of got) { if (g) parts.push(fromB64(g.data)); done++; }
-    if (onProgress) onProgress(done, offsets.length + 1);
-  }
+  // 6 חלקים במקביל, כל אחד נכנס למקומו לפי הסדר
+  const rest = new Array(offsets.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(6, offsets.length) }, async () => {
+    while (next < offsets.length) {
+      const i = next++, g = await b64Part(base, offsets[i]);
+      rest[i] = g ? fromB64(g.data) : new Uint8Array(0); done++;
+      if (onProgress) onProgress(done, offsets.length + 1);
+    }
+  }));
+  parts.push(...rest);
   const type = attachmentType({ name: a.name, type: first.type }) || attachmentType(a);
   const b = new Blob(parts, { type });
   return { url: URL.createObjectURL(b), type: b.type, blob: b };
 }
-function blobOf(a, onProgress) {
+// התקדמות ההורדה של כל קובץ, כדי שגם מי שמחכה להורדה שכבר התחילה (למשל טעינה מראש) יראה אחוזים
+const prog = new Map();
+function onProg(ref, fn) { if (!fn) return; let p = prog.get(ref); if (!p) prog.set(ref, p = { d: 0, n: 0, fns: new Set() }); p.fns.add(fn); if (p.n) fn(p.d, p.n); }
+function tellProg(ref, d, n) { const p = prog.get(ref) || { fns: new Set() }; p.d = d; p.n = n; prog.set(ref, p); for (const f of p.fns) try { f(d, n); } catch (e) {} }
+function blobOf(a, onProgress, opts) {
+  onProg(a.ref, onProgress);
   if (!st.blobs.has(a.ref)) {
     const p = (async () => {
       if (/^(video|audio)\//.test(attachmentType(a))) {
         const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
-        try { return await b64Blob(base, a, onProgress); } catch (e) { console.warn("b64 download failed, falling back", e); }
+        try { return await b64Blob(base, a, (d, n) => tellProg(a.ref, d, n), opts && opts.limit); }
+        catch (e) { if (e.big || (opts && opts.limit)) throw e; console.warn("b64 download failed, falling back", e); }
       }
       const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
       const parts = [], step = 4*1024*1024, ranged = /^video\//.test(attachmentType(a));
@@ -908,7 +923,8 @@ function blobOf(a, onProgress) {
       }
       const b = new Blob(parts,{type}); return {url:URL.createObjectURL(b),type:b.type,blob:b};
     })();
-    p.catch(() => st.blobs.delete(a.ref));
+    p.catch(() => { st.blobs.delete(a.ref); prog.delete(a.ref); });
+    p.then(() => { const q = prog.get(a.ref); if (q) q.ready = true; for (const f of (q ? q.fns : [])) try { f(1, 1, true); } catch (e) {} }).catch(() => {});
     st.blobs.set(a.ref, p);
   }
   return st.blobs.get(a.ref);
@@ -929,7 +945,7 @@ function logout(silent) {
   store.del("chat_token"); store.del("chat_drafts");
   st.drafts = {}; st.pending = []; st.seen = null; st.spaces = []; st.cache = {}; st.ment = null;
   for (const p of st.blobs.values()) p.then((b) => URL.revokeObjectURL(b.url)).catch(() => {});
-  st.blobs.clear();
+  st.blobs.clear(); prog.clear();
   st.timers.forEach(clearInterval); st.timers = [];
   document.title = TITLE;
   closeConv(true);
@@ -1457,10 +1473,21 @@ function attEl(a) {
   const media = /^(audio|video)\//.exec(attachmentType(a));
   const b = el("button", "file"); b.type = "button";
   b.append(icon(media ? "play" : "file"), el("span", "", a.name));
+  if (media) {
+    // טעינה מראש: כשההודעה מגיעה למסך, הסרטון יורד ברקע, כך שהלחיצה מנגנת מיד
+    const st2 = el("small", "pre"); b.append(st2);
+    const show = (d, n, ready) => { st2.textContent = ready ? "מוכן" : n > 1 ? Math.round((d / n) * 100) + "%" : ""; b.classList.toggle("ready", !!ready); };
+    // מתחילים להוריד מיד כשההודעה מגיעה לאתר, בלי לחכות שתגיע למסך
+    onProg(a.ref, show); prefetch(a);
+  }
   b.onclick = media ? async () => {
     try {
-      b.disabled = true; const lbl = b.querySelector("span"), orig = lbl.textContent; lbl.textContent = "טוען…";
-      const r = await blobOf(a, (d, n) => { lbl.textContent = n > 1 ? "טוען… " + Math.round((d / n) * 100) + "%" : "טוען…"; });
+      b.disabled = true; const lbl = b.querySelector("span"), orig = lbl.textContent;
+      const ready = prog.get(a.ref) && prog.get(a.ref).ready;
+      if (!ready) lbl.textContent = "טוען…";
+      const cb = (d, n, rdy) => { if (!rdy) lbl.textContent = n > 1 ? "טוען… " + Math.round((d / n) * 100) + "%" : "טוען…"; };
+      // אם הטעינה מראש נעצרה כי הקובץ גדול, הלחיצה מתחילה הורדה מלאה בלי מגבלה
+      const r = await blobOf(a, cb).catch((e) => { if (e.big) return blobOf(a, cb); throw e; });
       lbl.textContent = orig;
       const wrap = el("div"), p = el(media[1]), d = el("button","file"), status = el("div");
       d.type = "button"; d.append(icon("file"),el("span","","הורדת " + a.name)); d.onclick = () => saveAs(r.url,a.name);
@@ -1471,6 +1498,21 @@ function attEl(a) {
     catch (e) { b.disabled = false; const s2 = b.querySelector("span"); if (s2) s2.textContent = a.name; toast(e.message); }
   } : () => download(a);
   return b;
+}
+// תור הטעינה מראש: כל סרטון בשיחה הפתוחה מתחיל לרדת ברגע שההודעה מגיעה, מהחדש לישן; שני קבצים בכל פעם, ורק קבצים עד 120MB (גדולים יותר יורדים רק בלחיצה)
+const PREFETCH_MAX = 120 * 1024 * 1024, preQ = [];
+let preBusy = 0;
+function prefetch(a) {
+  if (st.blobs.has(a.ref) || preQ.some((x) => x.a.ref === a.ref)) return;
+  preQ.push({ a, space: st.cur && st.cur.space }); pumpPre();
+}
+function pumpPre() {
+  while (preBusy < 2 && preQ.length) {
+    const { a, space } = preQ.pop();
+    if (!st.cur || st.cur.space !== space || st.blobs.has(a.ref)) continue;
+    preBusy++;
+    blobOf(a, null, { limit: PREFETCH_MAX }).catch(() => {}).finally(() => { preBusy--; pumpPre(); });
+  }
 }
 const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
 function msgEl(p, m, s, cont, q) {
