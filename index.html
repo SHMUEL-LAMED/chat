@@ -490,7 +490,7 @@ const EMO_GROUPS = [
   ["חפצים", "⏰ 📅 📌 📎 📞 📧 💡 🔑 🔒 💰 🛒 🚗 ✈️ 🏠 🏢 📚 ✏️ 📝 📊 📈 🖨️ 💻 📱 🧾"],
   ["אוכל וטבע", "🍎 🍞 ☕ 🍷 🕯️ 🌹 ☀️ 🌧️ ❄️ 🌙 🌳 🍇 🍰 🥗 🍕 🥛"],
 ];
-const MAX_FILES = 5, MAX_FILE = 8 * 1024 * 1024, MAX_TEXT = 4000;
+const MAX_FILES = 5, MAX_FILE = 200 * 1024 * 1024, LEGACY_FILE = 8 * 1024 * 1024, MAX_TEXT = 4000;
 const $ = (id) => document.getElementById(id);
 const enc = encodeURIComponent;
 const store = {
@@ -581,8 +581,27 @@ function attachmentType(a) {
 }
 function blobOf(a) {
   if (!st.blobs.has(a.ref)) {
-    const p = fetch(API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token))
-      .then(async (r) => { if (!r.ok) throw new Error("לא הצלחתי להוריד את הקובץ"); let b = await r.blob(); const type = attachmentType({name:a.name,type:b.type}) || attachmentType(a); if (type && type !== b.type) b = b.slice(0,b.size,type); return { url: URL.createObjectURL(b), type: b.type, blob: b }; });
+    const p = (async () => {
+      const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
+      const parts = [], step = 4*1024*1024, ranged = /^video\//.test(attachmentType(a));
+      let type = attachmentType(a);
+      for (let offset=0;;offset+=step) {
+        let r, err;
+        for (let attempt=0;attempt<3;attempt++) {
+          try { r = await fetch(base + (ranged ? "&range="+enc("bytes="+offset+"-"+(offset+step-1)) : "")); if (r.status <500) break; }
+          catch(e) { err=e; }
+        }
+        if (!r) throw new Error("אין חיבור לשרת הקבצים. נסה שוב.");
+        if (r.status===416 && offset>0) break;
+        if (!r.ok) throw new Error("הורדת הקובץ נכשלה ("+r.status+")");
+        let b; try { b = await r.blob(); } catch(e) { throw new Error("חיבור ההורדה נקטע. נסה שוב."); }
+        type = attachmentType({name:a.name,type:b.type}) || type;
+        parts.push(b);
+        if (!ranged || r.status!==206 || b.size<step) break;
+        if (offset+step >= MAX_FILE) break;
+      }
+      const b = new Blob(parts,{type}); return {url:URL.createObjectURL(b),type:b.type,blob:b};
+    })();
     p.catch(() => st.blobs.delete(a.ref));
     st.blobs.set(a.ref, p);
   }
@@ -1344,12 +1363,9 @@ async function pickFile(p, f) {
   if (!f || !p.space) return;
   if (p.edit) return toast("אי אפשר לצרף קובץ בזמן עריכת הודעה");
   if (p.files.length >= MAX_FILES) return toast("אפשר לצרף עד " + MAX_FILES + " קבצים להודעה");
-  if (p.files.reduce((n, x) => n + x.size, 0) + f.size > MAX_FILE) return toast("הקבצים גדולים מדי (עד 8 מגה יחד)");
+  if (f.size > MAX_FILE) return toast("הקובץ גדול מדי (עד 200 מגה לקובץ)");
   if (!f.size) return toast("הקובץ ריק");
-  const key = pk(p), rd = new FileReader();
-  rd.onload = () => { if (pk(p) !== key) return; setFiles(p, p.files.concat({ name: f.name || "file", type: attachmentType(f) || "application/octet-stream", size: f.size, data: String(rd.result).split(",")[1] || "" })); p.text.focus(); };
-  rd.onerror = () => toast("לא הצלחתי לקרוא את הקובץ");
-  await new Promise((resolve) => { rd.addEventListener("loadend", resolve, {once:true}); rd.readAsDataURL(f); });
+  setFiles(p, p.files.concat({name:f.name || "file",type:attachmentType(f) || "application/octet-stream",size:f.size,blob:f})); p.text.focus();
 }
 // הקריאה של כל קובץ מסתיימת לפני הבא, כדי שהמגבלות ייבדקו נכון
 async function pickFiles(p, list) { for (const f of [...list]) { await pickFile(p, f); } }
@@ -1465,7 +1481,24 @@ async function deliver(x) {
   try {
     const body = { space: x.space, text: withMentions(x.text, x.space) };
     if (x.thread) body.thread = x.thread;
-    if (x.files.length) body.files = x.files.map((f) => ({ name: f.name, type: f.type, data: f.data }));
+    if (x.files.length) {
+      body.files = [];
+      const large = x.files.reduce((sum,f)=>sum+f.size,0) > LEGACY_FILE;
+      for (const f of x.files) {
+        if (!large) { body.files.push({name:f.name,type:f.type,data:f.data || await b64(f.blob)}); continue; }
+        if (!f.uploaded) {
+          const u = await api("send",{space:x.space,uploadAction:"start",name:f.name,type:f.type,size:f.size});
+          const step = 4*1024*1024;
+          for (let offset=0;offset<f.size;offset+=step) {
+            const j = await api("send",{space:x.space,uploadAction:"chunk",size:f.size,offset,session:u.session,proof:u.proof,data:await b64(f.blob.slice(offset,offset+step))});
+            if (j.attachment) f.uploaded = {attachment:j.attachment,proof:j.proof};
+            toast("מעלה " + f.name + " · " + Math.round(Math.min(offset+step,f.size)/f.size*100) + "%");
+          }
+          if (!f.uploaded) throw new Error("ההעלאה לא הושלמה");
+        }
+        body.files.push(f.uploaded);
+      }
+    }
     if (x.quote) body.quote = { id: x.quote.id, upd: x.quote.upd, text: (x.quote.text || "").slice(0, 80) };
     await api("send", body);
     x.state = "sent";
@@ -1620,7 +1653,7 @@ function forward(m) {
         try {
           const files = [];
           let size = 0;
-          for (const a of (m.atts || []).filter((a) => a.ref).slice(0, MAX_FILES)) { const r = await blobOf(a); size += r.blob.size; if (size > MAX_FILE) break; files.push({ name: a.name, type: r.type || a.type, data: await b64(r.blob) }); }
+          for (const a of (m.atts || []).filter((a) => a.ref).slice(0, MAX_FILES)) { const r = await blobOf(a); size += r.blob.size; if (size > LEGACY_FILE) break; files.push({ name: a.name, type: r.type || a.type, data: await b64(r.blob) }); }
           const head = (note.value.trim() ? note.value.trim() + "\n" : "") + "הועבר מ" + (from.dm ? "צ'אט עם " : "") + from.title + " (" + (m.mine ? myName() : m.who) + "):\n";
           await api("send", Object.assign({ space: x.space, text: head + (m.text || "") }, files.length ? { files } : {}));
           closeSheet(); toast("ההודעה הועברה אל " + x.title); loadSpaces();
