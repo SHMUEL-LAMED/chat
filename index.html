@@ -293,12 +293,17 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 #emo{position:fixed;z-index:35;background:var(--panel);border-radius:12px;box-shadow:var(--pop);padding:8px;width:320px;max-width:calc(100vw - 16px);max-height:300px;overflow-y:auto}
 #emo .g{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
 #emo .l{font-size:12px;color:var(--mute);padding:4px 4px 2px}
-#emo.stkp{width:360px;max-height:380px}
+#emo.stkp{width:380px;max-height:none;overflow:visible;display:flex;flex-direction:column}
+#emo .stabs{display:flex;gap:4px;overflow-x:auto;padding:0 0 6px;scrollbar-width:thin}
+#emo .stabs button{flex:none;height:28px;font-size:13px;padding:0 10px;border-radius:14px;border:1px solid var(--line,#c4c7c5);background:none;color:inherit;white-space:nowrap}
+#emo .stabs button.on{background:var(--acc2,#cce8e2);border-color:transparent;font-weight:600}
+#emo.stkp .sg{max-height:300px;overflow-y:auto;grid-template-columns:repeat(5,1fr)}
+#emo .scr{font-size:10.5px;color:var(--mute);padding-top:6px}
 #emo .stkh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}
 #emo .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #emo .sg button{background:none;border:0;padding:4px;border-radius:10px;cursor:pointer;width:auto;height:auto;font-size:0;line-height:0}
 #emo .sg button:hover,#emo .sg button:focus-visible{background:var(--hov,rgba(68,71,70,.08))}
-#emo .sg img{width:72px;height:72px;max-width:none;object-fit:contain;display:block;margin:auto}
+#emo .sg img{width:60px;height:60px;max-width:none;object-fit:contain;display:block;margin:auto}
 #emo .stkh .chip{font-size:13px;line-height:20px;width:auto;height:auto;padding:5px 12px}
 #emo button{height:36px;border-radius:8px;font-size:21px}
 #emo button:hover{background:var(--hover)}
@@ -1799,30 +1804,42 @@ function openEmoji(anchor, pick) {
   $("emo").replaceChildren(...out);
   placePop($("emo"), anchor);
 }
-// סטיקרים מקוריים של האתר (תיקיית stickers) ושליחת GIF מהמחשב
-let STK = null;
+// סטיקרים: החבילה שלנו + אימוג'י מונפשים (Noto של גוגל, רישיון CC BY 4.0), לפי קבוצות. נטענות רק התמונות של הקבוצה שפתוחה
+let STK = null, EMS = null;
 async function openStickers(p, anchor) {
   const box = $("emo"); box.classList.add("stkp");
   const head = el("div", "stkh");
   const gif = el("button", "chip", "שליחת GIF מהמחשב"); gif.type = "button";
   gif.onclick = (e) => { e.stopPropagation(); closeEmo(); p.gifin.click(); };
   head.append(el("div", "l", "סטיקרים"), gif);
-  const g = el("div", "sg");
-  box.replaceChildren(head, g); placePop(box, anchor);
-  if (!STK) { try { STK = await (await fetch("stickers/list.json", { cache: "no-cache" })).json(); } catch (e) { g.append(el("div", "l", "הסטיקרים לא נטענו")); return; } }
-  for (const x of STK) {
-    const b = el("button"); b.type = "button"; b.title = x.t; b.setAttribute("aria-label", "סטיקר: " + x.t);
-    const im = el("img"); im.alt = x.t; im.decoding = "async"; im.src = "stickers/" + x.k + ".gif";
-    b.append(im); b.onclick = (ev) => { ev.stopPropagation(); closeEmo(); sendSticker(p, x); }; g.append(b);
-  }
+  const tabs = el("div", "stabs"), g = el("div", "sg"), cr = el("div", "scr", "אימוג'י מונפשים: Noto Emoji של Google (CC BY 4.0)");
+  box.replaceChildren(head, tabs, g, cr); placePop(box, anchor);
+  try {
+    if (!STK) STK = await (await fetch("stickers/list.json", { cache: "no-cache" })).json();
+    if (!EMS) EMS = await (await fetch("stickers/e/list.json", { cache: "no-cache" })).json();
+  } catch (e) { g.append(el("div", "l", "הסטיקרים לא נטענו")); return; }
+  const groups = [["ברכות", STK.map((x) => ({ src: "stickers/" + x.k + ".gif", name: x.k + ".gif", t: x.t }))]]
+    .concat(EMS.map(([label, list]) => [label, list.map((c) => ({ src: "stickers/e/" + c + ".gif", name: "emoji-" + c + ".gif", t: label }))]));
+  const show = (i) => {
+    st.stkTab = i;
+    tabs.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i));
+    g.replaceChildren(...groups[i][1].map((x) => {
+      const b = el("button"); b.type = "button"; b.title = x.t; b.setAttribute("aria-label", "סטיקר: " + x.t);
+      const im = el("img"); im.alt = ""; im.decoding = "async"; im.src = x.src;
+      b.append(im); b.onclick = (ev) => { ev.stopPropagation(); closeEmo(); sendSticker(p, x); }; return b;
+    }));
+    g.scrollTop = 0;
+  };
+  groups.forEach(([label], i) => { const b = el("button", "", label); b.type = "button"; b.onclick = (e) => { e.stopPropagation(); show(i); }; tabs.append(b); });
+  show(st.stkTab && st.stkTab < groups.length ? st.stkTab : 0);
   placePop(box, anchor);
 }
 async function sendSticker(p, x) {
   if (!st.cur || !p.space) return;
   if (p.edit) return toast("אי אפשר לשלוח סטיקר בזמן עריכת הודעה");
   let blob;
-  try { blob = await (await fetch("stickers/" + x.k + ".gif")).blob(); } catch (e) { return toast("הסטיקר לא נטען"); }
-  sendFileNow(p, { name: x.k + ".gif", type: "image/gif", size: blob.size, blob });
+  try { blob = await (await fetch(x.src)).blob(); } catch (e) { return toast("הסטיקר לא נטען"); }
+  sendFileNow(p, { name: x.name, type: "image/gif", size: blob.size, blob });
 }
 // שליחה מיידית של קובץ אחד (סטיקר או GIF), בלי לגעת בטקסט שכבר נכתב
 function sendFileNow(p, f) {
