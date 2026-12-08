@@ -12,7 +12,7 @@ const cors = () => ({
   "access-control-allow-origin": GH_ORIGIN,
   "access-control-allow-methods": "GET, POST, OPTIONS",
   "access-control-allow-headers": "content-type",
-  "access-control-expose-headers": "content-disposition",
+  "access-control-expose-headers": "content-disposition, x-chat-partial",
   "access-control-max-age": "86400",
   "vary": "Origin",
 });
@@ -40,8 +40,13 @@ Deno.serve(async (req: Request) => {
     out.set("content-type", r.headers.get("content-type") || "application/json; charset=utf-8");
     const cd = r.headers.get("content-disposition");
     if (cd) out.set("content-disposition", cd);
-    const cl = r.headers.get("content-length");
-    if (cl) out.set("content-length", cl);
+    // A bounded range response is delivered as a complete HTTP response to the browser.
+    if (rest === "/file" && r.status === 206 && u.searchParams.has("range")) {
+      const bytes = await r.arrayBuffer();
+      if (bytes.byteLength > 4 * 1024 * 1024) return json({error:"חלק קובץ גדול מדי"},502);
+      out.set("x-chat-partial","1");
+      return new Response(bytes,{status:200,headers:out});
+    }
     out.set("cache-control", "no-store");
     return new Response(r.body, { status: r.status, headers: out });
   } catch (e) {
