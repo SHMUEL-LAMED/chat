@@ -994,7 +994,7 @@ const colorOf = (t) => PAL[hue(t) % PAL.length];
 function avatar(name, cls, img) {
   const a = el("div", "av" + (cls ? " " + cls : ""), initial(name)); a.style.background = colorOf(name); a.setAttribute("aria-hidden", "true");
   if (img) {
-    const i = el("img"); i.alt = ""; i.loading = "lazy"; i.referrerPolicy = "no-referrer"; i.decoding = "async";
+    const i = el("img"); i.alt = ""; i.referrerPolicy = "no-referrer"; i.decoding = "async";
     i.onload = () => { a.textContent = ""; a.append(i); a.classList.add("pic"); a.style.background = ""; };
     i.src = img;
   }
