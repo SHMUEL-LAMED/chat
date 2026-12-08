@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ydcfafijktzasrkkxyux.supabase.co; img-src data: blob: https://*.googleusercontent.com https://fonts.gstatic.com https://www.gstatic.com; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src 'self' data: blob: https://*.googleusercontent.com https://fonts.gstatic.com https://www.gstatic.com; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -293,6 +293,13 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 #emo{position:fixed;z-index:35;background:var(--panel);border-radius:12px;box-shadow:var(--pop);padding:8px;width:320px;max-width:calc(100vw - 16px);max-height:300px;overflow-y:auto}
 #emo .g{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
 #emo .l{font-size:12px;color:var(--mute);padding:4px 4px 2px}
+#emo.stkp{width:360px;max-height:380px}
+#emo .stkh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}
+#emo .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#emo .sg button{background:none;border:0;padding:4px;border-radius:10px;cursor:pointer;width:auto;height:auto;font-size:0;line-height:0}
+#emo .sg button:hover,#emo .sg button:focus-visible{background:var(--hov,rgba(68,71,70,.08))}
+#emo .sg img{width:72px;height:72px;max-width:none;object-fit:contain;display:block;margin:auto}
+#emo .stkh .chip{font-size:13px;line-height:20px;width:auto;height:auto;padding:5px 12px}
 #emo button{height:36px;border-radius:8px;font-size:21px}
 #emo button:hover{background:var(--hover)}
 
@@ -728,12 +735,13 @@ body.navx #main{margin-inline-start:16px}
       <span class="cc"></span>
       <button type="button" class="ib fmtb" data-i="fmt" title="עיצוב טקסט" aria-label="עיצוב טקסט"></button>
       <button type="button" class="ib emob" data-i="emoji" title="אמוג'י" aria-label="אמוג'י"></button>
+      <button type="button" class="ib stkb" data-i="sticker" title="הוספת GIF או סטיקר" aria-label="הוספת GIF או סטיקר"></button>
       <button type="button" class="ib attb2" data-i="upload" title="העלאת קובץ" aria-label="העלאת קובץ"></button>
       <button type="button" class="ib mic" data-i="mic" title="הקלטה קולית" aria-label="הקלטה קולית"><span class="mict"></span></button>
     </div>
     </div>
     <button type="submit" class="send" data-i="send" title="שליחה" aria-label="שליחה"></button>
-    <input type="file" class="hide" multiple>
+    <input type="file" class="hide" multiple><input type="file" class="hide gifin" accept="image/gif,image/webp,image/png">
   </form>
 </div></template>
 
@@ -793,6 +801,7 @@ const saveJ = (k, v) => store.set(k, JSON.stringify(v));
 function el(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 // סמלים קבועים בלבד (לא טקסט מהשרת)
 const ICON = {
+  sticker: '<path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v373L587-120H200Zm0-80h340v-120q0-33 23.5-56.5T620-400h140v-360H200v560Zm140-360q-25 0-42.5-17.5T280-620q0-25 17.5-42.5T340-680q25 0 42.5 17.5T400-620q0 25-17.5 42.5T340-560Zm280 0q-25 0-42.5-17.5T560-620q0-25 17.5-42.5T620-680q25 0 42.5 17.5T680-620q0 25-17.5 42.5T620-560ZM480-440q-54 0-96-30.5T320-552h320q-22 51-64 81.5T480-440Z"/>',
   blank: '',
   explore: '<path d="m300-300 280-80 80-280-280 80-80 280Zm180-120q-25 0-42.5-17.5T420-480q0-25 17.5-42.5T480-540q25 0 42.5 17.5T540-480q0 25-17.5 42.5T480-420Zm0 340q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Zm0-320Z"/>',
   explore_f: '<path d="m300-300 280-80 80-280-280 80-80 280Zm180-120q-25 0-42.5-17.5T420-480q0-25 17.5-42.5T480-540q25 0 42.5 17.5T540-480q0 25-17.5 42.5T480-420Zm0 340q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>',
@@ -1778,7 +1787,7 @@ const menuItem = (ic, label, fn, cls) => { const b = el("button", "it" + (cls ? 
 const sureItem = (ic, label, again, fn) => { const b = menuItem(ic, label, (e) => { if (!b.dataset.sure) { e.stopPropagation(); b.dataset.sure = "1"; b.lastChild.textContent = again; delete b.dataset.keep; return; } fn(); }, "danger"); b.dataset.keep = "1"; return b; };
 function popMenu(items, anchor) { $("menu").replaceChildren(...items); placePop($("menu"), anchor); }
 // לוח אמוג'י: האחרונים שנבחרו למעלה
-function closeEmo() { $("emo").classList.add("hide"); }
+function closeEmo() { $("emo").classList.add("hide"); $("emo").classList.remove("stkp"); }
 function openEmoji(anchor, pick) {
   const groups = (st.recent.length ? [["בשימוש לאחרונה", st.recent.join(" ")]] : []).concat(EMO_GROUPS);
   const out = [];
@@ -1789,6 +1798,37 @@ function openEmoji(anchor, pick) {
   }
   $("emo").replaceChildren(...out);
   placePop($("emo"), anchor);
+}
+// סטיקרים מקוריים של האתר (תיקיית stickers) ושליחת GIF מהמחשב
+let STK = null;
+async function openStickers(p, anchor) {
+  const box = $("emo"); box.classList.add("stkp");
+  const head = el("div", "stkh");
+  const gif = el("button", "chip", "שליחת GIF מהמחשב"); gif.type = "button";
+  gif.onclick = (e) => { e.stopPropagation(); closeEmo(); p.gifin.click(); };
+  head.append(el("div", "l", "סטיקרים"), gif);
+  const g = el("div", "sg");
+  box.replaceChildren(head, g); placePop(box, anchor);
+  if (!STK) { try { STK = await (await fetch("stickers/list.json", { cache: "no-cache" })).json(); } catch (e) { g.append(el("div", "l", "הסטיקרים לא נטענו")); return; } }
+  for (const x of STK) {
+    const b = el("button"); b.type = "button"; b.title = x.t; b.setAttribute("aria-label", "סטיקר: " + x.t);
+    const im = el("img"); im.alt = x.t; im.decoding = "async"; im.src = "stickers/" + x.k + ".gif";
+    b.append(im); b.onclick = (ev) => { ev.stopPropagation(); closeEmo(); sendSticker(p, x); }; g.append(b);
+  }
+  placePop(box, anchor);
+}
+async function sendSticker(p, x) {
+  if (!st.cur || !p.space) return;
+  if (p.edit) return toast("אי אפשר לשלוח סטיקר בזמן עריכת הודעה");
+  let blob;
+  try { blob = await (await fetch("stickers/" + x.k + ".gif")).blob(); } catch (e) { return toast("הסטיקר לא נטען"); }
+  sendFileNow(p, { name: x.k + ".gif", type: "image/gif", size: blob.size, blob });
+}
+// שליחה מיידית של קובץ אחד (סטיקר או GIF), בלי לגעת בטקסט שכבר נכתב
+function sendFileNow(p, f) {
+  const s = st.cur; if (!s || !p.space) return;
+  const y = { id: "p" + (++st.seq), key: pk(p), space: s.space, thread: p.thread, text: "", files: [f], quote: null, state: "sending", err: "" };
+  st.pending.push(y); deliver(y);
 }
 const linkOf = (id) => location.href.split("#")[0] + "#" + id;
 async function copy(text, done) { try { await navigator.clipboard.writeText(text); toast(done || "הועתק"); } catch (e) { toast("ההעתקה נכשלה"); } }
@@ -1996,6 +2036,9 @@ function wireCompose(p, q) {
   q(".attb2").onclick = () => p.fin.click();
   p.fin.onchange = () => { pickFiles(p, p.fin.files); p.fin.value = ""; };
   q(".emob").onclick = (e) => { e.stopPropagation(); if (!$("emo").classList.contains("hide")) return closeEmo(); openEmoji(q(".emob"), (x) => insertText(p, x)); };
+  p.gifin = q(".gifin");
+  q(".stkb").onclick = (e) => { e.stopPropagation(); if (!$("emo").classList.contains("hide") && $("emo").classList.contains("stkp")) return closeEmo(); openStickers(p, q(".stkb")); };
+  p.gifin.onchange = () => { const f = p.gifin.files[0]; p.gifin.value = ""; if (!f) return; if (f.size > 25 * 1048576) return toast("הקובץ גדול מדי (עד 25 מגה)"); sendFileNow(p, { name: f.name || "gif.gif", type: f.type || "image/gif", size: f.size, blob: f }); };
   q(".fmtb").onclick = () => { const on = p.fmtbar.classList.toggle("hide"); q(".fmtb").classList.toggle("on", !on); p.text.focus(); };
   p.fmtbar.querySelectorAll("button").forEach((b) => b.onclick = () => wrapSel(p, b.dataset.w));
   p.mic.onclick = () => toggleRec(p);
