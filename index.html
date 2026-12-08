@@ -444,7 +444,7 @@ body.navx #railnav svg{transform:scaleX(-1)}
 body.navx #main{margin-inline-start:16px}
 #side{margin:0 16px 16px 0;border-radius:28px}
 /* תפריט צד */
-#nav{padding:2px 0 16px}
+#nav{padding:2px 0 16px;overflow-x:hidden}
 #newbtn{height:56px;padding:0 16px;margin:2px 16px 14px 0;gap:12px;border-radius:16px;font-family:"Google Sans Flex","Google Sans",Arial,sans-serif;font-size:14px;font-weight:500;color:#171d1b;box-shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15)}
 :root[data-theme=dark] #newbtn{color:var(--ink)}
 #newbtn svg{width:24px;height:24px}
@@ -1071,7 +1071,7 @@ function renderView() {
     const sw = el("button", "tgl" + (st.hf === "unread" ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(st.hf === "unread"));
     sw.append(el("span", "", "לא נקראו"), el("i")); sw.onclick = () => { st.hf = st.hf === "unread" ? "all" : "unread"; st.unonly = st.hf === "unread"; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); renderView(); }; acts.append(sw);
     for (const [k, label, ic] of [["dm", "צ'אטים", "person"], ["sp", "מרחבים", "people"]]) {
-      const c = el("button", "pchip" + (st.hf === k ? " on" : "")); c.type = "button"; c.append(icon(ic === "person" ? "chat" : ic), el("span", "", label)); c.onclick = () => { st.hf = st.hf === k ? "all" : k; renderView(); }; acts.append(c);
+      const c = el("button", "pchip" + (st.hf === k ? " on" : "")); c.type = "button"; c.append(icon(ic === "person" ? "chat" : ic), el("span", "", label)); c.onclick = () => { st.hf = st.hf === k ? "all" : k; if (st.unonly) { st.unonly = false; store.set("chat_unonly", ""); renderNav(); } renderView(); }; acts.append(c);
     }
     if (st.spaces.some((s) => s.unread)) acts.append(ibtn("check", "סימון הכל כנקרא", markAllRead, ""));
     const L = st.spaces.filter((s) => !isHidden(s) && (st.hf === "all" || (st.hf === "unread" ? unreadOf(s) : st.hf === "dm" ? s.dm : !s.dm))).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
