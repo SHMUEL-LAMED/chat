@@ -204,7 +204,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file svg{color:var(--acc)}
 .pic{margin-top:4px;border-radius:20px;overflow:hidden;min-width:140px;min-height:90px;max-width:360px;background:var(--recv);color:var(--mute);font-size:13px;display:grid;place-items:center}
-.pic img{display:block;max-width:100%;max-height:300px}
+.pic canvas{display:block;max-width:100%;max-height:300px;width:auto;height:auto}
 .mb audio,.mb video{display:block;margin-top:4px;max-width:100%;border-radius:20px}
 .mb video{max-height:300px}
 .rep{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--tmute);font-weight:500;padding:2px 8px;border-radius:12px}
@@ -375,7 +375,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .keys td{padding:6px 0;border-bottom:1px solid var(--line)}
 .keys td:last-child{text-align:end;white-space:nowrap}
 kbd{font-family:inherit;font-size:12px;background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;direction:ltr;display:inline-block}
-#viewer img{max-width:100%;max-height:calc(100vh - 110px);border-radius:8px;display:block;margin:0 auto}
+#vimg canvas{max-width:100%;max-height:calc(100vh - 110px);border-radius:8px;display:block;margin:0 auto}
 #viewer .vb{display:flex;gap:10px;justify-content:center;margin-top:12px}
 #viewer .vb button{background:var(--panel);padding:8px 18px;border-radius:20px}
 #toast{position:fixed;z-index:50;bottom:24px;left:50%;transform:translateX(-50%);background:#303030;color:#f2f2f2;padding:12px 18px;border-radius:6px;font-size:14px;box-shadow:var(--pop);max-width:calc(100vw - 48px)}
@@ -770,7 +770,7 @@ body.navx #main{margin-inline-start:16px}
     <button class="btn hide" id="gcreate">יצירה</button>
   </div>
 </div>
-<div id="viewer" class="over hide"><div><img id="vimg" alt=""><div class="vb"><button id="vdl">הורדה</button><button id="vx">סגירה</button></div></div></div>
+<div id="viewer" class="over hide"><div><div id="vimg" role="img"></div><div class="vb"><button id="vdl">הורדה</button><button id="vx">סגירה</button></div></div></div>
 <div id="toast" class="hide" role="status"></div>
 
 <script>
@@ -955,7 +955,11 @@ function blobOf(a, onProgress, onEarly) {
     const p = (async () => {
       if (/^(video|audio|image)\//.test(attachmentType(a))) {
         const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
-        try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) { console.warn("b64 download failed, falling back", e); }
+        try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) {
+          // תמונה לא יורדת אף פעם כקובץ תמונה מהרשת, רק כטקסט
+          if (/^image\//.test(attachmentType(a))) throw e;
+          console.warn("b64 download failed, falling back", e);
+        }
       }
       const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
       const parts = [], step = 4*1024*1024, ranged = /^video\//.test(attachmentType(a));
@@ -1564,6 +1568,38 @@ function richText(text, q, marks) {
   if (last < text.length) plain(text.slice(last));
   return frag;
 }
+// תמונה מוצגת כציור בתוך הדף (canvas) מתוך הבייטים שירדו כטקסט: אין בדף אלמנט תמונה ואין בקשת תמונה ברשת.
+// תמונה מונפשת (GIF/WebP) מצוירת פריים אחרי פריים כשהדפדפן תומך בזה.
+async function paintImage(r, label) {
+  const c = el("canvas"), ctx = c.getContext("2d");
+  c.setAttribute("role", "img"); c.setAttribute("aria-label", label || "תמונה");
+  const type = r.blob.type || "";
+  if (window.ImageDecoder && /^image\/(gif|webp|png|avif)$/.test(type)) {
+    try {
+      if (await ImageDecoder.isTypeSupported(type)) {
+        const dec = new ImageDecoder({ data: await r.blob.arrayBuffer(), type });
+        await dec.tracks.ready; await dec.completed;
+        const n = dec.tracks.selectedTrack ? dec.tracks.selectedTrack.frameCount : 1;
+        const draw = async (i) => { const { image } = await dec.decode({ frameIndex: i }); if (i === 0) { c.width = image.displayWidth; c.height = image.displayHeight; } ctx.clearRect(0, 0, c.width, c.height); ctx.drawImage(image, 0, 0); const d = image.duration; image.close(); return d; };
+        await draw(0);
+        if (n > 1) {
+          let i = 0, seen = false;
+          const tick = async () => {
+            if (c.isConnected) seen = true; else if (seen) { dec.close(); return; }
+            i = (i + 1) % n; let d = 100;
+            try { d = await draw(i); } catch (e) { dec.close(); return; }
+            setTimeout(tick, Math.max(20, (d || 100000) / 1000));
+          };
+          setTimeout(tick, 100);
+        } else dec.close();
+        return c;
+      }
+    } catch (e) { console.warn("animated decode failed", e); }
+  }
+  const bmp = await createImageBitmap(r.blob);
+  c.width = bmp.width; c.height = bmp.height; ctx.drawImage(bmp, 0, 0); bmp.close();
+  return c;
+}
 const io = new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); e.target._load(); } }, { rootMargin: "300px" });
 const driveUrl = (a) => "https://drive.google.com/file/d/" + enc(a.drive) + "/view";
 function attEl(a) {
@@ -1573,7 +1609,7 @@ function attEl(a) {
   }
   if (/^image\//.test(attachmentType(a))) {
     const b = el("button", "pic", "טוען תמונה..."); b.type = "button"; b.setAttribute("aria-label", "תמונה: " + a.name);
-    b._load = () => blobOf(a).then((r) => { const i = el("img"); i.alt = a.name; i.src = r.url; b.replaceChildren(i); b.onclick = () => openViewer(a, r.url); }).catch(() => { b.textContent = "התמונה לא נטענה"; });
+    b._load = () => blobOf(a).then((r) => paintImage(r, a.name)).then((c) => { b.replaceChildren(c); b.onclick = () => openViewer(a); }).catch(() => { b.textContent = "התמונה לא נטענה"; });
     io.observe(b); return b;
   }
   const media = /^(audio|video)\//.exec(attachmentType(a));
@@ -2399,8 +2435,11 @@ $("helpbtn").onclick = help;
 
 // ---- תצוגת תמונה
 let viewing = null;
-function openViewer(a, url) { viewing = a; $("vimg").src = url; $("vimg").alt = a.name; $("viewer").classList.remove("hide"); }
-const closeViewer = () => { $("viewer").classList.add("hide"); $("vimg").removeAttribute("src"); viewing = null; };
+function openViewer(a) {
+  viewing = a; $("vimg").replaceChildren(); $("vimg").setAttribute("aria-label", a.name); $("viewer").classList.remove("hide");
+  blobOf(a).then((r) => paintImage(r, a.name)).then((c) => { if (viewing === a) $("vimg").replaceChildren(c); }).catch((e) => toast(e.message));
+}
+const closeViewer = () => { $("viewer").classList.add("hide"); $("vimg").replaceChildren(); viewing = null; };
 $("vx").onclick = closeViewer;
 $("vdl").onclick = () => { if (viewing) download(viewing); };
 $("viewer").onclick = (e) => { if (e.target === $("viewer") || e.target === $("viewer").firstElementChild) closeViewer(); };
