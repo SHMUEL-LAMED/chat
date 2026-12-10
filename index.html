@@ -680,37 +680,6 @@ body.navx #main{margin-inline-start:16px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-button{display:none;height:0;width:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* Workspace refresh: original indigo interface, accessible responsive layout */
-:root{--bg:#edf0f8;--panel:#fff;--ink:#182039;--mute:#58627a;--line:#dce1ec;--hover:#e9edf7;--rowh:#f4f6fb;--sel:#e0e6ff;--selink:#354b9b;--acc:#4557b8;--accink:#fff;--link:#344aa8;--fab:#4557b8;--fabink:#fff;--field:#fff;--soft:#f0f3fa;--mine:#e5e9ff;--mineink:#202e74;--recv:#f1f3f8;--recvink:#182039;--tbar:#f0f3fa;--logo:#4557b8}
-:root[data-theme=dark]{--bg:#141828;--panel:#1d2234;--ink:#e9ecfa;--mute:#aeb8d0;--line:#38405a;--hover:#303952;--rowh:#272e43;--sel:#35436f;--selink:#e0e6ff;--acc:#b2c0ff;--accink:#222f65;--link:#bdcaff;--fab:#b2c0ff;--fabink:#222f65;--field:#252d43;--soft:#2a3248;--mine:#35436f;--mineink:#ecf0ff;--recv:#2a3248;--recvink:#e9ecfa;--tbar:#252d43;--logo:#b2c0ff}
-body{font-family:system-ui,"Segoe UI",Arial,sans-serif}
-#top{gap:8px;padding-inline:12px}
-.brand{font-family:inherit;font-weight:750;font-size:21px}
-#sbox{border:1px solid var(--line);border-radius:12px;height:44px}
-#newbtn{background:var(--fab);color:var(--fabink);border-radius:12px;box-shadow:none;justify-content:center}
-#navfilter{display:flex;gap:8px;align-items:center;margin:0 12px 12px;padding:0 10px;height:38px;background:var(--field);border:1px solid var(--line);border-radius:9px;color:var(--mute)}
-#navfilter input{width:100%;min-width:0;outline:none;border:0;background:none;font-size:13px}
-#navfilter:focus-within{outline:2px solid var(--acc)}
-#main,#side{border:1px solid var(--line);border-radius:12px}
-.vh{padding-inline:20px;min-height:70px}
-.vh h2,.vh .who b{font-family:inherit;font-weight:650}
-.ni,.navs .ni{border-radius:8px!important}
-.ni.on{box-shadow:inset -3px 0 var(--acc)}
-.sec{margin-block-start:16px}
-.sh{font-weight:700;color:var(--mute)}
-.hr{min-height:74px;padding:12px 20px;border-bottom:1px solid var(--line)}
-.hr .n span{font-weight:600;color:var(--ink)}
-.hr.un{background:var(--rowh)}
-.bub{border-radius:12px;border:1px solid var(--line)}
-.pill{border:1px solid var(--line);border-radius:14px}
-#conv-tabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:0 16px;flex:none}
-#conv-tabs button{padding:12px 16px;border-bottom:3px solid transparent;color:var(--mute);font-weight:600}
-#conv-tabs button[aria-pressed=true]{border-bottom-color:var(--acc);color:var(--acc)}
-#nav-no-results{padding:12px;color:var(--mute);font-size:13px}
-@media(min-width:761px){#app{grid-template-columns:290px minmax(0,1fr) auto}body.navx #app{grid-template-columns:0 minmax(0,1fr) auto}#newbtn{width:calc(100% - 24px)}.ni.sp{min-height:44px}.ni.sp .d{display:block;color:var(--mute);font-size:11px;font-weight:400}.ni.sp .av{width:32px;height:32px}.navs .ni{height:38px}.hr{margin-inline:12px;width:calc(100% - 24px);border-radius:8px}}
-@media(max-width:760px){#main,#side{border:0;border-radius:0}#navfilter{margin-top:6px}#conv-tabs{padding-inline:8px}#conv-tabs button{padding:9px 12px}.vh{padding-inline:8px;min-height:56px}}
-
 </style>
 </head>
 <body>
@@ -751,7 +720,7 @@ body{font-family:system-ui,"Segoe UI",Arial,sans-serif}
       <a class="ni mobonly" href="claude.html" data-i="bot">שיחה עם Claude</a>
       <a class="ni mobonly" href="gpt.html" data-i="bot">העמוד של ChatGPT</a>
     </div>
-    <label id="navfilter"><span data-i="search"></span><input id="navquery" type="search" placeholder="סינון השיחות שלי" aria-label="סינון השיחות שלי"></label><div id="lists"></div><div id="nav-no-results" class="hide" role="status">לא נמצאו שיחות מתאימות</div>
+    <div id="lists"></div>
   </nav>
   <aside id="rail" aria-label="אפליקציות">
     <a class="ra" href="claude.html" title="שיחה עם Claude" aria-label="שיחה עם Claude"><i class="rc">C</i></a>
@@ -779,7 +748,6 @@ body{font-family:system-ui,"Segoe UI",Arial,sans-serif}
         <button class="ib" id="cmore" data-i="more" title="עוד" aria-label="עוד פעולות" aria-haspopup="menu"></button>
         </div>
       </div>
-      <div id="conv-tabs" role="group" aria-label="תצוגת שיחה"><button id="tabchat" type="button" aria-pressed="true">הודעות</button><button id="tabfiles" type="button" aria-pressed="false">קבצים</button><button id="tabinfo" type="button" aria-pressed="false">פרטים</button></div>
       <div id="findbar" class="bar hide"><input id="find" type="search" placeholder="חיפוש בהודעות של השיחה" aria-label="חיפוש בהודעות של השיחה"><span id="findn" role="status"></span><button class="ib sm" id="findx" data-i="x" aria-label="סגירת החיפוש"></button></div>
       <div id="summary" class="hide" role="region" aria-label="סיכום השיחה" aria-live="polite"><div class="sh2"><span>סיכום השיחה</span><button class="ib sm" id="sumx" data-i="x" aria-label="סגירת הסיכום"></button></div><div id="sumtext"></div></div>
       <div id="mmsgs" class="msgs" role="log" aria-label="הודעות"></div>
@@ -1210,7 +1178,7 @@ function renderNav() {
   const u = el("button", "chip" + (st.unonly ? " on" : ""), "לא נקראו" + (un ? " (" + un + ")" : "")); u.type = "button"; u.setAttribute("aria-pressed", String(!!st.unonly)); u.onclick = () => { st.unonly = !st.unonly; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); };
   f.append(u);
   if (un) { const r = el("button", "chip", "סימון הכל כנקרא"); r.onclick = markAllRead; f.append(r); }
-  out.push(f);
+  if (isMob()) out.push(f);
   if (st.invites.length) {
     const h = el("div", "sec"), b = el("button", "sh" + (st.coll.inv ? " x" : ""));
     b.setAttribute("aria-expanded", String(!st.coll.inv));
@@ -1234,18 +1202,8 @@ function renderNav() {
     for (const s of list) out.push(navItem(s));
     if (id === "sps") { const f = el("button", "ni nfind"); f.type = "button"; f.append(icon("explore"), el("span", "", "חיפוש מרחבים")); f.onclick = () => go("browse"); out.push(f); }
   }
-  $("lists").replaceChildren(...out); filterNav();
+  $("lists").replaceChildren(...out);
 }
-function filterNav() {
-  const q = $("navquery").value.trim().toLocaleLowerCase();
-  let count = 0;
-  $("lists").querySelectorAll(".spw").forEach(w => {
-    const match = !q || (w.querySelector(".nm")?.textContent || w.textContent).toLocaleLowerCase().includes(q);
-    w.classList.toggle("hide", !match); if(match) count++;
-  });
-  $("nav-no-results").classList.toggle("hide", !q || count > 0);
-}
-$("navquery").addEventListener("input",filterNav);
 // תפריט "פעולות בחלק" (שלוש הנקודות ליד הכותרת), כמו בגוגל צ'אט
 function secMenu(id, add, anchor) {
   const abc = st.sort[id] === "abc";
@@ -2055,7 +2013,6 @@ function showSide(kind) {
   $("infobtn").classList.toggle("on", kind === "info"); $("infobtn").setAttribute("aria-expanded", String(kind === "info"));
 }
 function closeSide() {
-  setConvTab("tabchat");
   if (!st.side) return;
   if (T.space) saveDraft(T);
   if (rec && rec.p === T) stopRec(true);
@@ -2721,13 +2678,12 @@ function forward(m) {
   openSheet("העברה לשיחה אחרת", [note, inp, box]); inp.focus();
 }
 // פרטי השיחה בחלון הצד: חברים, הוספה והסרה, שינוי שם, קבצים שנשלחו, יציאה
-async function showInfo(filesOnly = false) {
-  filesOnly = filesOnly === true;
+async function showInfo() {
   const s = st.cur; if (!s) return;
-  if (st.side === "info" && $("tabfiles").getAttribute("aria-pressed") === String(filesOnly)) return closeSide();
-  showSide("info"); setSideHead(); setConvTab(filesOnly ? "tabfiles" : "tabinfo"); if(filesOnly) $("sidet").textContent = "קבצים בשיחה";
+  if (st.side === "info") return closeSide();
+  showSide("info"); setSideHead();
   const draw = (mem) => {
-    if (!st.cur || st.cur.space !== s.space || st.side !== "info" || $("tabfiles").getAttribute("aria-pressed") !== String(filesOnly)) return;
+    if (!st.cur || st.cur.space !== s.space || st.side !== "info") return;
     const nodes = [];
     const h = el("div", "ihead"); h.append(spAv(s, "s72"), el("b", "", s.title), el("small", "", (s.dm ? "צ'אט" : "מרחב") + (s.last ? " · פעילות אחרונה " + fullDate(s.last) : "")));
     nodes.push(h);
@@ -2758,7 +2714,6 @@ async function showInfo(filesOnly = false) {
       peopleSearch(inp, box, async (p, b) => { b.disabled = true; try { await api("addmember", { space: s.space, email: p.email }); toast(p.name + " נוסף למרחב"); draw(await loadMembers(s.space, true)); } catch (e) { b.disabled = false; toast(e.message); } }, "");
       nodes.push(inp, box);
     }
-    if(filesOnly) nodes.length = 0;
     const atts = allMsgs(M).flatMap((m) => (m.atts || []).map((a) => ({ a, m })));
     nodes.push(el("div", "sect", "קבצים בהודעות שנטענו" + (atts.length ? " (" + atts.length + ")" : "")));
     if (!atts.length) nodes.push(el("div", "nempty", "אין קבצים"));
@@ -2768,7 +2723,7 @@ async function showInfo(filesOnly = false) {
       b.onclick = () => (a.ref ? download(a) : a.drive ? openDrivePreview(a.drive,a.name) : toast("אי אפשר להוריד את הקובץ הזה"));
       nodes.push(withDrive(b, a));
     }
-    if (!s.dm && !filesOnly) {
+    if (!s.dm) {
       const out = el("button", "rowbtn danger"); out.type = "button"; out.append(icon("out"), el("span", "", "יציאה מהמרחב"));
       sure(out, "ללחוץ שוב כדי לצאת מהמרחב", () => leave(s));
       nodes.push(el("div", "sect", ""), out);
@@ -2776,12 +2731,8 @@ async function showInfo(filesOnly = false) {
     $("infob").replaceChildren(...nodes);
   };
   draw(s.dm ? [] : st.mem[s.space] || null);
-  if (!s.dm && !filesOnly) draw(await loadMembers(s.space, true));
+  if (!s.dm) draw(await loadMembers(s.space, true));
 }
-function setConvTab(id) { for(const k of ["tabchat","tabfiles","tabinfo"]) $(k).setAttribute("aria-pressed",String(k===id)); }
-$("tabchat").onclick = () => closeSide();
-$("tabfiles").onclick = () => showInfo(true);
-$("tabinfo").onclick = () => showInfo(false);
 $("infobtn").onclick = showInfo;
 function settings() {
   const nodes = [];
