@@ -212,6 +212,11 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .file:hover{filter:brightness(.97)}
 .file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file svg{color:var(--acc)}
+.mrow{display:flex;align-items:center;gap:6px;max-width:340px}
+.mrow>.file{flex:1;min-width:0}
+.mrow>.ib{flex:none;margin-top:4px}
+.mrow.prow{align-items:flex-end;max-width:none}
+.mrow.prow>.pic{flex:none}
 .pic{margin-top:4px;border-radius:20px;overflow:hidden;min-width:140px;min-height:90px;max-width:360px;background:var(--recv);color:var(--mute);font-size:13px;display:grid;place-items:center}
 .pic canvas{display:block;max-width:100%;max-height:300px;width:auto;height:auto}
 .pic.sized{min-width:0;min-height:0;max-width:100%}
@@ -925,9 +930,9 @@ function attachmentType(a) {
   return ({jpg:"image/jpeg",jpeg:"image/jpeg",jfif:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",bmp:"image/bmp",avif:"image/avif",mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime",ogv:"video/ogg",mkv:"video/x-matroska",avi:"video/x-msvideo",mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg",wav:"audio/wav"})[ext] || type;
 }
 // נטפרי חוסם או מעכב וידאו, שמע ותמונות שמגיעים מהרשת, אבל מעביר טקסט.
-// לכן כל הקבצים יורדים כחלקים של JSON עם base64 (2MB כל חלק, 8 במקביל, 3 ניסיונות לכל חלק),
+// לכן כל הקבצים יורדים כחלקים של JSON עם base64 (2MB כל חלק, 4 במקביל, עד 5 ניסיונות לכל חלק, וחלק שנתקע מבוטל אחרי 30 שניות),
 // והקובץ נבנה מחדש בתוך הדפדפן. אם השרת לא תומך במצב הזה, חוזרים להורדה הרגילה.
-const B64_STEP = 2 * 1024 * 1024, B64_PAR = 8;
+const B64_STEP = 2 * 1024 * 1024, B64_PAR = 4, B64_WAIT = 30000, B64_TRIES = 5;
 // ערבול: כל בייט עובר XOR עם מפתח שתלוי במיקום שלו בקובץ, כך שהטקסט לא מזוהה כתמונה או כווידאו.
 // השרת מערבל (x:1 בתשובה) והדפדפן מחזיר לקדמותו. אותה פעולה בשני הכיוונים.
 const maskKey = (i) => (i * 13 + 91) & 255;
@@ -936,16 +941,19 @@ const partBytes = (g) => { const u = fromB64(g.data); return g.x ? unmask(u, g.s
 const fromB64 = (s) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 async function b64Part(base, offset) {
   let last;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // חלק שלא מגיע תוך 30 שניות (בקשה שנתקעה ברשת) מבוטל ומנסים אותו שוב, כדי שההורדה לא תיתקע
+  for (let attempt = 0; attempt < B64_TRIES; attempt++) {
     if (attempt) await new Promise((ok) => setTimeout(ok, 700 * attempt));
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), B64_WAIT);
     try {
-      const r = await fetch(base + "&b64=1&range=" + enc("bytes=" + offset + "-" + (offset + B64_STEP - 1)));
+      const r = await fetch(base + "&b64=1&range=" + enc("bytes=" + offset + "-" + (offset + B64_STEP - 1)) + (attempt ? "&try=" + attempt : ""), { signal: ac.signal, cache: "no-store" });
       if (r.status === 416) return null;
       if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) { last = new Error("הורדת הקובץ נכשלה (" + r.status + ")"); if (r.status < 500) break; continue; }
       const j = await r.json();
       if (typeof j.data !== "string") throw new Error("תשובה לא תקינה");
       return j;
-    } catch (e) { last = e instanceof TypeError ? new Error("אין חיבור לשרת הקבצים. נסה שוב.") : e; }
+    } catch (e) { last = e instanceof TypeError || (e && e.name === "AbortError") ? new Error("אין חיבור לשרת הקבצים. נסה שוב.") : e; }
+    finally { clearTimeout(timer); }
   }
   throw last || new Error("אין חיבור לשרת הקבצים. נסה שוב.");
 }
@@ -976,7 +984,7 @@ async function b64Blob(base, a, onProgress, onEarly) {
     let k = 0; while (k < offsets.length && rest[k]) k++;
     if ((k + 1) * B64_STEP >= Math.min(6 * 1024 * 1024, total)) { early = false; onEarly(URL.createObjectURL(new Blob([parts[0], ...rest.slice(0, k)], { type }))); }
   };
-  // 8 חלקים של 2MB במקביל, וכל חלק נכנס למקומו; החלקים הראשונים יורדים קודם
+  // 4 חלקים של 2MB במקביל, וכל חלק נכנס למקומו; החלקים הראשונים יורדים קודם
   const rest = new Array(offsets.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(B64_PAR, offsets.length) }, async () => {
@@ -1008,13 +1016,15 @@ function blobOf(a, onProgress, onEarly) {
         let r, err;
         for (let attempt=0;attempt<3;attempt++) {
           if (attempt) await new Promise((ok) => setTimeout(ok, 700 * attempt));
-          try { r = await fetch(base + (ranged ? "&range="+enc("bytes="+offset+"-"+(offset+step-1)) : "")); if (r.status <500) break; }
-          catch(e) { err=e; }
+          const ac = new AbortController(), timer = setTimeout(() => ac.abort(), ranged ? 60000 : 300000);
+          try { r = await fetch(base + (ranged ? "&range="+enc("bytes="+offset+"-"+(offset+step-1)) : ""), { signal: ac.signal }); if (r.status <500) { r.timer = timer; break; } }
+          catch(e) { err=e; r = undefined; }
+          clearTimeout(timer);
         }
         if (!r) throw (b64err && !/^אין חיבור/.test(b64err.message) ? b64err : new Error("אין חיבור לשרת הקבצים. נסה שוב."));
         if (r.status===416 && offset>0) break;
         if (!r.ok) throw new Error("הורדת הקובץ נכשלה ("+r.status+")");
-        let b; try { b = await r.blob(); } catch(e) { throw new Error("חיבור ההורדה נקטע. נסה שוב."); }
+        let b; try { b = await r.blob(); } catch(e) { throw new Error("חיבור ההורדה נקטע. נסה שוב."); } finally { clearTimeout(r.timer); }
         type = attachmentType({name:a.name,type:b.type}) || type;
         parts.push(b);
         if (!ranged || (r.status!==206 && r.headers.get("x-chat-partial")!=="1") || b.size<step) break;
@@ -1029,7 +1039,11 @@ function blobOf(a, onProgress, onEarly) {
 }
 function saveAs(url, name) { const l = el("a"); l.href = url; l.download = name; document.body.append(l); l.click(); l.remove(); }
 async function download(a) {
-  try { toast("מוריד את " + a.name + "..."); saveAs((await blobOf(a)).url, a.name); } catch (e) { toast(e.message); }
+  try {
+    toast("מוריד את " + a.name + "...");
+    const r = await blobOf(a, (d, n) => { if (n > 1) toast("מוריד את " + a.name + "... " + Math.round((d / n) * 100) + "%"); });
+    saveAs(r.url, a.name); toast("ההורדה הסתיימה: " + a.name);
+  } catch (e) { toast(e.message); }
 }
 
 function show(which) {
@@ -1702,7 +1716,15 @@ function withDrive(node,a) {
   wrap.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;";
   wrap.append(node,driveButton(a)); return wrap;
 }
+// כל קובץ בשיחה מקבל כפתור הורדה נפרד לידו
 function attEl(a, p) {
+  const x = attBody(a, p);
+  if (!a.ref) return x;
+  const row = el("div", "mrow" + (x.classList.contains("pic") ? " prow" : ""));
+  row.append(x, ibtn("dl", "הורדת " + a.name, () => download(a)));
+  return row;
+}
+function attBody(a, p) {
   if (!a.ref) {
     if (!a.drive) { const d = el("div", "file"); d.append(icon("file"), el("span", "", a.name)); return d; }
     const l = el("a", "file"); l.href = driveUrl(a); l.target = "_blank"; l.rel = "noopener noreferrer"; l.append(icon("file"), el("span", "", a.name)); return l;
