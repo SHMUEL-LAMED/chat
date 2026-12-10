@@ -680,6 +680,124 @@ body.navx #main{margin-inline-start:16px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-button{display:none;height:0;width:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== התאמה לגוגל צ'אט: חשבון, כותרת, חלונית צד, תמונות, וידאו ושורת הכתיבה ===== */
+#acct{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;margin-inline:4px 8px;background:none;border:0;cursor:pointer;padding:0;flex:none}
+#acct:hover{background:var(--hover)}
+#acct .av{width:32px;height:32px;font-size:14px}
+#acct .av.anon{background:var(--sel);color:var(--selink);display:grid;place-items:center}
+#acct .av.anon svg{width:18px;height:18px;fill:currentColor}
+.acth{display:flex;align-items:center;gap:12px;padding:12px 16px;min-width:220px}
+.acth b{font-weight:500;font-size:14px}
+.av.s40{width:40px;height:40px;font-size:16px}
+.av.s20{width:20px;height:20px;font-size:10px;flex:none}
+.xchip{background:#ffe07c;color:#6d3a01;font-size:12px;line-height:16px;font-weight:500;border-radius:4px;padding:2px 4px;white-space:nowrap;flex:none}
+:root[data-theme=dark] .xchip{background:#5b4300;color:#ffdf99}
+#popbtn{width:32px;height:32px}
+#popbtn svg{width:18px;height:18px}
+.mgrp{display:flex;align-items:center;background:var(--soft);border-radius:16px;height:48px;padding:0 4px;margin-inline-end:8px;flex:none}
+.mgrp .ib{width:36px;height:40px;border-radius:12px}
+.mgrp #meetdd{width:22px}
+.mgrp #meetdd svg{width:18px;height:18px}
+.tgrp .ib.on{background:var(--sel);color:var(--selink)}
+body.pside #infobtn,body.pside #filesbtn,body.pside #thrbtn{display:none}
+#side{position:relative}
+body.pside #side{width:min(560px,46vw);background:color-mix(in srgb,var(--panel) 50%,var(--bg))}
+body.pfull #main{display:none}
+body.pfull #side{grid-column:2/4;width:auto}
+.ptabs{display:flex;align-items:center;gap:4px;min-height:64px;padding:8px 12px;flex:none}
+.ptab{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;border-radius:20px;padding:0 10px;background:none;border:0;color:var(--mute);cursor:pointer;font:500 14px "Google Sans",Roboto,Arial,sans-serif;white-space:nowrap}
+.ptab:hover{background:var(--hover)}
+.ptab svg{width:20px;height:20px;fill:currentColor}
+.ptab span{display:none}
+.ptab.on{padding:0 14px}
+.ptab.on span{display:inline}
+.ptab.on[data-k=members]{background:#d3e3fd;color:#0b57d0}
+.ptab.on[data-k=files]{background:#eedcfe;color:#5629a4}
+.ptab.on[data-k=threads]{background:#c2e7ff;color:#004a77}
+:root[data-theme=dark] .ptab.on[data-k=members]{background:#0842a0;color:#d3e3fd}
+:root[data-theme=dark] .ptab.on[data-k=files]{background:#5629a4;color:#eedcfe}
+:root[data-theme=dark] .ptab.on[data-k=threads]{background:#004a77;color:#c2e7ff}
+.pbody{padding:0 16px 96px}
+.ptitle{font:400 22px/28px "Google Sans",Roboto,Arial,sans-serif;padding:8px 8px 12px}
+.plist{display:flex;flex-direction:column}
+.pmem{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;min-height:52px}
+.pmem:hover{background:var(--hover)}
+.pmem .pt{flex:1;min-width:0}
+.pmem .pt b{display:block;font-weight:500;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmem small{font-size:12px;color:var(--mute);font-weight:500;flex:none}
+.pfab{position:absolute;bottom:20px;inset-inline-end:24px;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--panel);color:var(--acc);font:500 14px "Google Sans",Roboto,Arial,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);cursor:pointer;z-index:2}
+.pfab:hover{background:var(--rowh)}
+.pfab svg{width:20px;height:20px;fill:currentColor}
+.pcard{background:var(--field);border-radius:16px;padding:8px 0 12px;margin:0 0 16px}
+.pch{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 4px 16px}
+.pch b{font:500 16px/24px "Google Sans",Roboto,Arial,sans-serif}
+.pch svg{transition:transform .15s;transform:rotate(180deg)}
+.pcard.shut .ftbl{display:none}
+.pcard.shut .pch svg{transform:none}
+.ftr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) 36px;align-items:center;gap:12px;padding:6px 16px;min-height:48px}
+.fth{min-height:32px;font-size:13px;font-weight:500;color:var(--mute)}
+.ftbl .nempty{padding:8px 16px}
+.fn{display:flex;align-items:center;gap:12px;min-width:0;border:0;background:none;color:inherit;text-align:start;font-size:14px;cursor:pointer;padding:0;text-decoration:none}
+.fn:hover span{text-decoration:underline}
+.fn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi{width:32px;height:32px;border-radius:8px;background:var(--panel);display:grid;place-items:center;flex:none}
+.fi svg{width:18px;height:18px;fill:#1a73e8}
+.fb{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
+.fb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd{font-size:13px;color:var(--mute);white-space:nowrap}
+body:not(.pfull) .ftr{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 36px}
+body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
+.pnote{font-size:12px;color:var(--mute);padding:0 8px}
+.thc{display:block;width:100%;text-align:start;background:var(--panel);border:0;border-radius:16px;padding:12px 16px;margin:0 0 8px;color:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.thc:hover{background:var(--rowh)}
+.thh{display:flex;align-items:center;gap:8px;font-size:13px}
+.thh b{font-weight:500}
+.thh time{color:var(--tmute);font-size:12px}
+.tht{font-size:14px;line-height:20px;margin:6px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.thn{font-size:12px;font-weight:500;color:var(--acc)}
+.pempty{background:var(--field);border-radius:16px;padding:40px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute);font-size:14px}
+.pempty i svg{width:56px;height:56px;fill:var(--acc);opacity:.6}
+.pempty b{color:var(--ink);font-weight:500}
+.pseg{position:absolute;bottom:20px;inset-inline-end:24px;display:flex;background:var(--panel);border-radius:24px;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);overflow:hidden;z-index:2}
+.pseg button{height:40px;padding:0 16px;border:0;background:none;font:500 14px "Google Sans",Roboto,Arial,sans-serif;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer}
+.pseg button.on{background:var(--sel);color:var(--selink)}
+.pseg svg{width:18px;height:18px;fill:currentColor}
+/* אמוג'י בלבד: גדול */
+.bub.jumbo .mt{font-size:26.67px;line-height:32px}
+/* תמונה במסגרת בצבע הבועה, וכפתורים בפינה */
+.pwrap{position:relative;display:inline-block;max-width:100%;margin-top:4px}
+.pwrap>.pic{margin-top:0;border:1.6px solid var(--recv)}
+.row.mine .pwrap>.pic{border-color:var(--mine)}
+.row:not(.mine) .bub+.pwrap>.pic{border-start-start-radius:4px}
+.row.mine .bub+.pwrap>.pic{border-start-end-radius:4px}
+.pov{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:6px;opacity:0;transition:opacity .15s}
+.pwrap:hover .pov,.pwrap:focus-within .pov{opacity:1}
+@media (hover:none){.pov{opacity:1}}
+.pov button{height:36px!important;min-width:36px!important;padding:0 8px!important;border-radius:12px!important;border:0;background:rgba(0,0,0,.55)!important;color:#fff!important}
+.pov svg{fill:#fff;width:20px;height:20px}
+/* וידאו: כרטיס גדול עם כפתור הפעלה */
+.vcard{position:relative;display:grid;place-items:center;width:360px;max-width:100%;aspect-ratio:16/9;margin-top:4px;border-radius:20px;border:0;background:#101413;color:#fff;cursor:pointer;overflow:hidden;padding:0}
+.vcard .vplay{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;transition:transform .15s}
+.vcard .vplay svg{width:30px;height:30px;fill:#171d1b}
+.vcard:hover .vplay{transform:scale(1.06)}
+.vcard>span{position:absolute;bottom:10px;inset-inline:14px;font-size:12px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.row.mine .vcard{box-shadow:0 0 0 1.6px var(--mine)}
+.mrow:has(>.vcard){max-width:100%;align-items:flex-end}
+.vcard{max-width:min(100%,calc(100vw - 120px))}
+@media (max-width:760px){#convhead .mgrp,#popbtn,#cext,#thrbtn{display:none!important}#convhead .tgrp{height:44px}}
+/* שורת הכתיבה: בלי מסגרת כשכותבים, רקע כמו בגוגל */
+.pill{background:var(--field)}
+.pill:focus-within{box-shadow:none;border-color:transparent}
+.pill{flex-wrap:nowrap}
+.pill:has(.fmtbar:not(.hide)){flex-wrap:wrap}
+.pill textarea{min-width:60px}
+.pill .tools{flex:none}
+.tools .tmore{display:none}
+.compose{container-type:inline-size}
+@container (max-width:560px){.tools .stkb,.tools .attb2{display:none}.tools .tmore{display:grid}}
+/* רשימת השיחות: הצגת כל השיחות */
+.ni.nall{color:var(--ink)}
+.ni.nall svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -705,8 +823,9 @@ body.navx #main{margin-inline-start:16px}
     <span id="offline" class="hide" role="status">אין חיבור</span>
     <button class="ib wide" id="helpbtn" data-i="help" title="קיצורי מקלדת (?)" aria-label="קיצורי מקלדת"></button>
     <button class="ib" id="setbtn" data-i="gear" title="הגדרות" aria-label="הגדרות"></button>
-    <button class="ib wide" id="refresh" data-i="refresh" title="רענון" aria-label="רענון"></button>
-    <button class="ib wide" id="logout" data-i="out" title="יציאה" aria-label="יציאה"></button>
+    <button class="ib hide" id="refresh" data-i="refresh" title="רענון" aria-label="רענון"></button>
+    <button class="ib hide" id="logout" data-i="out" title="יציאה" aria-label="יציאה"></button>
+    <button type="button" id="acct" title="החשבון שלך" aria-label="החשבון שלך" aria-haspopup="menu"></button>
   </header>
   <nav id="nav" aria-label="ניווט">
     <button id="newbtn" data-i="chatadd">צ'אט חדש</button>
@@ -739,13 +858,17 @@ body.navx #main{margin-inline-start:16px}
     <section id="conv" class="view pane hide">
       <div class="vh" id="convhead">
         <button class="ib back" id="back" data-i="back" aria-label="חזרה"></button>
-        <button type="button" id="cname" aria-haspopup="menu" aria-expanded="false" title="אפשרויות השיחה"><span id="cav"></span><span class="who"><b id="ctitle"></b><small id="csub"></small></span><i data-i="chev" class="cchev"></i></button>
-        <button class="ib" id="findbtn" data-i="search" title="חיפוש בשיחה" aria-label="חיפוש בשיחה" aria-controls="findbar" aria-expanded="false"></button>
+        <button type="button" id="cname" aria-haspopup="menu" aria-expanded="false" title="אפשרויות השיחה"><span id="cav"></span><span class="who"><b id="ctitle"></b><small id="csub"></small></span><span id="cext" class="xchip hide">מחוץ לדומיין</span><i data-i="chev" class="cchev"></i></button>
+        <button class="ib" id="findbtn" data-i="search" title="חיפוש בצ'אט הזה" aria-label="חיפוש בצ'אט הזה" aria-controls="findbar" aria-expanded="false"></button>
+        <button class="ib wide" id="popbtn" data-i="popout" title="פתיחה בחלון קופץ" aria-label="פתיחה בחלון קופץ"></button>
         <span class="grow"></span>
+        <div class="mgrp wide"><button class="ib" id="meetbtn" data-i="video" title="פגישה ב-Meet" aria-label="פגישה ב-Meet" aria-haspopup="menu"></button><button class="ib" id="meetdd" data-i="chev" title="אפשרויות נוספות" aria-label="אפשרויות נוספות" aria-haspopup="menu"></button></div>
         <div class="tgrp">
+        <button class="ib" id="infobtn" data-i="people" title="משתתפים" aria-label="חלונית המשתתפים" aria-expanded="false"><b id="mcount" class="hide"></b></button>
+        <button class="ib" id="filesbtn" data-i="folder" title="בשיתוף" aria-label="קבצים וקישורים ששותפו" aria-expanded="false"></button>
+        <button class="ib" id="thrbtn" data-i="thread" title="שרשור" aria-label="השרשורים בשיחה" aria-expanded="false"></button>
         <button class="ib wide" id="sum" data-i="sum" title="סיכום השיחה" aria-label="סיכום השיחה"></button>
-        <button class="ib" id="infobtn" data-i="people" title="פרטים, חברים וקבצים" aria-label="פרטים, חברים וקבצים" aria-expanded="false"><b id="mcount" class="hide"></b></button>
-        <button class="ib" id="cmore" data-i="more" title="עוד" aria-label="עוד פעולות" aria-haspopup="menu"></button>
+        <button class="ib hide" id="cmore" data-i="more" title="עוד" aria-label="עוד פעולות" aria-haspopup="menu"></button>
         </div>
       </div>
       <div id="findbar" class="bar hide"><input id="find" type="search" placeholder="חיפוש בהודעות של השיחה" aria-label="חיפוש בהודעות של השיחה"><span id="findn" role="status"></span><button class="ib sm" id="findx" data-i="x" aria-label="סגירת החיפוש"></button></div>
@@ -755,7 +878,15 @@ body.navx #main{margin-inline-start:16px}
     </section>
   </main>
   <aside id="side" class="hide" aria-labelledby="sidet">
-    <div class="vh"><button class="ib back" id="sideback" data-i="back" aria-label="חזרה"></button><div class="who"><b id="sidet" role="heading" aria-level="2"></b><small id="sides"></small></div><button class="ib x2" id="sidex" data-i="x" aria-label="סגירה"></button></div>
+    <div class="vh" id="sidehead"><button class="ib back" id="sideback" data-i="back" aria-label="חזרה"></button><div class="who"><b id="sidet" role="heading" aria-level="2"></b><small id="sides"></small></div><button class="ib x2" id="sidex" data-i="x" aria-label="סגירה"></button></div>
+    <div class="ptabs hide" id="ptabs" role="tablist" aria-label="חלונית צד">
+      <button type="button" class="ptab" role="tab" data-k="members" data-i="people" title="משתתפים" aria-label="משתתפים"><span>משתתפים</span></button>
+      <button type="button" class="ptab" role="tab" data-k="files" data-i="folder" title="בשיתוף" aria-label="בשיתוף"><span>בשיתוף</span></button>
+      <button type="button" class="ptab" role="tab" data-k="threads" data-i="thread" title="שרשור" aria-label="שרשור"><span>שרשור</span></button>
+      <span class="grow"></span>
+      <button type="button" class="ib wide" id="pfull" data-i="expand" title="פתיחה במסך מלא" aria-label="פתיחה במסך מלא"></button>
+      <button type="button" class="ib" id="pclose" data-i="x" title="סגירה" aria-label="סגירה"></button>
+    </div>
     <div id="thpane" class="view pane"><div id="tmsgs" class="msgs" role="log" aria-label="הודעות בשרשור"></div></div>
     <div id="infob"></div>
   </aside>
@@ -776,7 +907,8 @@ body.navx #main{margin-inline-start:16px}
       <button type="button" class="ib emob" data-i="emoji" title="אמוג'י" aria-label="אמוג'י" aria-haspopup="dialog"></button>
       <button type="button" class="ib stkb" data-i="sticker" title="הוספת GIF או סטיקר" aria-label="הוספת GIF או סטיקר" aria-haspopup="dialog"></button>
       <button type="button" class="ib attb2" data-i="upload" title="העלאת קובץ" aria-label="העלאת קובץ"></button>
-      <button type="button" class="ib mic" data-i="mic" title="הקלטה קולית" aria-label="הקלטה קולית" aria-pressed="false"><span class="mict"></span></button>
+      <button type="button" class="ib tmore" data-i="more" title="אפשרויות נוספות" aria-label="אפשרויות נוספות" aria-haspopup="menu"></button>
+      <button type="button" class="ib mic" data-i="record" title="פתיחת תפריט ההקלטה" aria-label="פתיחת תפריט ההקלטה" aria-pressed="false"><span class="mict"></span></button>
     </div>
     </div>
     <button type="submit" class="send" data-i="send" title="שליחה" aria-label="שליחה"></button>
@@ -836,7 +968,7 @@ const store = {
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
   token: store.get("chat_token", ""), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
-  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), hidden: store.json("chat_hidden", {}),
+  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), recent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   q: "", mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
 };
@@ -845,6 +977,14 @@ const saveJ = (k, v) => store.set(k, JSON.stringify(v));
 function el(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 // סמלים קבועים בלבד (לא טקסט מהשרת)
 const ICON = {
+  video: '<path d="M160-200q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h480q33 0 56.5 23.5T720-680v150l160-120v340L720-430v150q0 33-23.5 56.5T640-200H160Zm0-80h480v-400H160v400Z"/>',
+  folder: '<path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H447l-80-80H160v480Z"/>',
+  popout: '<path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm80-80h240v-200H240v200Z"/>',
+  expand: '<path d="M120-120v-280h80v144l504-504H560v-80h280v280h-80v-144L256-200h144v80H120Z"/>',
+  shrink: '<path d="M440-440v280h-80v-144L136-80l-56-56 224-224H160v-80h280Zm80-80v-280h80v144l224-224 56 56-224 224h144v80H520Z"/>',
+  record: '<path d="M480-280q83 0 141.5-58.5T680-480q0-83-58.5-141.5T480-680q-83 0-141.5 58.5T280-480q0 83 58.5 141.5T480-280Zm0 200q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Z"/>',
+  unfold: '<path d="M480-120 300-300l58-58 122 122 122-122 58 58-180 180ZM358-598l-58-58 180-180 180 180-58 58-122-122-122 122Z"/>',
+  fold: '<path d="m356-160-56-56 180-180 180 180-56 56-124-124-124 124Zm124-404L300-744l56-56 124 124 124-124 56 56-180 180Z"/>',
   sticker: '<path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v373L587-120H200Zm0-80h340v-120q0-33 23.5-56.5T620-400h140v-360H200v560Zm140-360q-25 0-42.5-17.5T280-620q0-25 17.5-42.5T340-680q25 0 42.5 17.5T400-620q0 25-17.5 42.5T340-560Zm280 0q-25 0-42.5-17.5T560-620q0-25 17.5-42.5T620-680q25 0 42.5 17.5T680-620q0 25-17.5 42.5T620-560ZM480-440q-54 0-96-30.5T320-552h320q-22 51-64 81.5T480-440Z"/>',
   blank: '',
   explore: '<path d="m300-300 280-80 80-280-280 80-80 280Zm180-120q-25 0-42.5-17.5T420-480q0-25 17.5-42.5T480-540q25 0 42.5 17.5T540-480q0 25-17.5 42.5T480-420Zm0 340q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Zm0-320Z"/>',
@@ -1119,7 +1259,7 @@ const visible = () => document.visibilityState === "visible";
 const isMob = () => matchMedia("(max-width:760px)").matches;
 const spaceOf = (id) => st.spaces.find((x) => x.space === id);
 const unreadOf = (s) => s.unread && !s.muted;
-const myName = () => { const m = st.cur && (st.mem[st.cur.space] || []).find((x) => x.me); return (m && m.name) || "אני"; };
+const myName = () => { const m = st.cur && (st.mem[st.cur.space] || []).find((x) => x.me); return (m && m.name) || store.get("chat_me_name") || "אני"; };
 
 // ---- העדפות
 function applyPrefs() {
@@ -1199,7 +1339,10 @@ function renderNav() {
     out.push(h);
     if (st.coll[id]) continue;
     if (!list.length) out.push(el("div", "nempty", st.unonly ? "אין כאן שיחות שלא נקראו" : "אין עדיין"));
-    for (const s of list) out.push(navItem(s));
+    const lim = 8, all = st.navAll[id] || list.length <= lim + 1;
+    const shown = all ? list : list.filter((s, i) => i < lim || unreadOf(s) || (st.cur && st.cur.space === s.space));
+    for (const s of shown) out.push(navItem(s));
+    if (list.length > lim + 1) { const t = el("button", "ni nall"); t.type = "button"; t.setAttribute("aria-expanded", String(!!st.navAll[id])); t.append(icon(st.navAll[id] ? "fold" : "unfold"), el("span", "", st.navAll[id] ? "הצגת פחות" : "הצגת כל השיחות")); t.onclick = () => { st.navAll[id] = !st.navAll[id]; renderNav(); }; out.push(t); }
     if (id === "sps") { const f = el("button", "ni nfind"); f.type = "button"; f.append(icon("explore"), el("span", "", "חיפוש מרחבים")); f.onclick = () => go("browse"); out.push(f); }
   }
   $("lists").replaceChildren(...out);
@@ -1534,6 +1677,8 @@ function setHead() {
   const mem = st.mem[s.space];
   $("csub").textContent = [s.dm ? "צ'אט" : mem && mem.length ? mem.length + " חברים" : "מרחב", s.muted ? "מושתק" : "", s.pinned ? "מוצמד" : "", s.last ? "פעילות אחרונה: " + fmtWhen(s.last) : ""].filter(Boolean).join(" · ");
   $("cav").replaceChildren(spAv(s, "s32"));
+  $("cext").classList.toggle("hide", !s.ext);
+  for (const id of ["infobtn", "thrbtn"]) $(id).classList.toggle("hide", !!s.dm);
   $("mcount").textContent = mem && mem.length ? mem.length : ""; $("mcount").classList.toggle("hide", !(mem && mem.length) || s.dm);
 }
 function switchView(p) {
@@ -1605,6 +1750,8 @@ async function loadMembers(space, force) {
   if (st.mem[space] && !force) return st.mem[space];
   try { st.mem[space] = (await api("members", null, "?space=" + enc(space))).members; }
   catch (e) { if (!st.mem[space]) st.mem[space] = []; }
+  const me = (st.mem[space] || []).find((x) => x.me);
+  if (me && me.name && store.get("chat_me_name") !== me.name) { store.set("chat_me_name", me.name); paintAcct(); }
   if (st.cur && st.cur.space === space) { setHead(); for (const p of [M, T]) if (p.space) paint(p); }
   return st.mem[space];
 }
@@ -1767,6 +1914,12 @@ function attEl(a, p) {
   row.append(x, ibtn("dl", "הורדת " + a.name, () => download(a)));
   return row;
 }
+// תמונה בתוך מסגרת בצבע הבועה; כפתורי הורדה ושמירה לדרייב מופיעים בפינה במעבר עכבר
+function picEl(a, p) {
+  const w = el("div", "pwrap"), ov = el("div", "pov");
+  ov.append(ibtn("dl", "הורדת " + a.name, () => download(a)), driveButton(a));
+  w.append(attBody(a, p), ov); return w;
+}
 function attBody(a, p) {
   if (!a.ref) {
     if (!a.drive) { const d = el("div", "file"); d.append(icon("file"), el("span", "", a.name)); return d; }
@@ -1782,8 +1935,10 @@ function attBody(a, p) {
     io.observe(b); return b;
   }
   const media = /^(audio|video)\//.exec(attachmentType(a));
-  const b = el("button", "file"); b.type = "button";
-  b.append(icon(media ? "play" : "file"), el("span", "", a.name));
+  const vid = media && media[1] === "video";
+  const b = el("button", vid ? "vcard" : "file"); b.type = "button";
+  if (vid) { const pl = el("i", "vplay"); pl.append(icon("play")); b.append(pl, el("span", "", a.name)); b.setAttribute("aria-label", "הפעלת הסרטון " + a.name); }
+  else b.append(icon(media ? "play" : "file"), el("span", "", a.name));
   b.onclick = media ? async () => {
     try {
       b.disabled = true; const lbl = b.querySelector("span"), orig = lbl.textContent; lbl.textContent = "טוען…";
@@ -1815,6 +1970,11 @@ function attBody(a, p) {
   } : () => download(a);
   return b;
 }
+// הודעה שכולה אמוג'י (עד 10) מוצגת בגדול, כמו בגוגל צ'אט
+const onlyEmoji = (t) => { const x = String(t || "").trim(); if (!x || x.length > 80 || !/\p{Extended_Pictographic}/u.test(x)) return false; const rest = x.replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u20e3\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}\s]/gu, ""); return !rest && [...x.matchAll(/\p{Extended_Pictographic}/gu)].length <= 10; };
+// אמוג'י שבחרת לאחרונה מופיעים ראשונים בסרגל שמעל ההודעה
+const recentEmo = () => { const r = (st.recent || []).filter(Boolean); for (const e of ["😂", "👍", "🙏"]) if (r.length < 3 && !r.includes(e)) r.push(e); return r.slice(0, 3); };
+const useEmo = (e) => { st.recent = [e].concat((st.recent || []).filter((x) => x !== e)).slice(0, 8); saveJ("chat_recent_emo", st.recent); };
 const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
 function msgEl(p, m, s, cont, q) {
   const row = el("div", "row" + (cont ? " cont" : "") + (m.mine ? " mine" : "") + (m.toMe && !m.mine ? " tome" : ""));
@@ -1837,9 +1997,9 @@ function msgEl(p, m, s, cont, q) {
     qb.onclick = () => jumpTo(p, m.quote.id);
     bub.append(qb);
   }
-  if (m.text) { const t = el("div", "mt"); t.append(richText(m.fmt || m.text, q, !!m.fmt)); if (m.edited) t.append(el("span", "ed", " (נערך)")); bub.append(t); }
+  if (m.text) { const t = el("div", "mt"); t.append(richText(m.fmt || m.text, q, !!m.fmt)); if (m.edited) t.append(el("span", "ed", " (נערך)")); bub.append(t); if (!m.quote && onlyEmoji(m.text)) bub.classList.add("jumbo"); }
   if (bub.childNodes.length) b.append(bub);
-  for (const a of m.atts || []) b.append(withDrive(attEl(a, p), a));
+  for (const a of m.atts || []) b.append(a.ref && /^image\//.test(attachmentType(a)) ? picEl(a, p) : withDrive(attEl(a, p), a));
   if (m.reacts && m.reacts.length) {
     const r = el("div", "rx");
     for (const x of m.reacts) { const e = el("button", "", x.e + " " + x.n); e.type = "button"; e.title = "לחיצה מוסיפה או מסירה את התגובה שלך"; e.setAttribute("aria-label", "תגובה " + x.e + ", " + x.n + (x.n === 1 ? " אדם" : " אנשים")); e.onclick = () => react(p, m, x.e); e.oncontextmenu = (ev) => { ev.preventDefault(); showReactors(m); }; r.append(e); }
@@ -1856,13 +2016,12 @@ function msgEl(p, m, s, cont, q) {
   tb.append(g1, g2);
   let tgt = g1;
   const tbb = (content, label, fn, cls) => { const x = el("button", cls || ""); x.type = "button"; x.title = label; x.setAttribute("aria-label", label); if (typeof content === "string" && !ICON[content]) x.textContent = content; else x.append(icon(content)); x.onclick = (e) => { e.stopPropagation(); fn(x); }; tgt.append(x); return x; };
-  for (const e of ["😂", "👍", "🙏"]) tbb(e, "תגובה " + e, () => react(p, m, e), "emo");
+  for (const e of recentEmo()) tbb(e, "תגובה " + e, () => react(p, m, e), "emo");
   tgt = g2;
-  tbb("smile", "הוספת תגובה", (x) => openEmoji(x, (e) => { closeEmo(); react(p, m, e); }));
-  if (canThread(p, m)) tbb("thread", "תגובה בשרשור", () => openThread(m.thread));
+  tbb("smile", "הוספת תגובה באמוג'י", (x) => openEmoji(x, (e) => { closeEmo(); react(p, m, e); }));
+  if (canThread(p, m)) tbb("thread", "הוספת תשובה לשרשור", () => openThread(m.thread));
   tbb("quote", "ציטוט בתשובה", () => { setQuote(p, m); p.text.focus(); });
-  tbb("star", st.stars[m.id] ? "הסרת הכוכב" : "סימון בכוכב", () => { toggleStar(Object.assign({}, m, { space: s.space, title: s.title, dm: s.dm, inTh: p.kind === "th" && m.thread && m.id !== allMsgs(p)[0].id })); }, st.stars[m.id] ? "on" : "");
-  tbb("more", "עוד פעולות", (x) => openMenu(p, m, x));
+  tbb("more", "פעולות נוספות", (x) => openMenu(p, m, x));
   if (bub.parentNode) { bub.append(tb); row.append(b); } else row.append(b, tb);
   row.oncontextmenu = (e) => { if (e.target.closest("a,img,audio,video")) return; e.preventDefault(); openMenu(p, m, row.querySelector(".tb button:last-child") || row); };
   row.onkeydown = (e) => { if (e.target !== row) return; if (e.key === "Enter" || e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); openMenu(p, m, row.querySelector(".tb button:last-child") || row); } };
@@ -1994,6 +2153,7 @@ function paint(p) {
   p.keepFromBottom = false; p.toBottom = false;
   if (fresh) setTimeout(() => { if (box.dataset.key === key) box.setAttribute("aria-live", "polite"); }, 1500);
   if (!th) onScroll();
+  if (!th && (st.side === "files" || st.side === "threads")) renderPanel(st.side);
 }
 function onScroll() {
   const box = M.box, far = box.scrollHeight - box.scrollTop - box.clientHeight > 220;
@@ -2004,24 +2164,124 @@ const toLatest = () => { M.stick = true; M.box.scrollTo({ top: M.box.scrollHeigh
 $("down").onclick = toLatest;
 
 // ---- חלון הצד: שרשור או פרטים
+const PTABS = ["members", "files", "threads"];
 function showSide(kind) {
   const mob = isMob();
   if (mob && !st.side) history.pushState({ m: 2 }, "");
   st.side = kind; document.body.classList.add("side");
+  const tabbed = PTABS.includes(kind);
+  document.body.classList.toggle("pside", tabbed);
+  if (!tabbed) document.body.classList.remove("pfull");
   $("side").classList.remove("hide");
-  $("thpane").classList.toggle("hide", kind !== "th"); $("infob").classList.toggle("hide", kind !== "info");
-  $("infobtn").classList.toggle("on", kind === "info"); $("infobtn").setAttribute("aria-expanded", String(kind === "info"));
+  $("thpane").classList.toggle("hide", kind !== "th"); $("infob").classList.toggle("hide", kind === "th");
+  $("sidehead").classList.toggle("hide", tabbed); $("ptabs").classList.toggle("hide", !tabbed);
+  const dm = !!(st.cur && st.cur.dm);
+  $("ptabs").querySelectorAll(".ptab").forEach((b) => { const on = b.dataset.k === kind; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.classList.toggle("hide", dm && b.dataset.k !== "files"); });
+  for (const [id, k] of [["infobtn", "members"], ["filesbtn", "files"], ["thrbtn", "threads"]]) { $(id).classList.toggle("on", kind === k); $(id).setAttribute("aria-expanded", String(kind === k)); }
+}
+// חלונית הצד של גוגל צ'אט: משתתפים, קבצים וקישורים, שרשורים
+function openPanel(kind) {
+  if (!st.cur) return;
+  if (st.side === kind && !document.body.classList.contains("pfull")) return closeSide();
+  showSide(kind); renderPanel(kind);
+}
+function renderPanel(kind) {
+  const s = st.cur; if (!s || st.side !== kind) return;
+  if (kind === "members") return membersPanel(s);
+  if (kind === "files") return filesPanel(s);
+  if (kind === "threads") return threadsPanel(s);
+}
+async function membersPanel(s) {
+  const draw = (mem) => {
+    if (st.side !== "members" || !st.cur || st.cur.space !== s.space) return;
+    const box = el("div", "pbody");
+    box.append(el("div", "ptitle", mem ? mem.length + " משתתפים" : "משתתפים"));
+    if (!mem) box.append(el("div", "empty", "טוען..."));
+    const list = el("div", "plist");
+    for (const m of mem || []) {
+      const r = el("div", "pmem"), t = el("div", "pt");
+      t.append(el("b", "", m.name + (m.me ? " (אתה)" : "")));
+      r.append(avatar(m.name, "s32", photoUrl(m.photo, 64)), t, el("small", "", m.manager ? "מנהל" : ""));
+      list.append(r);
+    }
+    box.append(list);
+    const fab = el("button", "pfab"); fab.type = "button"; fab.append(icon("invite"), el("span", "", "ניהול המשתמשים בחדר"));
+    fab.onclick = () => showInfo(true);
+    $("infob").replaceChildren(box, fab);
+  };
+  draw(st.mem[s.space] || null);
+  draw(await loadMembers(s.space, true));
+}
+function filesPanel(s) {
+  const msgs = allMsgs(M).slice().reverse();
+  const box = el("div", "pbody");
+  const card = (title, head, rows, emptyText) => {
+    const c = el("section", "pcard"), h = el("div", "pch"), tg = ibtn("chev", "צמצום", () => { c.classList.toggle("shut"); tg.title = c.classList.contains("shut") ? "הרחבה" : "צמצום"; }, "sm");
+    h.append(el("b", "", title), tg); c.append(h);
+    const t = el("div", "ftbl");
+    const hr = el("div", "ftr fth"); for (const x of head) hr.append(el("span", "", x)); t.append(hr);
+    if (!rows.length) t.append(el("div", "nempty", emptyText));
+    for (const r of rows) t.append(r);
+    c.append(t); return c;
+  };
+  const by = (m) => { const w = el("span", "fb"); w.append(avatar(m.mine ? myName() : m.who, "s20", m.mine ? "" : photoUrl(m.photo, 40)), el("span", "", m.mine ? "אני" : m.who)); return w; };
+  const fileRows = [];
+  for (const m of msgs) for (const a of m.atts || []) {
+    const r = el("div", "ftr"), nb = el("button", "fn"); nb.type = "button";
+    const ic = el("i", "fi"); ic.append(icon(/^image\//.test(a.type || "") ? "file" : /^(audio|video)/.test(a.type || "") ? "play" : "file")); nb.append(ic, el("span", "", a.name));
+    nb.title = a.name; nb.onclick = () => (a.ref ? download(a) : a.drive ? openDrivePreview(a.drive, a.name) : toast("אי אפשר להוריד את הקובץ הזה"));
+    r.append(nb, by(m), el("span", "fd", fmtDay(m.at)));
+    if (a.ref || a.drive) r.append(driveButton(a)); else r.append(el("span"));
+    fileRows.push(r);
+  }
+  const linkRows = [], seen = new Set();
+  for (const m of msgs) for (const u of String(m.text || "").match(/https?:\/\/[^\s<>"')]+/g) || []) {
+    if (seen.has(u)) continue; seen.add(u);
+    const r = el("div", "ftr"), a = el("a", "fn"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
+    const ic = el("i", "fi"); ic.append(icon("link")); a.append(ic, el("span", "", u.replace(/^https?:\/\/(www\.)?/, "")));
+    r.append(a, by(m), el("span", "fd", fmtDay(m.at)), el("span")); linkRows.push(r);
+  }
+  box.append(card("קבצים", ["שם", "שותף על ידי", "תאריך השיתוף", ""], fileRows, "אין קבצים בהודעות שנטענו"),
+    card("קישורים", ["שם", "שותף על ידי", "תאריך השיתוף", ""], linkRows, "אין קישורים בהודעות שנטענו"),
+    el("div", "pnote", "מוצגים קבצים וקישורים מההודעות שנטענו בשיחה"));
+  $("infob").replaceChildren(box);
+}
+function threadsPanel(s) {
+  const box = el("div", "pbody");
+  const roots = allMsgs(M).filter((m) => m.thread && m.replies);
+  const L = (st.thMode === "me" ? roots.filter((m) => m.toMe) : roots).slice().reverse();
+  if (!L.length) {
+    const e = el("div", "pempty"), ic = el("i"); ic.append(icon("thread"));
+    e.append(ic, el("b", "", st.thMode === "me" ? "אין שרשורים עם תיוג שלך" : "אין שרשורים בהודעות שנטענו"), el("span", "", "שרשור נוצר כשמישהו עונה להודעה בשרשור"));
+    box.append(e);
+  }
+  for (const m of L) {
+    const c = el("button", "thc"); c.type = "button";
+    const h = el("div", "thh"), who = m.mine ? myName() : m.who;
+    h.append(avatar(who, "s24", m.mine ? "" : photoUrl(m.photo, 48)), el("b", "", who), el("time", "", fmtWhen(m.at)));
+    c.append(h, el("div", "tht", (m.text || (m.atts || []).map((a) => "📎 " + a.name).join(" ")).slice(0, 220)), el("div", "thn", m.replies + (m.replies === 1 ? " תגובה" : " תגובות")));
+    c.onclick = () => openThread(m.thread);
+    box.append(c);
+  }
+  const seg = el("div", "pseg");
+  for (const [k, label] of [["all", "הכול"], ["me", "עם תיוג שלי"]]) {
+    const b = el("button", st.thMode === k ? "on" : ""); b.type = "button"; b.setAttribute("aria-pressed", String(st.thMode === k));
+    if (st.thMode === k) b.append(icon("check")); b.append(label);
+    b.onclick = () => { st.thMode = k; threadsPanel(s); }; seg.append(b);
+  }
+  $("infob").replaceChildren(box, seg);
 }
 function closeSide() {
   if (!st.side) return;
   if (T.space) saveDraft(T);
   if (rec && rec.p === T) stopRec(true);
   st.side = ""; T.space = ""; T.thread = "";
-  document.body.classList.remove("side"); $("side").classList.add("hide"); $("infobtn").classList.remove("on"); $("infobtn").setAttribute("aria-expanded", "false");
+  document.body.classList.remove("side", "pside", "pfull"); $("side").classList.add("hide");
+  for (const id of ["infobtn", "filesbtn", "thrbtn"]) { $(id).classList.remove("on"); $(id).setAttribute("aria-expanded", "false"); }
 }
 function setSideHead() {
   const root = allMsgs(T)[0];
-  $("sidet").textContent = st.side === "th" ? "שרשור" : st.cur && st.cur.dm ? "פרטי הצ'אט" : "פרטי המרחב";
+  $("sidet").textContent = st.side === "th" ? "שרשור" : st.cur && st.cur.dm ? "פרטי הצ'אט" : "ניהול המשתמשים בחדר";
   $("sides").textContent = st.cur ? st.cur.title + (st.side === "th" && root ? " · " + (allMsgs(T).length - 1) + " תגובות" : "") : "";
 }
 async function openThread(t) {
@@ -2032,7 +2292,15 @@ async function openThread(t) {
   await loadMsgs(T);
 }
 const sideBack = () => { if (isMob() && history.state && history.state.m === 2) history.back(); else closeSide(); };
-$("sidex").onclick = sideBack; $("sideback").onclick = sideBack;
+$("sidex").onclick = sideBack; $("sideback").onclick = sideBack; $("pclose").onclick = sideBack;
+$("ptabs").querySelectorAll(".ptab").forEach((b) => b.onclick = () => { if (st.side !== b.dataset.k) { showSide(b.dataset.k); renderPanel(b.dataset.k); } });
+$("pfull").onclick = () => { const on = document.body.classList.toggle("pfull"); $("pfull").replaceChildren(icon(on ? "shrink" : "expand")); $("pfull").title = on ? "יציאה ממסך מלא" : "פתיחה במסך מלא"; $("pfull").setAttribute("aria-label", $("pfull").title); };
+$("filesbtn").onclick = () => openPanel("files");
+$("thrbtn").onclick = () => openPanel("threads");
+$("popbtn").onclick = () => { if (st.cur) window.open(linkOf(st.cur.space), "_blank", "popup,width=520,height=760"); };
+const meetMenu = (a) => popMenu([menuItem("video", "פתיחת פגישה חדשה ב-Meet", () => window.open("https://meet.google.com/new", "_blank", "noopener"))], a);
+$("meetbtn").onclick = (e) => { e.stopPropagation(); meetMenu($("meetbtn")); };
+$("meetdd").onclick = (e) => { e.stopPropagation(); meetMenu($("meetdd")); };
 $("back").onclick = () => { if (history.state && history.state.m === 1) history.back(); else closeConv(); };
 document.querySelector("#home .back").onclick = () => { if (history.state && history.state.m === 1) history.back(); else closeConv(); };
 window.addEventListener("popstate", () => {
@@ -2219,19 +2487,19 @@ function openMenu(p, m, anchor) {
   plus.onclick = (ev) => { ev.stopPropagation(); closeMenu(); openEmoji(anchor, (e) => { closeEmo(); react(p, m, e); }); };
   emo.append(plus);
   const items = [emo];
-  if (canThread(p, m)) items.push(menuItem("thread", "תגובה בשרשור", () => openThread(m.thread)));
-  items.push(menuItem("quote", "ציטוט בתשובה", () => { setQuote(p, m); p.text.focus(); }));
-  if (m.text || (m.atts || []).some((a) => a.ref)) items.push(menuItem("fwd", "העברה לשיחה אחרת", () => forward(m)));
-  items.push(menuItem("star", st.stars[m.id] ? "הסרת הכוכב" : "סימון בכוכב", () => toggleStar(Object.assign({}, m, { space: s.space, title: s.title, dm: s.dm, inTh: p.kind === "th" && m.id !== allMsgs(p)[0].id }))));
-  if (m.text) items.push(menuItem("copy", "העתקת הטקסט", () => copy(m.text)));
-  if (m.text) items.push(menuItem("quote", "העתקה כציטוט", () => copy(m.text.split("\n").map((l) => "> " + l).join("\n") + "\n— " + (m.mine ? myName() : m.who) + ", " + fullDate(m.at))));
-  items.push(menuItem("link", "העתקת קישור להודעה", () => copy(linkOf(m.id), "הקישור הועתק")));
-  if (m.reacts && m.reacts.length) items.push(menuItem("smile", "מי הגיב", () => showReactors(m)));
-  if (p.kind === "main" && !m.mine) items.push(menuItem("unread", "סימון כלא נקרא מכאן", async () => { try { await api("unread", { space: s.space, at: m.at }); s.unread = true; if (st.seen) st.seen[s.space] = s.last; closeConv(); toast("סומן כלא נקרא"); } catch (e) { toast(e.message); } }));
+  const sep = () => el("div", "msep");
   if (m.mine) {
-    if (m.text) items.push(menuItem("edit", "עריכה", () => startEdit(p, m)));
+    if (m.text) items.push(menuItem("edit", "עריכת ההודעה", () => startEdit(p, m)));
     items.push(sureItem("trash", "מחיקה", "ללחוץ שוב כדי למחוק", () => { closeMenu(); removeMsg(p, m); }));
   }
+  if (m.text || (m.atts || []).some((a) => a.ref)) items.push(menuItem("fwd", "העברת ההודעה", () => forward(m)));
+  items.push(sep());
+  if (p.kind === "main" && !m.mine) items.push(menuItem("unread", "סימון שההודעה לא נקראה", async () => { try { await api("unread", { space: s.space, at: m.at }); s.unread = true; if (st.seen) st.seen[s.space] = s.last; closeConv(); toast("סומן כלא נקרא"); } catch (e) { toast(e.message); } }));
+  items.push(menuItem("star", st.stars[m.id] ? "הסרת הכוכב" : "סימון בכוכב", () => toggleStar(Object.assign({}, m, { space: s.space, title: s.title, dm: s.dm, inTh: p.kind === "th" && m.id !== allMsgs(p)[0].id }))));
+  items.push(menuItem("link", "העתקת הקישור להודעה", () => copy(linkOf(m.id), "הקישור הועתק")));
+  if (m.text) items.push(menuItem("copy", "העתקת הטקסט", () => copy(m.text)));
+  if (m.text) items.push(menuItem("quote", "העתקה כציטוט", () => copy(m.text.split("\n").map((l) => "> " + l).join("\n") + "\n— " + (m.mine ? myName() : m.who) + ", " + fullDate(m.at))));
+  if (m.reacts && m.reacts.length) items.push(sep(), menuItem("smile", "מי הגיב", () => showReactors(m)));
   popMenu(items, anchor);
 }
 document.addEventListener("click", (e) => {
@@ -2248,6 +2516,7 @@ function toggleStar(m) {
   for (const p of [M, T]) paint(p);
 }
 async function react(p, m, e) {
+  useEmo(e);
   const s = st.cur; if (!s) return;
   try {
     const j = await api("react", { space: s.space, id: m.id, emoji: e });
@@ -2322,7 +2591,7 @@ let rec = null;
 function stopRec(discard) {
   if (!rec) return;
   const r = rec; rec = null; r.discard = !!discard;
-  clearInterval(r.timer); r.p.mic.classList.remove("rec"); r.p.mic.querySelector(".mict").textContent = ""; r.p.mic.setAttribute("aria-pressed", "false"); r.p.mic.setAttribute("aria-label", "הקלטה קולית");
+  clearInterval(r.timer); r.p.mic.classList.remove("rec"); r.p.mic.querySelector(".mict").textContent = ""; r.p.mic.setAttribute("aria-pressed", "false"); r.p.mic.setAttribute("aria-label", "פתיחת תפריט ההקלטה");
   try { r.mr.stop(); } catch (e) {}
   r.stream.getTracks().forEach((t) => t.stop());
 }
@@ -2400,7 +2669,8 @@ function wireCompose(p, q) {
   p.gifin.onchange = () => { const f = p.gifin.files[0]; p.gifin.value = ""; if (!f) return; if (f.size > 25 * 1048576) return toast("הקובץ גדול מדי (עד 25 מגה)"); sendFileNow(p, { name: f.name || "gif.gif", type: f.type || "image/gif", size: f.size, blob: f }); };
   q(".fmtb").onclick = () => { const on = p.fmtbar.classList.toggle("hide"); q(".fmtb").classList.toggle("on", !on); q(".fmtb").setAttribute("aria-pressed", String(!on)); p.text.focus(); };
   p.fmtbar.querySelectorAll("button").forEach((b) => b.onclick = () => wrapSel(p, b.dataset.w));
-  p.mic.onclick = () => toggleRec(p);
+  q(".tmore").onclick = (e) => { e.stopPropagation(); popMenu([menuItem("sticker", "הוספת GIF או סטיקר", () => openStickers(p, q(".tmore"))), menuItem("upload", "העלאת קובץ", () => p.fin.click()), menuItem("mic", "הודעה קולית", () => toggleRec(p))], q(".tmore")); };
+  p.mic.onclick = (e) => { e.stopPropagation(); if (rec && rec.p === p) return toggleRec(p); popMenu([menuItem("mic", "הודעה קולית", () => toggleRec(p))], p.mic); };
   q(".editx").onclick = () => stopEdit(p);
   q(".quotex").onclick = () => setQuote(p, null);
   p.form.onsubmit = (e) => { e.preventDefault(); submit(p); };
@@ -2678,9 +2948,9 @@ function forward(m) {
   openSheet("העברה לשיחה אחרת", [note, inp, box]); inp.focus();
 }
 // פרטי השיחה בחלון הצד: חברים, הוספה והסרה, שינוי שם, קבצים שנשלחו, יציאה
-async function showInfo() {
+async function showInfo(keep) {
   const s = st.cur; if (!s) return;
-  if (st.side === "info") return closeSide();
+  if (st.side === "info" && keep !== true) return closeSide();
   showSide("info"); setSideHead();
   const draw = (mem) => {
     if (!st.cur || st.cur.space !== s.space || st.side !== "info") return;
@@ -2733,7 +3003,14 @@ async function showInfo() {
   draw(s.dm ? [] : st.mem[s.space] || null);
   if (!s.dm) draw(await loadMembers(s.space, true));
 }
-$("infobtn").onclick = showInfo;
+$("infobtn").onclick = () => { if (st.cur && st.cur.dm) showInfo(); else openPanel("members"); };
+// כפתור החשבון בפינה (במקום כפתורי רענון ויציאה), כמו בגוגל
+function acctMenu() {
+  const head = el("div", "acth"); head.append(avatar(myName(), "s40"), el("b", "", myName()));
+  popMenu([head, el("div", "msep"), menuItem("refresh", "רענון", () => $("refresh").click()), menuItem("gear", "הגדרות", () => $("setbtn").click()), el("div", "msep"), menuItem("out", "יציאה", () => $("logout").click())], $("acct"));
+}
+$("acct").onclick = (e) => { e.stopPropagation(); acctMenu(); };
+function paintAcct() { const n = store.get("chat_me_name"); if (n) return $("acct").replaceChildren(avatar(n, "s32")); const g = el("div", "av s32 anon"); g.append(icon("people")); $("acct").replaceChildren(g); }
 function settings() {
   const nodes = [];
   const seg = (label, key, opts) => {
@@ -2825,7 +3102,7 @@ M = mkPane("main", $("conv"), $("mmsgs"));
 T = mkPane("th", $("thpane"), $("tmsgs"));
 act = M;
 function start() {
-  show("app"); setBell(); online();
+  show("app"); setBell(); online(); paintAcct();
   if (!st.cur) closeConv(true);
   renderNav(); renderView();
   loadSpaces(); loadInvites();
