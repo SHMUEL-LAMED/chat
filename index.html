@@ -303,6 +303,18 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 #sugg button.on,#sugg button:hover{background:var(--hover)}
 #emo{position:fixed;z-index:35;background:var(--panel);border-radius:12px;box-shadow:var(--pop);padding:8px;width:320px;max-width:calc(100vw - 16px);max-height:300px;overflow-y:auto}
 #emo .g{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+#emo.ep{width:356px;padding:0;max-height:none;overflow:hidden;display:flex;flex-direction:column}
+#emo.ep .es{padding:10px 10px 6px}
+#emo.ep .es input{width:100%;height:36px;border:0;border-radius:18px;background:var(--field);padding:0 14px;outline:0;font-size:14px}
+#emo.ep .es input:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+#emo.ep .etabs{display:flex;justify-content:space-between;padding:0 6px;border-bottom:1px solid var(--line)}
+#emo.ep .etabs button{flex:1;height:36px;border-radius:8px 8px 0 0;font-size:18px;border-bottom:2px solid transparent;filter:grayscale(.6);opacity:.75}
+#emo.ep .etabs button.on{border-bottom-color:var(--acc);filter:none;opacity:1}
+#emo.ep .ebody{height:min(272px,45vh);overflow-y:auto;padding:0 8px 8px;position:relative}
+#emo.ep .l{position:sticky;top:0;z-index:1;background:var(--panel);padding:8px 4px 4px;font-weight:500}
+#emo.ep .g{grid-template-columns:repeat(8,1fr)}
+#emo.ep .g button{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;height:38px;font-size:22px;line-height:1}
+#emo.ep .enone{color:var(--mute);text-align:center;padding:28px 8px;font-size:13px}
 #emo .l{font-size:12px;color:var(--mute);padding:4px 4px 2px}
 #emo.stkp{width:380px;max-height:none;overflow:visible;display:flex;flex-direction:column}
 #emo .stabs{display:flex;gap:4px;overflow-x:auto;padding:0 0 6px;scrollbar-width:thin}
@@ -796,12 +808,17 @@ body.navx #main{margin-inline-start:16px}
 const API = "https://ydcfafijktzasrkkxyux.supabase.co/functions/v1/chat-netfree/";
 const TITLE = "צ'אט";
 const EMOJIS = ["👍", "🙏", "✅", "😊", "👏", "❗"];
+// לוח האמוג'י: קבוצות עם סמל ללשונית, ולכל אמוג'י מילים לחיפוש (אמוג'י=מילה,מילה|...)
 const EMO_GROUPS = [
-  ["סמלים וידיים", "👍 👎 🙏 👏 🙌 💪 🤝 ✋ 👋 ☝️ 👌 ✌️ ✅ ❌ ❗ ❓ ⭐ 🔥 💯 🎉 🎁 🏆 ✔️ ➕"],
-  ["פרצופים", "😊 🙂 😀 😄 😁 😅 😂 😉 😎 🤔 😮 😢 😔 😴 🤒 😇 🤗 🤩 😬 🙃 😐 😌 🥲 🫡"],
-  ["חפצים", "⏰ 📅 📌 📎 📞 📧 💡 🔑 🔒 💰 🛒 🚗 ✈️ 🏠 🏢 📚 ✏️ 📝 📊 📈 🖨️ 💻 📱 🧾"],
-  ["אוכל וטבע", "🍎 🍞 ☕ 🍷 🕯️ 🌹 ☀️ 🌧️ ❄️ 🌙 🌳 🍇 🍰 🥗 🍕 🥛"],
-];
+  ["סמלים וידיים", "👍", "👍=לייק,אגודל,מסכים,טוב|👎=לא,אגודל למטה|🙏=תודה,בבקשה,תפילה|👏=כל הכבוד,מחיאות כפיים|🙌=הידד,יש|💪=כוח,חזק|🤝=לחיצת יד,הסכם,עסקה|✋=עצור,יד|👋=שלום,נפנוף,היי|☝️=רגע,אחד|👌=בסדר,אוקיי|✌️=שתיים,ניצחון|🤞=בהצלחה,אצבעות|👆=למעלה|👇=למטה|👉=ימינה|👈=שמאלה|✍️=כותב,כתיבה|🫡=הצדעה,קיבלתי|🤲=ידיים"],
+  ["פרצופים", "😊", "😊=חיוך,שמח|🙂=חיוך|😀=צחוק,שמח|😄=צחוק|😁=חיוך רחב|😅=הקלה,מבוכה|😂=צחוק,מצחיק|🤣=צחוק|😉=קריצה|😇=מלאך,תמים|🥰=אהבה|😍=אוהב|🤩=מדהים,כוכבים|😎=מגניב,משקפיים|🤗=חיבוק|🤔=חושב,מתלבט|🧐=בודק|😮=הפתעה,וואו|😲=הלם|🙃=הפוך|😐=אדיש|😑=בלי הבעה|😶=שותק|🙄=גלגול עיניים|😬=מבוכה|😌=רגוע|😔=עצוב,מאוכזב|😢=בכי,עצוב|😭=בכי|😟=דאגה|😕=מבולבל|😤=כעס,תסכול|😠=כועס|😴=עייף,שינה|🥱=פיהוק,עייף|🤒=חולה|🤧=הצטננות|😷=מסכה,חולה|🥲=חיוך עצוב|🤐=סוד,שותק|🤫=שקט|🫢=אופס|😳=נבוך|🥳=מסיבה,חגיגה"],
+  ["סימנים", "✅", "✅=בוצע,כן,וי|✔️=וי,בסדר|❌=לא,טעות,איקס|❗=חשוב,קריאה|❓=שאלה|⁉️=שאלה|⚠️=אזהרה|🚫=אסור|⭐=כוכב|🌟=כוכב|✨=ניצוצות|🔥=אש,לוהט|💯=מאה,מושלם|➕=פלוס,הוספה|➖=מינוס|🔴=אדום|🟠=כתום|🟡=צהוב|🟢=ירוק|🔵=כחול|🟣=סגול|⚫=שחור|⚪=לבן|❤️=לב,אהבה|🧡=לב|💛=לב|💚=לב|💙=לב|🤍=לב|⬆️=למעלה,חץ|⬇️=למטה,חץ|➡️=ימינה,חץ|⬅️=שמאלה,חץ|🔁=חוזר|🔄=רענון|🆕=חדש|🆗=אוקיי|🔝=למעלה|💤=שינה"],
+  ["שמחות וחגים", "🎉", "🎉=מזל טוב,חגיגה,מסיבה|🎊=חגיגה|🎁=מתנה|🎈=בלון|🎂=עוגה,יום הולדת|🍰=עוגה|🏆=גביע,ניצחון|🥇=מקום ראשון,מדליה|🎖️=מדליה|🕎=חנוכה,חנוכייה|🕯️=נר,שבת|✡️=מגן דוד|📜=מגילה,ספר|🍷=יין,קידוש,לחיים|🍯=דבש,ראש השנה|🍎=תפוח,ראש השנה|🌙=לילה,ירח|🎶=שיר,ניגון|🎵=שיר|💐=זר,פרחים"],
+  ["אוכל", "🍎", "🍏=תפוח|🍐=אגס|🍊=תפוז|🍋=לימון|🍌=בננה|🍉=אבטיח|🍇=ענבים|🍓=תות|🍒=דובדבן|🍑=אפרסק|🥝=קיווי|🍍=אננס|🥭=מנגו|🍅=עגבנייה|🥑=אבוקדו|🥒=מלפפון|🥕=גזר|🌽=תירס|🥔=תפוח אדמה|🧅=בצל|🍞=לחם,חלה|🥐=קרואסון|🥖=באגט|🥨=בייגלה|🧀=גבינה|🥚=ביצה|🍳=חביתה|🥗=סלט|🍕=פיצה|🍝=פסטה|🍲=סיר,מרק|🍚=אורז|🥙=פיתה|🍪=עוגייה|🍫=שוקולד|🍬=סוכרייה|🍩=סופגניה,דונאט|🍦=גלידה|☕=קפה|🍵=תה|🥛=חלב|🧃=מיץ|💧=מים,טיפה"],
+  ["טבע", "🌳", "☀️=שמש|🌤️=שמש|⛅=מעונן|☁️=ענן|🌧️=גשם|⛈️=סערה|❄️=שלג,קר|🌈=קשת|🌙=ירח|🌊=ים,גל|🌳=עץ|🌲=עץ|🌴=דקל|🌵=קקטוס|🌱=נבט,צמח|🍀=תלתן,מזל|🍁=עלה,סתיו|🌷=פרח,צבעוני|🌹=ורד,פרח|🌻=חמנייה|🌸=פריחה|🌼=פרח|🐶=כלב|🐱=חתול|🐦=ציפור|🕊️=יונה,שלום|🐟=דג|🦁=אריה|🐴=סוס|🐑=כבש|🐄=פרה|🐝=דבורה|🦋=פרפר|🐢=צב"],
+  ["חפצים", "💡", "⏰=שעון,תזכורת|⏳=זמן,המתנה|📅=לוח שנה,תאריך|🗓️=יומן|📌=נעץ,חשוב|📎=מצורף,אטב|📞=טלפון|☎️=טלפון|📱=נייד,טלפון|💻=מחשב|⌨️=מקלדת|🖨️=מדפסת|📧=מייל|✉️=מכתב,מייל|📦=חבילה,משלוח|💡=רעיון,נורה|🔑=מפתח|🔒=נעול|🔓=פתוח|💰=כסף|💵=כסף,שטר|💳=אשראי|🧾=קבלה,חשבונית|🛒=קניות,עגלה|📚=ספרים|📖=ספר,לימוד|✏️=עיפרון|🖊️=עט|📝=הערה,פתק|📋=רשימה|📊=גרף|📈=עלייה|📉=ירידה|🔔=פעמון,התראה|🔍=חיפוש|🛠️=כלים,תיקון|🔧=מפתח ברגים|⚙️=הגדרות|🧹=ניקיון|🧳=מזוודה,נסיעה"],
+  ["מקומות", "🚗", "🚗=רכב,מכונית|🚕=מונית|🚌=אוטובוס|🚐=מיניבוס|🚆=רכבת|🚇=רכבת תחתית|🚲=אופניים|🛵=קטנוע|🚑=אמבולנס|🚒=כבאית|🚓=משטרה|✈️=טיסה,מטוס|🚀=טיל,מהר|⛽=דלק|🅿️=חניה|🚦=רמזור|🏠=בית|🏡=בית|🏢=בניין,משרד|🏫=בית ספר|🏥=בית חולים|🏦=בנק|🏪=חנות|🗺️=מפה|📍=מיקום|🧭=מצפן"],
+].map(([label, ic, list]) => [label, ic, list.split("|").map((x) => { const [e, w] = x.split("="); return { e, w: w || "" }; })]);
 const MAX_FILES = 5, MAX_FILE = 200 * 1024 * 1024, LEGACY_FILE = 8 * 1024 * 1024, MAX_TEXT = 4000;
 const $ = (id) => document.getElementById(id);
 const enc = encodeURIComponent;
@@ -1967,7 +1984,7 @@ function popMenu(items, anchor) {
 let emoFrom = null;
 function closeEmo(back) {
   if ($("emo").classList.contains("hide")) return;
-  $("emo").classList.add("hide"); $("emo").classList.remove("stkp");
+  $("emo").classList.add("hide"); $("emo").classList.remove("stkp", "ep");
   const f = emoFrom; emoFrom = null;
   if (back && f && f.isConnected) f.focus({ preventScroll: true });
 }
@@ -1977,15 +1994,53 @@ function emoOpened(anchor, label) {
 }
 $("emo").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey && document.activeElement === [...$("emo").querySelectorAll("button")].pop()) { e.preventDefault(); closeEmo(true); } });
 function openEmoji(anchor, pick) {
-  const groups = (st.recent.length ? [["בשימוש לאחרונה", st.recent.join(" ")]] : []).concat(EMO_GROUPS);
-  const out = [];
-  for (const [label, list] of groups) {
-    const g = el("div", "g");
-    for (const e of list.split(" ")) { const b = el("button", "", e); b.type = "button"; b.setAttribute("aria-label", e); b.onclick = (ev) => { ev.stopPropagation(); st.recent = [e].concat(st.recent.filter((x) => x !== e)).slice(0, 16); saveJ("chat_emo", st.recent); pick(e); }; g.append(b); }
-    out.push(el("div", "l", label), g);
-  }
-  $("emo").replaceChildren(...out);
-  placePop($("emo"), anchor); emoOpened(anchor, "בחירת אמוג'י");
+  const box = $("emo"); box.classList.remove("stkp"); box.classList.add("ep");
+  const all = EMO_GROUPS.flatMap((g) => g[2]), byE = new Map(all.map((x) => [x.e, x]));
+  const recent = st.recent.map((e) => byE.get(e) || { e, w: "" });
+  const groups = (recent.length ? [["בשימוש לאחרונה", "🕘", recent]] : []).concat(EMO_GROUPS);
+  const choose = (e) => { st.recent = [e].concat(st.recent.filter((x) => x !== e)).slice(0, 16); saveJ("chat_emo", st.recent); pick(e); };
+  const btn = (x) => { const b = el("button", "", x.e); b.type = "button"; b.title = x.w.split(",")[0] || x.e; b.setAttribute("aria-label", x.w.split(",")[0] || x.e); b.onclick = (ev) => { ev.stopPropagation(); choose(x.e); }; return b; };
+  const search = el("input"); search.type = "search"; search.placeholder = "חיפוש אמוג'י"; search.setAttribute("aria-label", "חיפוש אמוג'י"); search.autocomplete = "off";
+  const sw = el("div", "es"); sw.append(search);
+  const tabs = el("div", "etabs"); tabs.setAttribute("role", "tablist");
+  const body = el("div", "ebody");
+  const secs = [];
+  const fill = () => {
+    const q = search.value.trim().toLowerCase();
+    secs.length = 0;
+    if (q) {
+      const hits = all.filter((x) => x.w.toLowerCase().includes(q) || x.e === q);
+      const g = el("div", "g"); g.append(...hits.map(btn));
+      body.replaceChildren(el("div", "l", "תוצאות"), hits.length ? g : el("div", "enone", "לא נמצא אמוג'י מתאים"));
+    } else {
+      body.replaceChildren(...groups.flatMap(([label, , list]) => { const h = el("div", "l", label), g = el("div", "g"); g.append(...list.map(btn)); secs.push(h); return [h, g]; }));
+    }
+    body.scrollTop = 0; mark();
+  };
+  const mark = () => {
+    const q = !!search.value.trim();
+    let k = 0; if (!q) secs.forEach((h, i) => { if (h.nextSibling.offsetTop - h.offsetHeight <= body.scrollTop + 4) k = i; });
+    tabs.querySelectorAll("button").forEach((b, i) => { const on = !q && i === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+  };
+  groups.forEach(([label, ic], i) => {
+    const b = el("button", "", ic); b.type = "button"; b.title = label; b.setAttribute("aria-label", label); b.setAttribute("role", "tab");
+    b.onclick = (ev) => { ev.stopPropagation(); if (search.value) { search.value = ""; fill(); } const h = secs[i]; if (h) body.scrollTop = h.nextSibling.offsetTop - h.offsetHeight; mark(); };
+    tabs.append(b);
+  });
+  body.addEventListener("scroll", mark, { passive: true });
+  search.oninput = fill;
+  search.onkeydown = (e) => { if (e.key === "ArrowDown") { e.preventDefault(); const f = body.querySelector(".g button"); if (f) f.focus(); } else if (e.key === "Enter") { e.preventDefault(); const f = body.querySelector(".g button"); if (f) f.click(); } };
+  // תנועה בחצים בין האמוג'ים (בכיוון ימין לשמאל)
+  body.onkeydown = (e) => {
+    const list = [...body.querySelectorAll(".g button")], i = list.indexOf(document.activeElement); if (i < 0) return;
+    const d = { ArrowLeft: 1, ArrowRight: -1, ArrowDown: 8, ArrowUp: -8 }[e.key]; if (!d) return;
+    e.preventDefault();
+    const j = i + d; if (j < 0) return search.focus(); if (list[Math.min(j, list.length - 1)]) list[Math.min(j, list.length - 1)].focus();
+  };
+  box.replaceChildren(sw, tabs, body);
+  fill();
+  placePop(box, anchor); emoFrom = anchor; box.setAttribute("aria-label", "בחירת אמוג'י"); mark();
+  if (!isMob()) search.focus({ preventScroll: true }); else { const f = body.querySelector(".g button"); if (f) f.focus({ preventScroll: true }); }
 }
 // סטיקרים: החבילה שלנו + אימוג'י מונפשים (Noto של גוגל, רישיון CC BY 4.0), לפי קבוצות. נטענות רק התמונות של הקבוצה שפתוחה
 let STK = null, EMS = null;
