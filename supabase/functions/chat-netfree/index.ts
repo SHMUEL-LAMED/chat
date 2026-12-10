@@ -6,7 +6,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const TARGET = "https://yemot-mail.smwlyqswkwt232.workers.dev/chatsite/";
 const GH_ORIGIN = "https://shmuel-lamed.github.io";
 const FN = "/chat-netfree";
-const OPS = /^\/(login|logout|spaces|messages|thread|file|read|send|summary|mute|react|edit|delete|people|dm|members|reactors|group|addmember|removemember|leave|rename|unread|pin|claude_send|claude_history|claude_upload|browse|join|invites|decline|icons)$/;
+const OPS = /^\/(login|logout|spaces|messages|thread|file|read|send|summary|mute|react|edit|delete|people|dm|members|reactors|group|addmember|removemember|leave|rename|unread|pin|claude_send|claude_history|claude_upload|browse|join|invites|decline|icons|pic)$/;
+// תמונות פרופיל וסמלים: רק מהשרתים של גוגל
+const PIC_HOST = /^(?:[a-z0-9-]+\.)*googleusercontent\.com$|^(?:fonts|www)\.gstatic\.com$/;
+const PIC_MAX = 2 * 1024 * 1024;
 
 const cors = () => ({
   "access-control-allow-origin": GH_ORIGIN,
@@ -26,6 +29,27 @@ Deno.serve(async (req: Request) => {
   let rest = i >= 0 ? u.pathname.slice(i + FN.length) : u.pathname;
   if (!rest.startsWith("/")) rest = "/" + rest;
   if (!OPS.test(rest)) return json({ error: "לא נמצא" }, 404);
+  // pic: הגשר מוריד תמונת פרופיל ומחזיר אותה כטקסט (base64 ב-JSON), כדי שהאתר לא יוריד קובץ תמונה
+  if (rest === "/pic") {
+    let src: URL;
+    try { src = new URL(u.searchParams.get("u") || ""); } catch { return json({ error: "כתובת לא תקינה" }, 400); }
+    if (src.protocol !== "https:" || !PIC_HOST.test(src.hostname)) return json({ error: "כתובת לא מורשית" }, 400);
+    try {
+      const r = await fetch(src, { redirect: "follow" });
+      const fin = new URL(r.url || src.href);
+      if (!r.ok || fin.protocol !== "https:" || !PIC_HOST.test(fin.hostname)) return json({ error: "התמונה לא נטענה" }, 502);
+      const type = (r.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (!/^image\/(png|jpe?g|gif|webp)$/.test(type)) return json({ error: "סוג לא נתמך" }, 415);
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes.byteLength > PIC_MAX) return json({ error: "התמונה גדולה מדי" }, 413);
+      let bin = "";
+      for (let k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
+      return new Response(JSON.stringify({ data: btoa(bin), type }), { headers: { ...cors(), "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=86400" } });
+    } catch (e) {
+      console.error(e);
+      return json({ error: "התמונה לא נטענה" }, 502);
+    }
+  }
   const token = u.searchParams.get("token") || "";
   u.searchParams.delete("token");
   const up = new URL(TARGET + rest.slice(1));
