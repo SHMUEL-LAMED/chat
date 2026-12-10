@@ -1686,6 +1686,36 @@ function fitPic(b, w, h) {
   const k = Math.min(1, 360 / w, 300 / h);
   b.classList.add("sized"); b.style.width = Math.max(24, Math.round(w * k)) + "px"; b.style.aspectRatio = w + " / " + h;
 }
+const DRIVE_UPLOAD_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#0F9D58" d="M8 3 0 17l4 7 8-14z"/><path fill="#F4B400" d="M8 3h8l8 14h-8z"/><path fill="#4285F4" d="M8 17h16l-4 7H4z"/></svg>';
+function driveButton(a) {
+  const b = el("button","ib sm");
+  b.type = "button"; b.title = "העלה לדרייב"; b.setAttribute("aria-label", b.title);
+  b.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:4px;flex:0 0 auto;";
+  b.innerHTML = DRIVE_UPLOAD_ICON;
+  b.disabled = !a.ref && !a.drive;
+  b.onclick = async (e) => {
+    e.stopPropagation(); if (b.disabled) return;
+    b.disabled = true; b.setAttribute("aria-busy","true");
+    b.title = "מעלה את הקובץ המקורי מהשרת…"; b.setAttribute("aria-label",b.title);
+    try {
+      const saved = await api("file",{ref:a.ref || "",drive:a.drive || "",name:a.name});
+      if (!saved.id || !/^[\w-]{1,200}$/.test(saved.id)) throw new Error("לא התקבל אישור שמירה מדרייב");
+      toast("הקובץ נשמר בהצלחה בדרייב");
+      const link = el("a","", "פתיחה בדרייב");
+      link.href = "https://drive.google.com/open?id=" + enc(saved.id);
+      link.target = "_blank"; link.rel = "noopener noreferrer";
+      b.parentElement?.querySelector(".drive-receipt")?.remove();
+      link.className = "drive-receipt"; b.after(link);
+    } catch (err) { toast(err.message || "ההעלאה לדרייב נכשלה"); }
+    finally { b.disabled = false; b.removeAttribute("aria-busy"); b.title = "העלה לדרייב"; b.setAttribute("aria-label",b.title); }
+  };
+  return b;
+}
+function withDrive(node,a) {
+  const wrap = el("div");
+  wrap.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;";
+  wrap.append(node,driveButton(a)); return wrap;
+}
 // כל קובץ בשיחה מקבל כפתור הורדה נפרד לידו
 function attEl(a, p) {
   const x = attBody(a, p);
@@ -1766,7 +1796,7 @@ function msgEl(p, m, s, cont, q) {
   }
   if (m.text) { const t = el("div", "mt"); t.append(richText(m.fmt || m.text, q, !!m.fmt)); if (m.edited) t.append(el("span", "ed", " (נערך)")); bub.append(t); }
   if (bub.childNodes.length) b.append(bub);
-  for (const a of m.atts || []) b.append(attEl(a, p));
+  for (const a of m.atts || []) b.append(withDrive(attEl(a, p), a));
   if (m.reacts && m.reacts.length) {
     const r = el("div", "rx");
     for (const x of m.reacts) { const e = el("button", "", x.e + " " + x.n); e.type = "button"; e.title = "לחיצה מוסיפה או מסירה את התגובה שלך"; e.setAttribute("aria-label", "תגובה " + x.e + ", " + x.n + (x.n === 1 ? " אדם" : " אנשים")); e.onclick = () => react(p, m, x.e); e.oncontextmenu = (ev) => { ev.preventDefault(); showReactors(m); }; r.append(e); }
@@ -2648,7 +2678,7 @@ async function showInfo() {
       const b = el("button", "rowbtn"); b.type = "button"; b.append(icon(/^image\//.test(a.type) ? "file" : /^(audio|video)/.test(a.type) ? "play" : "file"), el("span", "t", a.name), el("small", "", fmtDay(m.at)));
       b.title = (m.mine ? myName() : m.who) + " · " + fullDate(m.at);
       b.onclick = () => (a.ref ? download(a) : a.drive ? window.open(driveUrl(a), "_blank", "noopener") : toast("אי אפשר להוריד את הקובץ הזה"));
-      nodes.push(b);
+      nodes.push(withDrive(b, a));
     }
     if (!s.dm) {
       const out = el("button", "rowbtn danger"); out.type = "button"; out.append(icon("out"), el("span", "", "יציאה מהמרחב"));
