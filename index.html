@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src 'self' data: blob: https://*.googleusercontent.com https://fonts.gstatic.com https://www.gstatic.com; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -301,9 +301,9 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 #emo .scr{font-size:10.5px;color:var(--mute);padding-top:6px}
 #emo .stkh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}
 #emo .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#emo .sg button{background:none;border:0;padding:4px;border-radius:10px;cursor:pointer;width:auto;height:auto;font-size:0;line-height:0}
+#emo .sg button{background:none;border:0;padding:4px;min-width:68px;min-height:68px;border-radius:10px;cursor:pointer;width:auto;height:auto;font-size:0;line-height:0}
 #emo .sg button:hover,#emo .sg button:focus-visible{background:var(--hov,rgba(68,71,70,.08))}
-#emo .sg img{width:60px;height:60px;max-width:none;object-fit:contain;display:block;margin:auto}
+#emo .sg canvas{width:60px;height:60px;max-width:none;object-fit:contain;display:block;margin:auto}
 #emo .stkh .chip{font-size:13px;line-height:20px;width:auto;height:auto;padding:5px 12px}
 #emo button{height:36px;border-radius:8px;font-size:21px}
 #emo button:hover{background:var(--hover)}
@@ -635,8 +635,8 @@ body.navx #main{margin-inline-start:16px}
 
 /* תמונות פרופיל וסמלי מרחבים */
 .av.avimg{background:var(--soft)!important;overflow:hidden;position:relative}
-.av.avimg img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
-.av.sq.avimg.emo img{inset:19%;width:62%;height:62%;object-fit:contain}
+.av.avimg canvas{position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
+.av.sq.avimg.emo canvas{inset:19%;width:62%;height:62%;object-fit:contain}
 .av.sq.avimg{background:var(--soft)!important}
 /* פסי גלילה דקים שמופיעים רק במעבר עכבר, כמו בגוגל צ'אט */
 *{scrollbar-width:thin;scrollbar-color:transparent transparent}
@@ -1027,11 +1027,26 @@ const colorOf = (t) => PAL[hue(t) % PAL.length];
 function avatar(name, cls, img) {
   const a = el("div", "av" + (cls ? " " + cls : ""), initial(name)); a.style.background = colorOf(name); a.setAttribute("aria-hidden", "true");
   if (img) {
-    const i = el("img"); i.alt = ""; i.referrerPolicy = "no-referrer"; i.decoding = "async";
-    i.onload = () => { a.textContent = ""; a.append(i); a.classList.add("avimg"); a.style.background = ""; };
-    i.src = img;
+    // התמונה יורדת כטקסט דרך השרת ומצוירת בקוד, לא כקובץ תמונה
+    picOf(img).then((r) => paintImage(r, "")).then((c) => { a.textContent = ""; a.append(c); a.classList.add("avimg"); a.style.background = ""; }).catch(() => {});
   }
   return a;
+}
+// תמונות פרופיל וסמלים: השרת מוריד אותן ומחזיר טקסט (base64), והן נשמרות בזיכרון לכל הביקור
+const pics = new Map();
+const b64ToBlob = (s, type) => new Blob([fromB64(s)], { type });
+function picOf(url) {
+  if (!pics.has(url)) {
+    const p = fetch(API + "pic?u=" + enc(url)).then((r) => r.json()).then((j) => { if (j.error || typeof j.data !== "string") throw new Error(j.error || "התמונה לא נטענה"); return { blob: b64ToBlob(j.data, j.type || "image/png") }; });
+    p.catch(() => pics.delete(url)); pics.set(url, p);
+  }
+  return pics.get(url);
+}
+// סטיקרים: שמורים באתר כקבצי טקסט (base64), לא כקבצי תמונה
+const stkCache = new Map();
+function stickerOf(src) {
+  if (!stkCache.has(src)) { const p = fetch(src).then((r) => { if (!r.ok) throw new Error("הסטיקר לא נטען"); return r.text(); }).then((t) => ({ blob: b64ToBlob(t.trim(), "image/gif") })); p.catch(() => stkCache.delete(src)); stkCache.set(src, p); }
+  return stkCache.get(src);
 }
 const iconUrl = (v, px) => { if (!v) return ""; const m = /^e:([0-9a-f_]+)$/.exec(v); if (m) return "https://fonts.gstatic.com/s/e/notoemoji/17.0/" + m[1] + "/72.png"; return /googleusercontent\.com\//.test(v) ? v + "=s" + (px || 80) + "-c" : v; };
 const photoUrl = (v, px) => (v ? v + "=s" + (px || 80) + "-c" : "");
@@ -1854,19 +1869,19 @@ async function openStickers(p, anchor) {
     if (!STK) STK = await (await fetch("stickers/list.json", { cache: "no-cache" })).json();
     if (!EMS) EMS = await (await fetch("stickers/e/list.json", { cache: "no-cache" })).json();
   } catch (e) { g.append(el("div", "l", "הסטיקרים לא נטענו")); return; }
-  const groups = [["ברכות", STK.map((x) => ({ src: "stickers/" + x.k + ".gif", name: x.k + ".gif", t: x.t }))]]
-    .concat(EMS.map(([label, list]) => [label, list.map((c) => ({ src: "stickers/e/" + c + ".gif", name: "emoji-" + c + ".gif", t: label }))]));
+  const groups = [["ברכות", STK.map((x) => ({ src: "stickers/" + x.k + ".txt", name: x.k + ".gif", t: x.t }))]]
+    .concat(EMS.map(([label, list]) => [label, list.map((c) => ({ src: "stickers/e/" + c + ".txt", name: "emoji-" + c + ".gif", t: label }))]));
   // התמונות נטענות רק כשהן מתקרבות לאזור הגלילה, כדי לא להוריד את כל הקבוצה בבת אחת
   let io = null;
   const show = (i) => {
     st.stkTab = i;
     if (io) io.disconnect();
-    io = "IntersectionObserver" in window ? new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { e.target.src = e.target.dataset.src; io.unobserve(e.target); } }, { root: g, rootMargin: "120px" }) : null;
+    io = "IntersectionObserver" in window ? new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { e.target._load(); io.unobserve(e.target); } }, { root: g, rootMargin: "120px" }) : null;
     tabs.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === i));
     g.replaceChildren(...groups[i][1].map((x) => {
       const b = el("button"); b.type = "button"; b.title = x.t; b.setAttribute("aria-label", "סטיקר: " + x.t);
-      const im = el("img"); im.alt = ""; im.decoding = "async"; im.dataset.src = x.src; if (io) io.observe(im); else im.src = x.src;
-      b.append(im); b.onclick = (ev) => { ev.stopPropagation(); closeEmo(); sendSticker(p, x); }; return b;
+      b._load = () => stickerOf(x.src).then((r) => paintImage(r, "")).then((c) => b.replaceChildren(c)).catch(() => {});
+      if (io) io.observe(b); else b._load(); b.onclick = (ev) => { ev.stopPropagation(); closeEmo(); sendSticker(p, x); }; return b;
     }));
     g.scrollTop = 0;
   };
@@ -1878,7 +1893,7 @@ async function sendSticker(p, x) {
   if (!st.cur || !p.space) return;
   if (p.edit) return toast("אי אפשר לשלוח סטיקר בזמן עריכת הודעה");
   let blob;
-  try { blob = await (await fetch(x.src)).blob(); } catch (e) { return toast("הסטיקר לא נטען"); }
+  try { blob = (await stickerOf(x.src)).blob; } catch (e) { return toast("הסטיקר לא נטען"); }
   sendFileNow(p, { name: x.name, type: "image/gif", size: blob.size, blob });
 }
 // שליחה מיידית של קובץ אחד (סטיקר או GIF), בלי לגעת בטקסט שכבר נכתב
