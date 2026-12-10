@@ -1646,7 +1646,7 @@ function go(v) {
 function leaveConv() {
   if (!st.cur) return;
   saveDraft(M); st.cur = null; M.space = ""; closeSide(); stopRec(true);
-  $("conv").classList.add("hide"); $("home").classList.remove("hide");
+  $("conv").classList.add("hide"); $("mng").classList.add("hide"); $("home").classList.remove("hide");
 }
 function hrow(s, q) {
   const un = unreadOf(s), w = el("div", "spw");
