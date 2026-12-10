@@ -700,10 +700,15 @@ body.navx #main{margin-inline-start:16px}
 .mgrp #meetdd svg{width:18px;height:18px}
 .tgrp .ib.on{background:var(--sel);color:var(--selink)}
 body.pside #infobtn,body.pside #filesbtn,body.pside #thrbtn{display:none}
-#side{position:relative}
-body.pside #side{width:min(560px,46vw);background:color-mix(in srgb,var(--panel) 50%,var(--bg))}
-body.pfull #main{display:none}
-body.pfull #side{grid-column:2/4;width:auto}
+body.pside #side{background:color-mix(in srgb,var(--panel) 50%,var(--bg))}
+@media (min-width:1101px){
+  #side{position:relative}
+  body.pside #side{width:min(560px,46vw)}
+  body.pfull #main{display:none}
+  body.pfull #side{grid-column:2/4;width:auto}
+}
+@media (max-width:1100px){#pfull{display:none}}
+@media (max-width:760px){#side{margin:0;border-radius:0;width:auto;inset:0}}
 .ptabs{display:flex;align-items:center;gap:4px;min-height:64px;padding:8px 12px;flex:none}
 .ptab{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;border-radius:20px;padding:0 10px;background:none;border:0;color:var(--mute);cursor:pointer;font:500 14px "Google Sans",Roboto,Arial,sans-serif;white-space:nowrap}
 .ptab:hover{background:var(--hover)}
@@ -968,7 +973,7 @@ const store = {
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
   token: store.get("chat_token", ""), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
-  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), recent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", hidden: store.json("chat_hidden", {}),
+  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   q: "", mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
 };
@@ -1973,8 +1978,8 @@ function attBody(a, p) {
 // הודעה שכולה אמוג'י (עד 10) מוצגת בגדול, כמו בגוגל צ'אט
 const onlyEmoji = (t) => { const x = String(t || "").trim(); if (!x || x.length > 80 || !/\p{Extended_Pictographic}/u.test(x)) return false; const rest = x.replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u20e3\u{1F3FB}-\u{1F3FF}\u{1F1E6}-\u{1F1FF}\s]/gu, ""); return !rest && [...x.matchAll(/\p{Extended_Pictographic}/gu)].length <= 10; };
 // אמוג'י שבחרת לאחרונה מופיעים ראשונים בסרגל שמעל ההודעה
-const recentEmo = () => { const r = (st.recent || []).filter(Boolean); for (const e of ["😂", "👍", "🙏"]) if (r.length < 3 && !r.includes(e)) r.push(e); return r.slice(0, 3); };
-const useEmo = (e) => { st.recent = [e].concat((st.recent || []).filter((x) => x !== e)).slice(0, 8); saveJ("chat_recent_emo", st.recent); };
+const recentEmo = () => { const r = (st.rxRecent || []).filter(Boolean); for (const e of ["😂", "👍", "🙏"]) if (r.length < 3 && !r.includes(e)) r.push(e); return r.slice(0, 3); };
+const useEmo = (e) => { st.rxRecent = [e].concat((st.rxRecent || []).filter((x) => x !== e)).slice(0, 8); saveJ("chat_recent_emo", st.rxRecent); };
 const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
 function msgEl(p, m, s, cont, q) {
   const row = el("div", "row" + (cont ? " cont" : "") + (m.mine ? " mine" : "") + (m.toMe && !m.mine ? " tome" : ""));
