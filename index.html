@@ -908,7 +908,7 @@ function attachmentType(a) {
   return ({jpg:"image/jpeg",jpeg:"image/jpeg",jfif:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",bmp:"image/bmp",avif:"image/avif",mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime",ogv:"video/ogg",mkv:"video/x-matroska",avi:"video/x-msvideo",mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg",wav:"audio/wav"})[ext] || type;
 }
 // נטפרי חוסם או מעכב וידאו, שמע ותמונות שמגיעים מהרשת, אבל מעביר טקסט.
-// לכן וידאו, שמע ותמונות יורדים כחלקים של JSON עם base64 (עד 4MB כל חלק, 4 במקביל, 3 ניסיונות לכל חלק),
+// לכן כל הקבצים יורדים כחלקים של JSON עם base64 (2MB כל חלק, 8 במקביל, 3 ניסיונות לכל חלק),
 // והקובץ נבנה מחדש בתוך הדפדפן. אם השרת לא תומך במצב הזה, חוזרים להורדה הרגילה.
 const B64_STEP = 2 * 1024 * 1024, B64_PAR = 8;
 // ערבול: כל בייט עובר XOR עם מפתח שתלוי במיקום שלו בקובץ, כך שהטקסט לא מזוהה כתמונה או כווידאו.
@@ -920,6 +920,7 @@ const fromB64 = (s) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64
 async function b64Part(base, offset) {
   let last;
   for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((ok) => setTimeout(ok, 700 * attempt));
     try {
       const r = await fetch(base + "&b64=1&range=" + enc("bytes=" + offset + "-" + (offset + B64_STEP - 1)));
       if (r.status === 416) return null;
@@ -927,7 +928,7 @@ async function b64Part(base, offset) {
       const j = await r.json();
       if (typeof j.data !== "string") throw new Error("תשובה לא תקינה");
       return j;
-    } catch (e) { last = e; }
+    } catch (e) { last = e instanceof TypeError ? new Error("אין חיבור לשרת הקבצים. נסה שוב.") : e; }
   }
   throw last || new Error("אין חיבור לשרת הקבצים. נסה שוב.");
 }
@@ -975,24 +976,25 @@ async function b64Blob(base, a, onProgress, onEarly) {
 function blobOf(a, onProgress, onEarly) {
   if (!st.blobs.has(a.ref)) {
     const p = (async () => {
-      if (/^(video|audio|image)\//.test(attachmentType(a))) {
-        const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
-        try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) {
-          // תמונה לא יורדת אף פעם כקובץ תמונה מהרשת, רק כטקסט
-          if (/^image\//.test(attachmentType(a))) throw e;
-          console.warn("b64 download failed, falling back", e);
-        }
-      }
+      // כל קובץ (גם מסמכים) יורד קודם כטקסט מערבל, כי נטפרי חוסם הורדה רגילה של קבצים רבים.
+      // הורדה רגילה נשארת רק כגיבוי, ותמונה לא יורדת אף פעם כקובץ תמונה מהרשת.
       const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
+      let b64err;
+      try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) {
+        if (/^image\//.test(attachmentType(a))) throw e;
+        b64err = e;
+        console.warn("b64 download failed, falling back", e);
+      }
       const parts = [], step = 4*1024*1024, ranged = /^video\//.test(attachmentType(a));
       let type = attachmentType(a);
       for (let offset=0;;offset+=step) {
         let r, err;
         for (let attempt=0;attempt<3;attempt++) {
+          if (attempt) await new Promise((ok) => setTimeout(ok, 700 * attempt));
           try { r = await fetch(base + (ranged ? "&range="+enc("bytes="+offset+"-"+(offset+step-1)) : "")); if (r.status <500) break; }
           catch(e) { err=e; }
         }
-        if (!r) throw new Error("אין חיבור לשרת הקבצים. נסה שוב.");
+        if (!r) throw (b64err && !/^אין חיבור/.test(b64err.message) ? b64err : new Error("אין חיבור לשרת הקבצים. נסה שוב."));
         if (r.status===416 && offset>0) break;
         if (!r.ok) throw new Error("הורדת הקובץ נכשלה ("+r.status+")");
         let b; try { b = await r.blob(); } catch(e) { throw new Error("חיבור ההורדה נקטע. נסה שוב."); }
