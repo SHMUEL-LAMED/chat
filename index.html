@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -1679,6 +1679,27 @@ async function paintImage(r, label) {
 }
 const io = new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); e.target._load(); } }, { rootMargin: "300px" });
 const driveUrl = (a) => "https://drive.google.com/file/d/" + enc(a.drive) + "/view";
+function openDrivePreview(id, name) {
+  if (!/^[\w-]{1,200}$/.test(String(id || ""))) { toast("הקובץ לא תקין"); return; }
+  const opener = document.activeElement;
+  const overlay = el("div","over");
+  overlay.style.zIndex = "90";
+  const dialog = el("div");
+  dialog.setAttribute("role","dialog"); dialog.setAttribute("aria-modal","true"); dialog.setAttribute("aria-label","תצוגת קובץ מדרייב");
+  dialog.style.cssText = "background:var(--panel);border-radius:16px;width:min(1100px,96vw);height:min(760px,90vh);display:flex;flex-direction:column;overflow:hidden;";
+  const bar = el("div"); bar.style.cssText = "display:flex;align-items:center;gap:12px;padding:12px;flex-wrap:wrap;";
+  const title = el("strong","",name || "קובץ מדרייב"); title.style.cssText = "flex:1;min-width:0;overflow-wrap:anywhere;";
+  const external = el("a","","פתיחה בדרייב"); external.href = driveUrl({drive:id}); external.target = "_blank"; external.rel = "noopener noreferrer";
+  const close = el("button","ib sm","סגירה"); close.type = "button"; close.setAttribute("aria-label","סגירת תצוגת הקובץ");
+  const frame = el("iframe"); frame.title = name || "תצוגת קובץ מדרייב"; frame.src = "https://drive.google.com/file/d/" + enc(id) + "/preview"; frame.style.cssText = "width:100%;flex:1;min-height:0;border:0;"; frame.allowFullscreen = true;
+  const hint = el("small","","אם התצוגה אינה נטענת, ודא שאתה מחובר לחשבון Google המתאים או השתמש בפתיחה בדרייב."); hint.style.cssText = "padding:8px 12px;";
+  const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); dismiss(); } };
+  const dismiss = () => { document.removeEventListener("keydown",onKey,true); overlay.remove(); opener?.focus(); };
+  close.onclick = dismiss; overlay.onclick = e => { if (e.target === overlay) dismiss(); };
+  document.addEventListener("keydown",onKey,true);
+  bar.append(title,external,close); dialog.append(bar,frame,hint); overlay.append(dialog); document.body.append(overlay); close.focus();
+}
+
 // גודל התמונה נשמר אחרי הציור הראשון, כדי שהמקום שלה יישמר מראש ולא יהיו קפיצות
 const picDims = new Map();
 function fitPic(b, w, h) {
@@ -1701,9 +1722,8 @@ function driveButton(a) {
       const saved = await api("file",{ref:a.ref || "",drive:a.drive || "",name:a.name});
       if (!saved.id || !/^[\w-]{1,200}$/.test(saved.id)) throw new Error("לא התקבל אישור שמירה מדרייב");
       toast("הקובץ נשמר בהצלחה בדרייב");
-      const link = el("a","", "פתיחה בדרייב");
-      link.href = "https://drive.google.com/open?id=" + enc(saved.id);
-      link.target = "_blank"; link.rel = "noopener noreferrer";
+      const link = el("button","", "צפייה בקובץ");
+      link.type = "button"; link.onclick = e => { e.stopPropagation(); openDrivePreview(saved.id,saved.name || a.name); };
       b.parentElement?.querySelector(".drive-receipt")?.remove();
       link.className = "drive-receipt"; b.after(link);
     } catch (err) { toast(err.message || "ההעלאה לדרייב נכשלה"); }
@@ -1727,7 +1747,7 @@ function attEl(a, p) {
 function attBody(a, p) {
   if (!a.ref) {
     if (!a.drive) { const d = el("div", "file"); d.append(icon("file"), el("span", "", a.name)); return d; }
-    const l = el("a", "file"); l.href = driveUrl(a); l.target = "_blank"; l.rel = "noopener noreferrer"; l.append(icon("file"), el("span", "", a.name)); return l;
+    const l = el("button", "file"); l.type = "button"; l.onclick = () => openDrivePreview(a.drive,a.name); l.append(icon("file"), el("span", "", a.name)); return l;
   }
   if (/^image\//.test(attachmentType(a))) {
     const b = el("button", "pic", "טוען תמונה..."); b.type = "button"; b.setAttribute("aria-label", "תמונה: " + a.name);
@@ -2677,7 +2697,7 @@ async function showInfo() {
     for (const { a, m } of atts.reverse()) {
       const b = el("button", "rowbtn"); b.type = "button"; b.append(icon(/^image\//.test(a.type) ? "file" : /^(audio|video)/.test(a.type) ? "play" : "file"), el("span", "t", a.name), el("small", "", fmtDay(m.at)));
       b.title = (m.mine ? myName() : m.who) + " · " + fullDate(m.at);
-      b.onclick = () => (a.ref ? download(a) : a.drive ? window.open(driveUrl(a), "_blank", "noopener") : toast("אי אפשר להוריד את הקובץ הזה"));
+      b.onclick = () => (a.ref ? download(a) : a.drive ? openDrivePreview(a.drive,a.name) : toast("אי אפשר להוריד את הקובץ הזה"));
       nodes.push(withDrive(b, a));
     }
     if (!s.dm) {
