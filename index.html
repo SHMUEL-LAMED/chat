@@ -215,6 +215,8 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .mrow{display:flex;align-items:center;gap:6px;max-width:340px}
 .mrow>.file{flex:1;min-width:0}
 .mrow>.ib{flex:none;margin-top:4px}
+.mrow.prow{align-items:flex-end;max-width:none}
+.mrow.prow>.pic{flex:none}
 .pic{margin-top:4px;border-radius:20px;overflow:hidden;min-width:140px;min-height:90px;max-width:360px;background:var(--recv);color:var(--mute);font-size:13px;display:grid;place-items:center}
 .pic canvas{display:block;max-width:100%;max-height:300px;width:auto;height:auto}
 .pic.sized{min-width:0;min-height:0;max-width:100%}
@@ -1684,7 +1686,15 @@ function fitPic(b, w, h) {
   const k = Math.min(1, 360 / w, 300 / h);
   b.classList.add("sized"); b.style.width = Math.max(24, Math.round(w * k)) + "px"; b.style.aspectRatio = w + " / " + h;
 }
+// כל קובץ בשיחה מקבל כפתור הורדה נפרד לידו
 function attEl(a, p) {
+  const x = attBody(a, p);
+  if (!a.ref) return x;
+  const row = el("div", "mrow" + (x.classList.contains("pic") ? " prow" : ""));
+  row.append(x, ibtn("dl", "הורדת " + a.name, () => download(a)));
+  return row;
+}
+function attBody(a, p) {
   if (!a.ref) {
     if (!a.drive) { const d = el("div", "file"); d.append(icon("file"), el("span", "", a.name)); return d; }
     const l = el("a", "file"); l.href = driveUrl(a); l.target = "_blank"; l.rel = "noopener noreferrer"; l.append(icon("file"), el("span", "", a.name)); return l;
@@ -1730,11 +1740,7 @@ function attEl(a, p) {
     }
     catch (e) { b.disabled = false; const s2 = b.querySelector("span"); if (s2) s2.textContent = a.name; toast(e.message); }
   } : () => download(a);
-  if (!media) return b;
-  // וידאו ושמע: כפתור הורדה נפרד ליד כפתור הנגינה, כדי שאפשר להוריד בלי לנגן
-  const row = el("div", "mrow");
-  row.append(b, ibtn("dl", "הורדת " + a.name, () => download(a)));
-  return row;
+  return b;
 }
 const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
 function msgEl(p, m, s, cont, q) {
