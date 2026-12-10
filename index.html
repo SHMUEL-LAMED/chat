@@ -894,6 +894,11 @@ function attachmentType(a) {
 // לכן וידאו, שמע ותמונות יורדים כחלקים של JSON עם base64 (עד 4MB כל חלק, 4 במקביל, 3 ניסיונות לכל חלק),
 // והקובץ נבנה מחדש בתוך הדפדפן. אם השרת לא תומך במצב הזה, חוזרים להורדה הרגילה.
 const B64_STEP = 2 * 1024 * 1024, B64_PAR = 8;
+// ערבול: כל בייט עובר XOR עם מפתח שתלוי במיקום שלו בקובץ, כך שהטקסט לא מזוהה כתמונה או כווידאו.
+// השרת מערבל (x:1 בתשובה) והדפדפן מחזיר לקדמותו. אותה פעולה בשני הכיוונים.
+const maskKey = (i) => (i * 13 + 91) & 255;
+function unmask(u, start) { for (let i = 0; i < u.length; i++) u[i] ^= maskKey(start + i); return u; }
+const partBytes = (g) => { const u = fromB64(g.data); return g.x ? unmask(u, g.start || 0) : u; };
 const fromB64 = (s) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 async function b64Part(base, offset) {
   let last;
@@ -924,7 +929,7 @@ function moovFirst(u) {
 async function b64Blob(base, a, onProgress, onEarly) {
   const first = await b64Part(base, 0);
   if (!first) throw new Error("הקובץ ריק");
-  const total = Math.min(first.total || first.size, MAX_FILE), parts = [fromB64(first.data)];
+  const total = Math.min(first.total || first.size, MAX_FILE), parts = [partBytes(first)];
   const type = attachmentType({ name: a.name, type: first.type }) || attachmentType(a);
   const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
   const n = offsets.length + 1;
@@ -942,7 +947,7 @@ async function b64Blob(base, a, onProgress, onEarly) {
   await Promise.all(Array.from({ length: Math.min(B64_PAR, offsets.length) }, async () => {
     while (next < offsets.length) {
       const i = next++, g = await b64Part(base, offsets[i]);
-      rest[i] = g ? fromB64(g.data) : new Uint8Array(0); done++;
+      rest[i] = g ? partBytes(g) : new Uint8Array(0); done++;
       if (onProgress) onProgress(done, n);
       tryEarly();
     }
@@ -1034,10 +1039,9 @@ function avatar(name, cls, img) {
 }
 // תמונות פרופיל וסמלים: השרת מוריד אותן ומחזיר טקסט (base64), והן נשמרות בזיכרון לכל הביקור
 const pics = new Map();
-const b64ToBlob = (s, type) => new Blob([fromB64(s)], { type });
 function picOf(url) {
   if (!pics.has(url)) {
-    const p = fetch(API + "pic?u=" + enc(url)).then((r) => r.json()).then((j) => { if (j.error || typeof j.data !== "string") throw new Error(j.error || "התמונה לא נטענה"); return { blob: b64ToBlob(j.data, j.type || "image/png") }; });
+    const p = fetch(API + "pic?u=" + enc(url)).then((r) => r.json()).then((j) => { if (j.error || typeof j.data !== "string") throw new Error(j.error || "התמונה לא נטענה"); return { blob: new Blob([partBytes({ data: j.data, x: j.x, start: 0 })], { type: j.type || "image/png" }) }; });
     p.catch(() => pics.delete(url)); pics.set(url, p);
   }
   return pics.get(url);
@@ -1045,7 +1049,7 @@ function picOf(url) {
 // סטיקרים: שמורים באתר כקבצי טקסט (base64), לא כקבצי תמונה
 const stkCache = new Map();
 function stickerOf(src) {
-  if (!stkCache.has(src)) { const p = fetch(src).then((r) => { if (!r.ok) throw new Error("הסטיקר לא נטען"); return r.text(); }).then((t) => ({ blob: b64ToBlob(t.trim(), "image/gif") })); p.catch(() => stkCache.delete(src)); stkCache.set(src, p); }
+  if (!stkCache.has(src)) { const p = fetch(src).then((r) => { if (!r.ok) throw new Error("הסטיקר לא נטען"); return r.text(); }).then((t) => ({ blob: new Blob([unmask(fromB64(t.trim()), 0)], { type: "image/gif" }) })); p.catch(() => stkCache.delete(src)); stkCache.set(src, p); }
   return stkCache.get(src);
 }
 const iconUrl = (v, px) => { if (!v) return ""; const m = /^e:([0-9a-f_]+)$/.exec(v); if (m) return "https://fonts.gstatic.com/s/e/notoemoji/17.0/" + m[1] + "/72.png"; return /googleusercontent\.com\//.test(v) ? v + "=s" + (px || 80) + "-c" : v; };
