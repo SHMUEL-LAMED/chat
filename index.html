@@ -212,6 +212,9 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .file:hover{filter:brightness(.97)}
 .file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file svg{color:var(--acc)}
+.mrow{display:flex;align-items:center;gap:6px;max-width:340px}
+.mrow>.file{flex:1;min-width:0}
+.mrow>.ib{flex:none;margin-top:4px}
 .pic{margin-top:4px;border-radius:20px;overflow:hidden;min-width:140px;min-height:90px;max-width:360px;background:var(--recv);color:var(--mute);font-size:13px;display:grid;place-items:center}
 .pic canvas{display:block;max-width:100%;max-height:300px;width:auto;height:auto}
 .pic.sized{min-width:0;min-height:0;max-width:100%}
@@ -1034,7 +1037,11 @@ function blobOf(a, onProgress, onEarly) {
 }
 function saveAs(url, name) { const l = el("a"); l.href = url; l.download = name; document.body.append(l); l.click(); l.remove(); }
 async function download(a) {
-  try { toast("מוריד את " + a.name + "..."); saveAs((await blobOf(a)).url, a.name); } catch (e) { toast(e.message); }
+  try {
+    toast("מוריד את " + a.name + "...");
+    const r = await blobOf(a, (d, n) => { if (n > 1) toast("מוריד את " + a.name + "... " + Math.round((d / n) * 100) + "%"); });
+    saveAs(r.url, a.name); toast("ההורדה הסתיימה: " + a.name);
+  } catch (e) { toast(e.message); }
 }
 
 function show(which) {
@@ -1723,7 +1730,11 @@ function attEl(a, p) {
     }
     catch (e) { b.disabled = false; const s2 = b.querySelector("span"); if (s2) s2.textContent = a.name; toast(e.message); }
   } : () => download(a);
-  return b;
+  if (!media) return b;
+  // וידאו ושמע: כפתור הורדה נפרד ליד כפתור הנגינה, כדי שאפשר להוריד בלי לנגן
+  const row = el("div", "mrow");
+  row.append(b, ibtn("dl", "הורדת " + a.name, () => download(a)));
+  return row;
 }
 const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
 function msgEl(p, m, s, cont, q) {
