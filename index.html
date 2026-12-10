@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -803,6 +803,110 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
 /* רשימת השיחות: הצגת כל השיחות */
 .ni.nall{color:var(--ink)}
 .ni.nall svg{width:18px;height:18px}
+/* ===== צ'אט חדש, מרחב חדש, ניהול מרחב, כרטיס פרופיל, חלונות קטנים ===== */
+#newpop{position:fixed;z-index:31;width:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 120px);overflow-y:auto;background:var(--panel);border-radius:16px;box-shadow:var(--pop);padding:8px 0}
+#newpop .npq{display:block;padding:4px 12px 8px}
+#newpop .npq input{width:100%;height:44px;border:0;border-radius:22px;background:var(--field);padding:0 16px;font:inherit;font-size:14px;color:inherit;outline:0}
+#newpop .npq input:focus{box-shadow:0 0 0 2px var(--acc)}
+#newpop .it{display:flex;align-items:center;gap:14px;width:100%;padding:10px 20px;text-align:start;font-size:14px;background:none;border:0;color:inherit;cursor:pointer}
+#newpop .it:hover,#newpop .it:focus-visible{background:var(--hover)}
+#newpop .it svg{width:20px;height:20px;fill:var(--mute)}
+#newpop .it .cnt{margin-inline-start:auto}
+#npacts{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
+#newpop .nph{font-size:12px;font-weight:500;color:var(--mute);padding:8px 20px 4px}
+#newpop .pp{display:flex;align-items:center;gap:12px;width:100%;padding:8px 20px;background:none;border:0;color:inherit;text-align:start;cursor:pointer;font-size:14px}
+#newpop .pp:hover{background:var(--hover)}
+#newpop .empty{padding:12px 20px;font-size:13px}
+.nsp{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;padding-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:4px;margin:10px 0;position:relative}
+.fld .fl{font-size:12px;font-weight:500;color:var(--mute)}
+.fld input,.fld textarea{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:14px;background:var(--panel);color:inherit;outline:0;resize:vertical}
+.fld input:focus,.fld textarea:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.fld small{font-size:12px;color:var(--mute);align-self:flex-end}
+.nsec{display:flex;flex-direction:column;gap:2px;margin:16px 0 6px}
+.nsec b{font-weight:500;font-size:14px}
+.nsec small{font-size:12px;color:var(--mute)}
+.rad,.chk{display:flex;gap:12px;align-items:flex-start;padding:8px 4px;cursor:pointer;border-radius:8px}
+.rad:hover,.chk:hover{background:var(--hover)}
+.rad input,.chk input{margin-top:3px;accent-color:var(--acc);width:18px;height:18px;flex:none}
+.rad span,.chk span{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.rad small,.chk small{font-size:12px;color:var(--mute)}
+.nbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px}
+.nsp>*:not(.mh){margin-inline:24px}
+.nsp .in{width:auto;margin-inline:24px}
+.nsp .nbtns .btn{margin:0}
+.nsp .fld{margin-block:6px}
+.nsp .nsec{margin-block:12px 4px}
+#mng{flex:1;min-height:0;display:flex;flex-direction:column}
+.mngw{flex:1;min-height:0;display:flex;gap:16px;padding:8px 16px 16px}
+.mngnav{width:240px;flex:none;display:flex;flex-direction:column;gap:2px}
+.mnb{display:flex;align-items:center;gap:12px;height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer;text-align:start}
+.mnb:hover{background:var(--hover)}
+.mnb.on{background:var(--sel);color:var(--selink);font-weight:500}
+.mnb svg{width:20px;height:20px;fill:currentColor}
+.mngc{flex:1;min-width:0;overflow-y:auto;padding:0 8px 24px}
+.mngh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 12px}
+.mngh h3{margin:0;font:400 22px/28px "Google Sans",Roboto,Arial,sans-serif}
+.mngh small{color:var(--mute);font-size:13px}
+.pillb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 18px 0 14px;border-radius:20px;border:0;background:var(--sel);color:var(--selink);font:500 14px "Google Sans",Roboto,Arial,sans-serif;cursor:pointer}
+.pillb svg{width:18px;height:18px;fill:currentColor}
+.mngadd{margin:0 0 12px}
+.mngq{display:flex;align-items:center;gap:8px;height:44px;border-radius:22px;background:var(--field);padding:0 14px;margin-bottom:8px}
+.mngq svg{width:20px;height:20px;fill:var(--mute)}
+.mngq input{flex:1;border:0;background:none;font:inherit;font-size:14px;color:inherit;outline:0}
+.mtbl{display:flex;flex-direction:column}
+.mtr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.8fr) 40px;align-items:center;gap:12px;min-height:56px;padding:0 8px;border-bottom:1px solid var(--line)}
+.mth{min-height:40px;font-size:13px;font-weight:500;color:var(--mute)}
+.mtn{display:flex;align-items:center;gap:12px;min-width:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer;padding:0}
+.mtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtn:hover span{text-decoration:underline}
+.mte{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:end}
+.mtr2{font-size:13px;color:var(--mute)}
+.mngform{max-width:560px}
+.mngform .btn{margin-top:8px}
+.mhelp{display:block;font-size:12px;color:var(--mute);margin:6px 0 16px}
+.mfacts{display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-radius:12px;background:var(--field);margin:8px 0 16px}
+.mfacts div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.mfacts span{color:var(--mute)}
+.mfacts b{font-weight:500}
+.mngacts{display:flex;gap:8px;flex-wrap:wrap}
+.mngacts .chip{display:inline-flex;align-items:center;gap:6px}
+.mngacts .chip svg{width:18px;height:18px;fill:currentColor}
+.chip.danger{color:var(--bad)}
+.mngapps{margin-top:16px}
+#pcardp{position:fixed;z-index:32;width:340px;max-width:calc(100vw - 16px);background:var(--panel);border-radius:16px;box-shadow:var(--pop);padding:16px}
+.pct{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.pcn{min-width:0}
+.pcn b{display:block;font:400 22px/28px "Google Sans",Roboto,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis}
+.pce{font-size:13px;color:var(--mute);direction:ltr;text-align:end;overflow:hidden;text-overflow:ellipsis}
+.av.s64{width:64px;height:64px;font-size:26px;flex:none}
+.pca{display:flex;align-items:center;gap:8px;margin-top:16px}
+.pca .btn{display:inline-flex;align-items:center;gap:8px;margin:0;border-radius:20px}
+.pca .btn svg{width:18px;height:18px;fill:currentColor}
+.clk{cursor:pointer}
+.hd b.clk:hover{text-decoration:underline}
+#minis{position:fixed;bottom:0;inset-inline-end:72px;z-index:25;display:flex;gap:12px;align-items:flex-end;pointer-events:none}
+.mwin{width:380px;height:520px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;background:var(--panel);border-radius:16px 16px 0 0;box-shadow:0 4px 16px rgba(0,0,0,.25);overflow:hidden;pointer-events:auto}
+.mwin.min{height:52px}
+.mwin.min iframe{display:none}
+.mwh{display:flex;align-items:center;gap:2px;height:52px;padding:0 6px 0 4px;background:var(--soft);flex:none}
+.mwt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:500 14px "Google Sans",Roboto,Arial,sans-serif;cursor:pointer;padding:0 8px;height:100%;text-align:start}
+.mwt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mwin iframe{flex:1;border:0;width:100%;background:var(--panel)}
+body.mini #top,body.mini #nav,body.mini #rail,body.mini #convhead .back,body.mini .mgrp,body.mini #popbtn,body.mini #minis{display:none!important}
+body.mini #app{grid-template-columns:0 minmax(0,1fr) auto;grid-template-rows:0 minmax(0,1fr)}
+body.mini #main{margin:0!important;border-radius:0!important;display:flex!important}
+body.mini #convhead{min-height:52px}
+body.mini #cname .who b{font-size:16px;line-height:22px}
+.bigempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:64px 24px;color:var(--mute);font-size:14px}
+.bigempty i{width:112px;height:112px;border-radius:50%;background:var(--field);display:grid;place-items:center;margin-bottom:8px}
+.bigempty i svg{width:56px;height:56px;fill:var(--acc)}
+.bigempty b{color:var(--ink);font:400 18px/24px "Google Sans",Roboto,Arial,sans-serif}
+.spw>.ed2{inset-inline-end:52px}
+#mng .vh{gap:10px}
+#mngback{display:grid!important;width:40px;height:40px}
+.mlab{font-size:12px;font-weight:500;color:var(--mute);padding:6px 16px}
+@media (max-width:760px){.mngw{flex-direction:column;padding:8px}.mngnav{width:auto;flex-direction:row;overflow-x:auto}.mnb{flex:none}.mtr{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 40px}.mtr>.mte,.mth>span:nth-child(2){display:none}}
 </style>
 </head>
 <body>
@@ -840,7 +944,7 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
       <button class="ni" data-v="mentions" data-i="at">תיוגים</button>
       <button class="ni" data-v="starred" data-i="star">מסומן בכוכב</button>
       <button class="ni" data-v="drafts" data-i="file">טיוטות<b class="dcnt" id="dcnt"></b></button>
-      <button class="ni" data-v="browse" data-i="explore">עיון במרחבים</button>
+      <button class="ni" data-v="browse" data-i="explore">חיפוש מרחבים</button>
       <a class="ni mobonly" href="claude.html" data-i="bot">שיחה עם Claude</a>
       <a class="ni mobonly" href="gpt.html" data-i="bot">העמוד של ChatGPT</a>
     </div>
@@ -859,6 +963,10 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
       <div class="vh"><button class="ib back" data-i="back" aria-label="חזרה"></button><h2 id="vtitle">בית</h2><span id="vacts"></span></div>
       <div class="chips" id="vchips"></div>
       <div class="list" id="vlist"></div>
+    </section>
+    <section id="mng" class="view hide" aria-labelledby="mngt">
+      <div class="vh"><button class="ib back mngback" id="mngback" data-i="back" title="חזרה לשיחה" aria-label="חזרה לשיחה"></button><span id="mngav"></span><h2 id="mngt"></h2></div>
+      <div class="mngw"><nav class="mngnav" id="mngnav" aria-label="ניהול המרחב"></nav><div class="mngc" id="mngc"></div></div>
     </section>
     <section id="conv" class="view pane hide">
       <div class="vh" id="convhead">
@@ -922,12 +1030,36 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
 </div></template>
 
 <div id="menu" class="hide" role="menu"></div>
+<div id="pcardp" class="hide" role="dialog" aria-label="כרטיס פרופיל"></div>
+<div id="minis" aria-label="חלונות צ'אט קטנים"></div>
 <div id="emo" class="hide" role="dialog" aria-label="בחירת אמוג'י"></div>
 <div id="sugg" class="hide" role="listbox" aria-label="הצעות לאזכור"></div>
 <div id="sheet" class="over hide">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sheett">
     <div class="mh"><span id="sheett"></span><button class="ib" id="sheetx" data-i="x" aria-label="סגירה"></button></div>
     <div class="scroll" id="sheetb"></div>
+  </div>
+</div>
+<div id="newpop" class="hide" role="dialog" aria-label="צ'אט חדש">
+  <label class="npq"><input id="npq" type="search" placeholder="הוספת אדם אחד או יותר" aria-label="הוספת אדם אחד או יותר" autocomplete="off"></label>
+  <div id="npacts"></div>
+  <div id="nplist" aria-live="polite"></div>
+</div>
+<div id="newsp" class="over hide">
+  <div class="modal nsp" role="dialog" aria-modal="true" aria-labelledby="nspt">
+    <div class="mh"><span id="nspt">יצירת מרחב חדש</span><button class="ib" id="nspx" data-i="x" aria-label="סגירה"></button></div>
+    <label class="fld"><span class="fl">שם המרחב המשותף</span><input id="nspname" maxlength="128" autocomplete="off" aria-describedby="nspcnt"><small id="nspcnt">0/128</small></label>
+    <label class="fld"><span class="fl">תיאור (לא חובה)</span><input id="nspdesc" maxlength="150" autocomplete="off" placeholder="על מה המרחב הזה"></label>
+    <div class="nsec"><b>למה מיועד המרחב הזה?</b><small>אפשר לשנות את ההגדרה הזו אחר כך בהרשאות המרחב</small></div>
+    <label class="rad"><input type="radio" name="nspkind" value="collab" checked><span><b>שיתוף פעולה</b><small>כל המשתתפים יכולים לשלוח הודעות, לענות בשרשורים ולשתף קבצים</small></span></label>
+    <label class="rad"><input type="radio" name="nspkind" value="announce"><span><b>הודעות</b><small>רק מנהלי המרחב יכולים לפרסם הודעות; כל השאר קוראים ומגיבים</small></span></label>
+    <div class="nsec"><b>הגדרות הגישה</b></div>
+    <label class="chk"><input type="checkbox" id="nspext"><span>משתמשים שהם לא מהארגון יכולים להצטרף<small>אפשר להוסיף למרחב אנשים מחוץ לארגון שלך</small></span></label>
+    <div class="nsec"><b>הוספת אנשים (לא חובה)</b></div>
+    <div id="nsppicked" class="picked"></div>
+    <input id="nspq" class="in" type="search" placeholder="שם או כתובת מייל" aria-label="הוספת אנשים למרחב" autocomplete="off">
+    <div id="nsppeople" aria-live="polite"></div>
+    <div class="nbtns"><button type="button" class="chip" id="nspcancel">ביטול</button><button type="button" class="btn" id="nspgo" disabled>יצירה</button></div>
   </div>
 </div>
 <div id="newdm" class="over hide">
@@ -973,7 +1105,7 @@ const store = {
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
   token: store.get("chat_token", ""), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
-  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", hidden: store.json("chat_hidden", {}),
+  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   q: "", mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
 };
@@ -982,6 +1114,9 @@ const saveJ = (k, v) => store.set(k, JSON.stringify(v));
 function el(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 // סמלים קבועים בלבד (לא טקסט מהשרת)
 const ICON = {
+  apps: '<path d="M240-160q-33 0-56.5-23.5T160-240q0-33 23.5-56.5T240-320q33 0 56.5 23.5T320-240q0 33-23.5 56.5T240-160Zm240 0q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm240 0q-33 0-56.5-23.5T640-240q0-33 23.5-56.5T720-320q33 0 56.5 23.5T800-240q0 33-23.5 56.5T720-160ZM240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400ZM240-640q-33 0-56.5-23.5T160-720q0-33 23.5-56.5T240-800q33 0 56.5 23.5T320-720q0 33-23.5 56.5T240-640Zm240 0q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Zm240 0q-33 0-56.5-23.5T640-720q0-33 23.5-56.5T720-800q33 0 56.5 23.5T800-720q0 33-23.5 56.5T720-640Z"/>',
+  minus: '<path d="M200-440v-80h560v80H200Z"/>',
+  history: '<path d="M480-120q-138 0-240.5-91.5T122-440h82q14 104 92.5 172T480-200q117 0 198.5-81.5T760-480q0-117-81.5-198.5T480-760q-69 0-129 32t-101 88h110v80H120v-240h80v94q51-64 124.5-99T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Zm112-192L440-464v-216h80v184l128 128-56 56Z"/>',
   video: '<path d="M160-200q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h480q33 0 56.5 23.5T720-680v150l160-120v340L720-430v150q0 33-23.5 56.5T640-200H160Zm0-80h480v-400H160v400Z"/>',
   folder: '<path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H447l-80-80H160v480Z"/>',
   popout: '<path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm80-80h240v-200H240v200Z"/>',
@@ -1297,7 +1432,7 @@ async function loadSpaces() {
     if (st.cur) { st.cur = list.find((x) => x.space === st.cur.space) || st.cur; setHead(); }
     if (st.seen) for (const s of list.filter(unreadOf)) {
       const here = st.cur && st.cur.space === s.space;
-      if (s.last > (st.seen[s.space] || "")) { if (here && visible()) loadMsgs(M); else { notify(s); ping(); } }
+      if (s.last > (st.seen[s.space] || "")) { if (here && visible()) loadMsgs(M); else if (wantNotify(s)) { notify(s); ping(); } }
     }
     st.seen = Object.fromEntries(list.map((s) => [s.space, s.unread ? s.last : ""]));
     renderNav(); renderView();
@@ -1434,7 +1569,7 @@ function browseResults(out, q, inSearch) {
   if (B.loading) { out.push(el("div", "lh", "מחפש מרחבים...")); return; }
   const known = new Set(st.spaces.map((x) => x.space));
   const more = B.joined.filter((x) => !known.has(x.space) || !inSearch);
-  if (more.length) { out.push(el("div", "lh", inSearch ? "עוד מרחבים שאתה חבר בהם (" + more.length + ")" : "מרחבים שאתה חבר בהם (" + more.length + ")")); for (const r of more) out.push(spaceRow(Object.assign({ mine: true }, r), q)); }
+  if (more.length && (st.bAll || inSearch)) { out.push(el("div", "lh", inSearch ? "עוד מרחבים שאתה חבר בהם (" + more.length + ")" : "מרחבים שאתה חבר בהם (" + more.length + ")")); for (const r of more) out.push(spaceRow(Object.assign({ mine: true }, r), q)); }
   const open = B.results.filter((r) => !r.joined && !known.has(r.space));
   out.push(el("div", "lh", "מרחבים שאפשר להצטרף אליהם (" + open.length + ")"));
   for (const r of open) out.push(spaceRow(r, q));
@@ -1480,6 +1615,18 @@ async function toggleBell() {
   st.notif = true; store.set("chat_notif", "1"); setBell(); toast("תקבל התראה על הודעה חדשה כל עוד האתר פתוח");
 }
 $("bell").onclick = toggleBell;
+// התראות לפי שיחה: כל ההודעות, רק כשמתייגים אותי, או כבוי (נשמר בדפדפן הזה)
+function wantNotify(s) {
+  const lev = st.nlev[s.space] || "all";
+  if (lev === "off") return false;
+  if (lev === "mentions") { const t = String(s.preview || ""), n = store.get("chat_me_name") || ""; return (n && t.includes("@" + n)) || /@(all|כולם)/i.test(t); }
+  return true;
+}
+function notifyMenu(s, anchor) {
+  const cur = st.nlev[s.space] || "all";
+  const set = (v) => { if (v === "all") delete st.nlev[s.space]; else st.nlev[s.space] = v; saveJ("chat_nlev", st.nlev); toast("ההתראות לשיחה עודכנו"); };
+  popMenu([el("div", "mlab", "התראות בדפדפן הזה"), ...[["all", "כל ההודעות"], ["mentions", "רק כשמתייגים אותי"], ["off", "כבוי"]].map(([v, label]) => menuItem(cur === v ? "check" : "blank", label, () => set(v)))], anchor);
+}
 function notify(s) {
   if (!setBell()) return;
   try {
@@ -1532,6 +1679,8 @@ function draftRow(s, th, text) {
   d.append(el("em", "", "טיוטה: "), text.replace(/\s+/g, " ").slice(0, 140));
   t.append(n, d); b.append(spAv(s), t);
   b.onclick = () => th ? openSpace(s, { thread: th }) : openSpace(s);
+  const ed = ibtn("edit", "המשך כתיבה", (e) => { e.stopPropagation(); b.click(); }, "sm more ed2");
+  w.append(ed);
   const x = ibtn("trash", "מחיקת הטיוטה", (e) => { e.stopPropagation(); delete st.drafts[s.space + "|" + th]; saveJ("chat_drafts", st.drafts); renderNav(); renderView(); toast("הטיוטה נמחקה"); }, "sm more");
   w.append(b, x); return w;
 }
@@ -1567,7 +1716,8 @@ function renderView() {
     if (st.spaces.some((s) => s.unread)) acts.append(ibtn("check", "סימון הכל כנקרא", markAllRead, ""));
     const L = st.spaces.filter((s) => !isHidden(s) && (st.hf === "all" || (st.hf === "unread" ? unreadOf(s) : st.hf === "dm" ? s.dm : !s.dm))).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
     for (const s of L) out.push(hrow(s));
-    if (!L.length) out.push(el("div", "empty", st.spaces.length ? "אין כאן שיחות" : "טוען..."));
+    if (!L.length && st.spaces.length && st.hf === "unread") { const e = el("div", "bigempty"), i = el("i"); i.append(icon("check")); e.append(i, el("b", "", "התעדכנת בכל ההודעות"), el("span", "", "אין שיחות עם הודעות שלא נקראו")); out.push(e); }
+    else if (!L.length) out.push(el("div", "empty", st.spaces.length ? "אין כאן שיחות" : "טוען..."));
   } else if (v === "mentions") {
     $("vtitle").textContent = "תיוגים";
     chips.append(el("span", "stt", st.scanning ? "בודק את השיחות האחרונות..." : "הודעות שהזכירו אותך (או את כולם) בשיחות האחרונות"));
@@ -1580,15 +1730,17 @@ function renderView() {
     chips.append(el("span", "stt", "הודעות שהתחלת לכתוב ועוד לא שלחת"));
     const L = draftList();
     for (const [s, th, text] of L) out.push(draftRow(s, th, text));
-    if (!L.length) { const e = el("div", "empty"); e.append(icon("file"), "אין טיוטות"); out.push(e); }
+    if (!L.length) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("file")); e.append(i, el("b", "", "אין טיוטות"), el("span", "", "הודעה שמתחילים לכתוב ולא שולחים נשמרת כאן.")); out.push(e); }
   } else if (v === "starred") {
     $("vtitle").textContent = "מסומן בכוכב";
     chips.append(el("span", "stt", "הודעות שסימנת בכוכב נשמרות בדפדפן הזה"));
     const L = Object.values(st.stars).sort((a, b) => b.at.localeCompare(a.at));
     for (const m of L) out.push(msgCard(m, "", () => { toggleStar(m); renderView(); }));
-    if (!L.length) { const e = el("div", "empty"); e.append(icon("star"), "אין הודעות מסומנות. אפשר לסמן הודעה בכוכב מהתפריט שלה."); out.push(e); }
+    if (!L.length) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("star")); e.append(i, el("b", "", "כאן יופיעו ההודעות שסימנת בכוכב"), el("span", "", "כדי לסמן הודעה: מעבירים את העכבר מעליה, לוחצים על ⋮ ובוחרים \"סימון בכוכב\".")); out.push(e); }
   } else if (v === "browse") {
-    $("vtitle").textContent = "עיון במרחבים";
+    $("vtitle").textContent = "חיפוש מרחבים";
+    const nj = el("button", "pchip" + (st.bAll ? "" : " on")); nj.type = "button"; nj.setAttribute("aria-pressed", String(!st.bAll)); if (!st.bAll) nj.append(icon("check")); nj.append(el("span", "", "מרחבים שלא הצטרפתי אליהם"));
+    nj.onclick = () => { st.bAll = !st.bAll; renderView(); };
     if (!st.bqEl) {
       const box = el("label", "bq"); box.append(icon("search"));
       const inp = el("input"); inp.type = "search"; inp.placeholder = "חיפוש מרחבים לפי שם"; inp.setAttribute("aria-label", "חיפוש מרחבים לפי שם"); inp.autocomplete = "off";
@@ -1596,7 +1748,7 @@ function renderView() {
       box.append(inp); st.bqEl = box;
     }
     if (chips.firstChild !== st.bqEl) chips.replaceChildren(st.bqEl);
-    acts.append(ibtn("refresh", "בדיקת הזמנות חדשות", () => { loadInvites(true); toast("בודק הזמנות..."); }, ""));
+    acts.append(nj, ibtn("refresh", "בדיקת הזמנות חדשות", () => { loadInvites(true); toast("בודק הזמנות..."); }, ""));
     const q = st.bqEl.querySelector("input").value.trim();
     if (st.invites.length) {
       out.push(el("div", "lh", "הזמנות (" + st.invites.length + ")"));
@@ -1706,7 +1858,7 @@ async function openSpace(s, o) {
   const same = st.cur && st.cur.space === s.space && M.loadedKey;
   if (!same) { if (st.cur) saveDraft(M); st.cur = s; closeSide(); M.space = s.space; M.thread = ""; switchView(M); $("summary").classList.add("hide"); }
   st.view = "conv"; document.body.classList.add("open");
-  $("home").classList.add("hide"); $("conv").classList.remove("hide"); grow(M);
+  $("home").classList.add("hide"); $("mng").classList.add("hide"); $("conv").classList.remove("hide"); grow(M);
   setHead(); renderNav(); loadMembers(s.space);
   if (!mob && !o.thread) M.text.focus({ preventScroll: true });
   if (!same) await loadMsgs(M);
@@ -1718,7 +1870,7 @@ function closeConv(quiet) {
   st.cur = null; M.space = ""; st.view = isMob() || st.view === "conv" ? "home" : st.view;
   document.body.classList.remove("open", "srch");
   stopRec(true); hideSugg(); closeEmo(); closeSide(); closeMenu();
-  $("conv").classList.add("hide"); $("home").classList.remove("hide");
+  $("conv").classList.add("hide"); $("mng").classList.add("hide"); $("home").classList.remove("hide");
   if (!quiet) { renderNav(); renderView(); }
 }
 async function loadMsgs(p) {
@@ -1986,11 +2138,13 @@ function msgEl(p, m, s, cont, q) {
   const who = m.mine ? myName() : m.who;
   row.tabIndex = -1; row.dataset.id = m.id; row.setAttribute("role", "article"); row.setAttribute("aria-label", (m.mine ? "אתה" : who) + ", " + fullDate(m.at));
   if (cont) { const g = el("div", "gut", fmtTime(m.at)); g.title = fullDate(m.at); row.append(g); }
-  else row.append(avatar(who, "s32", m.mine ? "" : photoUrl(m.photo, 64)));
+  else { const av = avatar(who, "s32", m.mine ? "" : photoUrl(m.photo, 64)); if (!m.mine) { av.classList.add("clk"); av.onclick = (e) => { e.stopPropagation(); personCard(av, { uid: m.uid, name: who, photo: m.photo }); }; } row.append(av); }
   const b = el("div", "mb");
   if (!cont) {
     const h = el("div", "hd"), t = el("time", "", fmtTime(m.at)); t.title = fullDate(m.at); t.dateTime = m.at;
-    h.append(el("b", "", m.mine ? who + " (אתה)" : who), t);
+    const wb = el("b", "", m.mine ? who + " (אתה)" : who);
+    if (!m.mine) { wb.classList.add("clk"); wb.onclick = (e) => { e.stopPropagation(); personCard(wb, { uid: m.uid, name: who, photo: m.photo }); }; }
+    h.append(wb, t);
     if (st.stars[m.id]) h.append(icon("star", "st"));
     b.append(h);
   } else if (st.stars[m.id]) b.append(icon("star", "st"));
@@ -2025,7 +2179,8 @@ function msgEl(p, m, s, cont, q) {
   tgt = g2;
   tbb("smile", "הוספת תגובה באמוג'י", (x) => openEmoji(x, (e) => { closeEmo(); react(p, m, e); }));
   if (canThread(p, m)) tbb("thread", "הוספת תשובה לשרשור", () => openThread(m.thread));
-  tbb("quote", "ציטוט בתשובה", () => { setQuote(p, m); p.text.focus(); });
+  if (m.mine && m.text) tbb("edit", "עריכת ההודעה", () => startEdit(p, m));
+  else tbb("quote", "ציטוט בתשובה", () => { setQuote(p, m); p.text.focus(); });
   tbb("more", "פעולות נוספות", (x) => openMenu(p, m, x));
   if (bub.parentNode) { bub.append(tb); row.append(b); } else row.append(b, tb);
   row.oncontextmenu = (e) => { if (e.target.closest("a,img,audio,video")) return; e.preventDefault(); openMenu(p, m, row.querySelector(".tb button:last-child") || row); };
@@ -2207,11 +2362,14 @@ async function membersPanel(s) {
       const r = el("div", "pmem"), t = el("div", "pt");
       t.append(el("b", "", m.name + (m.me ? " (אתה)" : "")));
       r.append(avatar(m.name, "s32", photoUrl(m.photo, 64)), t, el("small", "", m.manager ? "מנהל" : ""));
+      r.tabIndex = 0; r.setAttribute("role", "button"); r.setAttribute("aria-label", "פרטי " + m.name);
+      r.onclick = (e) => { e.stopPropagation(); personCard(r, { uid: m.uid, name: m.name, photo: m.photo, email: m.email }); };
+      r.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.click(); } };
       list.append(r);
     }
     box.append(list);
     const fab = el("button", "pfab"); fab.type = "button"; fab.append(icon("invite"), el("span", "", "ניהול המשתמשים בחדר"));
-    fab.onclick = () => showInfo(true);
+    fab.onclick = () => openManage("members");
     $("infob").replaceChildren(box, fab);
   };
   draw(st.mem[s.space] || null);
@@ -2302,7 +2460,7 @@ $("ptabs").querySelectorAll(".ptab").forEach((b) => b.onclick = () => { if (st.s
 $("pfull").onclick = () => { const on = document.body.classList.toggle("pfull"); $("pfull").replaceChildren(icon(on ? "shrink" : "expand")); $("pfull").title = on ? "יציאה ממסך מלא" : "פתיחה במסך מלא"; $("pfull").setAttribute("aria-label", $("pfull").title); };
 $("filesbtn").onclick = () => openPanel("files");
 $("thrbtn").onclick = () => openPanel("threads");
-$("popbtn").onclick = () => { if (st.cur) window.open(linkOf(st.cur.space), "_blank", "popup,width=520,height=760"); };
+$("popbtn").onclick = () => { if (st.cur) openMini(st.cur); };
 const meetMenu = (a) => popMenu([menuItem("video", "פתיחת פגישה חדשה ב-Meet", () => window.open("https://meet.google.com/new", "_blank", "noopener"))], a);
 $("meetbtn").onclick = (e) => { e.stopPropagation(); meetMenu($("meetbtn")); };
 $("meetdd").onclick = (e) => { e.stopPropagation(); meetMenu($("meetdd")); };
@@ -2765,11 +2923,11 @@ function nameMenu(anchor) {
   const s = st.cur; if (!s) return;
   const sep = () => el("div", "msep");
   const items = [
-    menuItem("link", "פתיחת הצ'אט בחלון קופץ", () => window.open(linkOf(s.space), "_blank", "popup,width=520,height=760")),
+    menuItem("popout", "פתיחת הצ'אט בחלון קופץ", () => openMini(s)),
     menuItem("search", "חיפוש בצ'אט הזה", () => { if ($("findbar").classList.contains("hide")) toggleFind(); else $("find").focus(); }),
     sep(),
   ];
-  if (!s.dm) items.push(menuItem("people", "ניהול המשתמשים בחדר", showInfo), menuItem("info", "פרטי המרחב המשותף", showInfo));
+  if (!s.dm) items.push(menuItem("invite", "ניהול המשתמשים בחדר", () => openManage("members")), menuItem("info", "פרטי המרחב המשותף", () => openManage("details")), menuItem("apps", "אפליקציות ושילובים", () => openManage("apps")));
   else items.push(menuItem("info", "פרטי השיחה וקבצים", showInfo));
   items.push(menuItem("sum", "סיכום השיחה", summarize), sep());
   items.push(
@@ -2777,6 +2935,19 @@ function nameMenu(anchor) {
     menuItem("pin", s.pinned ? "ביטול ההצמדה" : "הצמדה", () => flip(s, "pin")),
   );
   if (!s.dm) items.push(menuItem(s.muted ? "bell" : "mute", s.muted ? "ביטול ההשתקה של השיחה" : "השתקת השיחה", () => flip(s, "mute")));
+  const lev = { all: "כל ההודעות", mentions: "רק תיוגים", off: "כבוי" }[st.nlev[s.space] || "all"];
+  const nb = menuItem("bell", "התראות: " + lev, () => setTimeout(() => notifyMenu(s, $("cname")), 0));
+  items.push(nb);
+  if (!s.dm) {
+    const known = st.sinfo[s.space] && st.sinfo[s.space].history;
+    const hb = menuItem("history", known === "off" ? "הפעלת ההיסטוריה" : "השבתת ההיסטוריה", async () => {
+      let cur = st.sinfo[s.space] && st.sinfo[s.space].history;
+      if (!cur) { try { cur = (st.sinfo[s.space] = await api("spaceinfo", null, "?space=" + enc(s.space))).history; } catch (e) { return toast(e.message); } }
+      setHistory(s, cur === "off" ? "on" : "off");
+    });
+    items.push(hb);
+    if (!known) api("spaceinfo", null, "?space=" + enc(s.space)).then((j) => { st.sinfo[s.space] = j; if (hb.isConnected) hb.lastChild.textContent = j.history === "off" ? "הפעלת ההיסטוריה" : "השבתת ההיסטוריה"; }).catch(() => {});
+  }
   items.push(
     menuItem("link", "העתקת הקישור לשיחה", () => copy(linkOf(s.space), "הקישור הועתק")),
     menuItem("dl", "שמירת השיחה כקובץ טקסט", exportChat),
@@ -2856,10 +3027,70 @@ function setMode(g) {
   }, g ? "חפשו אנשים והוסיפו אותם למרחב" : "הקלידו שם או כתובת מייל");
   (g ? $("gname") : $("pq")).focus();
 }
-function openNew(g) { closeMenu(); openOver("newdm", $("pq")); setMode(!!g); }
+function openNew(g) { closeMenu(); closeNewPop(); if (g) return openNewSpace(); openOver("newdm", $("pq")); setMode(false); }
+// תפריט "צ'אט חדש" כמו בגוגל: חיפוש אנשים, יצירת מרחב, חיפוש מרחבים, הזמנות, ואנשים שדיברת איתם לאחרונה
+function closeNewPop() { if ($("newpop").classList.contains("hide")) return; $("newpop").classList.add("hide"); $("newbtn").setAttribute("aria-expanded", "false"); }
+function openNewPop() {
+  closeMenu(); closeEmo();
+  const pop = $("newpop"), acts = $("npacts");
+  const act = (ic, label, fn, extra) => { const b = el("button", "it"); b.type = "button"; b.append(icon(ic), el("span", "", label)); if (extra) b.append(el("span", "cnt", extra)); b.onclick = () => { closeNewPop(); fn(); }; return b; };
+  acts.replaceChildren(
+    act("invite", "יצירת מרחב", openNewSpace),
+    act("explore", "חיפוש מרחבים", () => go("browse")),
+    act("chat", "הזמנות לצ'אט", () => { if (st.invites.length) { st.coll.inv = false; saveJ("chat_coll", st.coll); renderNav(); openInvite(st.invites[0]); } else toast("אין הזמנות חדשות"); }, st.invites.length || ""),
+  );
+  const recent = () => {
+    const L = st.spaces.filter((x) => x.dm).sort((a, b) => (b.last || "").localeCompare(a.last || "")).slice(0, 8);
+    const out = [el("div", "nph", "אנשים")];
+    for (const x of L) { const b = el("button", "pp"); b.type = "button"; const t = el("div", "t"); t.append(el("div", "", x.title)); b.append(spAv(x, "s32"), t); b.onclick = () => { closeNewPop(); openSpace(x); }; out.push(b); }
+    if (!L.length) out.push(el("div", "empty", "הקלידו שם או כתובת מייל"));
+    $("nplist").replaceChildren(...out);
+  };
+  const inp = $("npq"); inp.value = "";
+  peopleSearch(inp, $("nplist"), (p, b) => { closeNewPop(); startDm(p, b); }, "");
+  recent();
+  const orig = inp.oninput; inp.oninput = () => { if (inp.value.trim().length < 2) { recent(); return; } orig(); };
+  pop.classList.remove("hide");
+  const r = $("newbtn").getBoundingClientRect();
+  pop.style.top = (r.bottom + 6) + "px";
+  pop.style.insetInlineStart = Math.max(8, innerWidth - r.right) + "px";
+  $("newbtn").setAttribute("aria-expanded", "true");
+  inp.focus({ preventScroll: true });
+}
+document.addEventListener("click", (e) => { if (!$("newpop").contains(e.target) && !$("newbtn").contains(e.target)) closeNewPop(); });
+$("newpop").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeNewPop(); $("newbtn").focus(); } });
+// חלון "יצירת מרחב חדש" כמו בגוגל
+let nspPicked = [];
+function openNewSpace() {
+  closeNewPop(); closeMenu();
+  nspPicked = []; $("nspname").value = ""; $("nspdesc").value = ""; $("nspext").checked = false; $("nspq").value = "";
+  document.querySelector('input[name=nspkind][value=collab]').checked = true;
+  $("nspcnt").textContent = "0/128"; $("nspgo").disabled = true; drawNspPicked();
+  peopleSearch($("nspq"), $("nsppeople"), (p) => { if (!nspPicked.some((y) => y.email === p.email)) nspPicked.push(p); drawNspPicked(); $("nspq").value = ""; $("nsppeople").replaceChildren(); $("nspq").focus(); }, "");
+  openOver("newsp", $("nspname"));
+}
+function drawNspPicked() {
+  $("nsppicked").replaceChildren(...nspPicked.map((p) => { const c = el("button", "chip on"); c.type = "button"; c.append(p.name + " ✕"); c.title = "הסרה"; c.onclick = () => { nspPicked = nspPicked.filter((y) => y !== p); drawNspPicked(); }; return c; }));
+}
+const closeNewSpace = () => closeOver("newsp");
+$("nspname").oninput = () => { const v = $("nspname").value; $("nspcnt").textContent = v.length + "/128"; $("nspgo").disabled = !v.trim(); };
+$("nspx").onclick = closeNewSpace; $("nspcancel").onclick = closeNewSpace;
+$("newsp").onclick = (e) => { if (e.target === $("newsp")) closeNewSpace(); };
+$("nspgo").onclick = async () => {
+  const name = $("nspname").value.trim(); if (!name) return $("nspname").focus();
+  $("nspgo").disabled = true; $("nspgo").textContent = "יוצר…";
+  try {
+    const j = await api("group", { name, description: $("nspdesc").value.trim(), kind: document.querySelector("input[name=nspkind]:checked").value, external: $("nspext").checked, emails: nspPicked.map((p) => p.email) });
+    closeNewSpace(); enterSpace(j);
+    if (j.failed && j.failed.length) toast("המרחב נוצר, אבל לא הצלחתי להוסיף את: " + j.failed.join(", "));
+    else toast("המרחב נוצר");
+  } catch (e) { toast(e.message); }
+  $("nspgo").textContent = "יצירה"; $("nspgo").disabled = !$("nspname").value.trim();
+};
 $("modedm").onclick = () => setMode(false);
 $("modegrp").onclick = () => setMode(true);
-$("newbtn").onclick = () => openNew(false);
+$("newbtn").setAttribute("aria-haspopup", "dialog"); $("newbtn").setAttribute("aria-expanded", "false");
+$("newbtn").onclick = (e) => { e.stopPropagation(); if (!$("newpop").classList.contains("hide")) return closeNewPop(); openNewPop(); };
 const closeNew = () => closeOver("newdm");
 $("newx").onclick = closeNew;
 $("newdm").onclick = (e) => { if (e.target === $("newdm")) closeNew(); };
@@ -2882,6 +3113,135 @@ $("gcreate").onclick = async () => {
   $("gcreate").disabled = false;
 };
 
+// ---- ניהול המרחב (דף מלא, כמו בגוגל): ניהול המשתמשים, פרטי המרחב, אפליקציות ושילובים
+function openManage(tab) {
+  const s = st.cur; if (!s) return;
+  if (s.dm) return showInfo();
+  closeSide(); closeMenu(); st.mng = tab || "members";
+  $("conv").classList.add("hide"); $("mng").classList.remove("hide");
+  renderManage();
+}
+function closeManage() { $("mng").classList.add("hide"); if (st.cur) { $("conv").classList.remove("hide"); setHead(); } }
+$("mngback").onclick = closeManage;
+function renderManage() {
+  const s = st.cur; if (!s || $("mng").classList.contains("hide")) return;
+  $("mngt").textContent = s.title; $("mngav").replaceChildren(spAv(s, "s32"));
+  const tabs = [["members", "invite", "ניהול המשתמשים בחדר"], ["details", "info", "פרטי המרחב המשותף"], ["apps", "apps", "אפליקציות ושילובים"]];
+  $("mngnav").replaceChildren(...tabs.map(([k, ic, label]) => { const b = el("button", "mnb" + (st.mng === k ? " on" : "")); b.type = "button"; b.append(icon(ic), el("span", "", label)); if (st.mng === k) b.setAttribute("aria-current", "page"); b.onclick = () => { st.mng = k; renderManage(); }; return b; }));
+  if (st.mng === "members") return manageMembers(s);
+  if (st.mng === "details") return manageDetails(s);
+  const e = el("div", "pempty mngapps"), ic = el("i"); ic.append(icon("apps"));
+  e.append(ic, el("b", "", "אין במרחב אפליקציות או שילובים"), el("span", "", "אפשר להוסיף אפליקציות ושילובים (למשל webhooks) רק בגוגל צ'אט עצמו."), gcLink(s.space));
+  $("mngc").replaceChildren(e);
+}
+async function manageMembers(s) {
+  const draw = (mem) => {
+    if (!st.cur || st.cur.space !== s.space || st.mng !== "members" || $("mng").classList.contains("hide")) return;
+    const c = $("mngc"), keepQ = c.querySelector(".mq") ? c.querySelector(".mq").value : "";
+    const head = el("div", "mngh"), ht = el("div"); ht.append(el("h3", "", "משתתפים"), el("small", "", mem ? mem.length + " משתתפים" : "טוען..."));
+    const add = el("button", "pillb"); add.type = "button"; add.append(icon("plus"), el("span", "", "הוספה"));
+    head.append(ht, add);
+    const addBox = el("div", "mngadd hide"), ai = el("input", "in"); ai.type = "search"; ai.placeholder = "שם או כתובת מייל של מי שרוצים להוסיף"; ai.setAttribute("aria-label", "הוספת משתתף לפי שם או כתובת מייל");
+    const ab = el("div"); addBox.append(ai, ab);
+    add.onclick = () => { addBox.classList.toggle("hide"); if (!addBox.classList.contains("hide")) ai.focus(); };
+    peopleSearch(ai, ab, async (p, b) => { b.disabled = true; try { await api("addmember", { space: s.space, email: p.email }); toast(p.name + " נוסף למרחב"); draw(await loadMembers(s.space, true)); } catch (e) { b.disabled = false; toast(e.message); } }, "");
+    const q = el("label", "mngq"); q.append(icon("search")); const qi = el("input", "mq"); qi.type = "search"; qi.placeholder = "חיפוש משתתפים"; qi.setAttribute("aria-label", "חיפוש משתתפים"); qi.value = keepQ; q.append(qi);
+    const tbl = el("div", "mtbl"), th = el("div", "mtr mth"); th.append(el("span", "", "שם"), el("span", "", "אימייל"), el("span", "", "תפקיד"), el("span")); tbl.append(th);
+    const rows = [];
+    for (const m of mem || []) {
+      const r = el("div", "mtr"), nm = el("button", "mtn"); nm.type = "button";
+      nm.append(avatar(m.name, "s32", photoUrl(m.photo, 64)), el("span", "", m.name + (m.me ? " (אתה)" : "")));
+      nm.onclick = (e) => { e.stopPropagation(); personCard(nm, { uid: m.uid, name: m.name, photo: m.photo, email: m.email }); };
+      const mb = ibtn("more", "פעולות על " + m.name, (e) => { e.stopPropagation(); memberMenu(s, m, mb, () => loadMembers(s.space, true).then(draw)); }, "sm");
+      r.append(nm, el("span", "mte", m.email || ""), el("span", "mtr2", m.manager ? "מנהל" : "משתתף/ת רגיל/ה"), mb);
+      r.dataset.q = (m.name + " " + (m.email || "")).toLowerCase(); rows.push(r); tbl.append(r);
+    }
+    const filter = () => { const v = qi.value.trim().toLowerCase(); for (const r of rows) r.classList.toggle("hide", !!v && !r.dataset.q.includes(v)); };
+    qi.oninput = filter; filter();
+    c.replaceChildren(head, addBox, q, tbl);
+  };
+  draw(st.mem[s.space] || null);
+  draw(await loadMembers(s.space, true));
+}
+function memberMenu(s, m, anchor, redraw) {
+  const items = [menuItem("people", "פרטי הפרופיל", () => personCard(anchor, { uid: m.uid, name: m.name, photo: m.photo, email: m.email }))];
+  if (m.email && !m.me) items.push(menuItem("chat", "שליחת הודעה", () => startDm({ name: m.name, email: m.email }, anchor)));
+  if (!m.me) {
+    items.push(menuItem("invite", m.manager ? "ביטול הניהול" : "הפיכה למנהל", async () => { try { await api("setrole", { space: s.space, mid: m.mid, manager: !m.manager }); toast(m.manager ? "בוטל הניהול של " + m.name : m.name + " הוא עכשיו מנהל"); redraw(); } catch (e) { toast(e.message); } }));
+    items.push(sureItem("trash", "הסרה מהמרחב", "ללחוץ שוב כדי להסיר", async () => { closeMenu(); try { await api("removemember", { space: s.space, mid: m.mid }); toast(m.name + " הוסר מהמרחב"); redraw(); } catch (e) { toast(e.message); } }));
+  }
+  popMenu(items, anchor);
+}
+async function manageDetails(s) {
+  const c = $("mngc"); c.replaceChildren(el("div", "empty", "טוען..."));
+  let info;
+  try { info = await api("spaceinfo", null, "?space=" + enc(s.space)); st.sinfo[s.space] = info; }
+  catch (e) { c.replaceChildren(el("div", "empty", e.message)); return; }
+  if (!st.cur || st.cur.space !== s.space || st.mng !== "details") return;
+  const f = (label, node, help) => { const w = el("label", "fld"); w.append(el("span", "fl", label), node); if (help) w.append(el("small", "", help)); return w; };
+  const nm = el("input"); nm.value = s.title; nm.maxLength = 80;
+  const ds = el("input"); ds.value = info.description || ""; ds.maxLength = 150; ds.placeholder = "על מה המרחב הזה";
+  const gl = el("textarea"); gl.value = info.guidelines || ""; gl.rows = 4; gl.maxLength = 5000; gl.placeholder = "כללים למשתתפים במרחב";
+  const save = el("button", "btn", "שמירת השינויים"); save.type = "button";
+  save.onclick = async () => {
+    save.disabled = true;
+    try {
+      const v = nm.value.trim();
+      if (v && v !== s.title) { s.title = (await api("rename", { space: s.space, name: v })).title; setHead(); renderNav(); $("mngt").textContent = s.title; }
+      if (ds.value !== (info.description || "") || gl.value !== (info.guidelines || "")) { const j = await api("spaceset", { space: s.space, description: ds.value, guidelines: gl.value }); info.description = j.description; info.guidelines = j.guidelines; }
+      toast("השינויים נשמרו");
+    } catch (e) { toast(e.message); }
+    save.disabled = false;
+  };
+  const hist = el("button", "tgl" + (info.history === "on" ? " on" : "")); hist.type = "button"; hist.setAttribute("role", "switch"); hist.setAttribute("aria-checked", String(info.history === "on")); hist.append(el("span", "", "היסטוריית ההודעות פועלת"), el("i"));
+  hist.onclick = () => setHistory(s, info.history === "on" ? "off" : "on").then((h) => { if (!h) return; info.history = h; hist.classList.toggle("on", h === "on"); hist.setAttribute("aria-checked", String(h === "on")); });
+  const facts = el("div", "mfacts");
+  for (const [k, v] of [["גישה למי שמחוץ לארגון", info.ext ? "מותרת" : "לא מותרת"], ["משתתפים", String(info.members || (st.mem[s.space] || []).length || "")], ["נוצר", info.created ? fullDate(info.created) : ""]]) if (v) { const r = el("div"); r.append(el("span", "", k), el("b", "", v)); facts.append(r); }
+  const link = el("button", "chip"); link.type = "button"; link.append(icon("link"), " העתקת הקישור למרחב"); link.onclick = () => copy(linkOf(s.space), "הקישור הועתק");
+  const out = el("button", "chip danger"); out.type = "button"; out.append(icon("out"), " יציאה מהמרחב"); sure(out, "ללחוץ שוב כדי לצאת מהמרחב", () => leave(s));
+  const acts = el("div", "mngacts"); acts.append(link, out);
+  const w = el("div", "mngform");
+  w.append(f("שם המרחב המשותף", nm), f("תיאור", ds, "עד 150 תווים"), f("הנחיות", gl), save, el("div", "nsec"), hist, el("small", "mhelp", "כשההיסטוריה כבויה, הודעות חדשות נמחקות אחרי 24 שעות."), facts, acts);
+  c.replaceChildren(w);
+}
+async function setHistory(s, want) {
+  try { const j = await api("spaceset", { space: s.space, history: want }); (st.sinfo[s.space] = st.sinfo[s.space] || {}).history = j.history; toast(j.history === "on" ? "ההיסטוריה הופעלה" : "ההיסטוריה הושבתה: הודעות חדשות יימחקו אחרי 24 שעות"); return j.history; }
+  catch (e) { toast(e.message); return ""; }
+}
+// כרטיס פרופיל בלחיצה על אדם: תמונה, שם, מייל ושליחת הודעה
+function closeCard() { $("pcardp").classList.add("hide"); }
+function personCard(anchor, p) {
+  closeMenu();
+  const box = $("pcardp"), em = el("div", "pce", p.email || (p.uid ? "טוען..." : ""));
+  const send = el("button", "btn", "שליחת הודעה"); send.type = "button"; send.disabled = !p.email;
+  send.prepend(icon("chat"));
+  send.onclick = () => { closeCard(); startDm({ name: p.name, email: p.email }, send); };
+  const cp = ibtn("copy", "העתקת כתובת המייל", () => { if (p.email) copy(p.email, "המייל הועתק"); }, "sm");
+  const top = el("div", "pct"), nm = el("div", "pcn"); nm.append(el("b", "", p.name || ""), em);
+  top.append(nm, avatar(p.name || "?", "s64", photoUrl(p.photo, 128)));
+  const acts = el("div", "pca"); acts.append(send, cp);
+  box.replaceChildren(top, acts); placePop(box, anchor);
+  if (!p.email && p.uid) api("person", null, "?uid=" + enc(p.uid)).then((j) => { p.email = j.email || ""; if (!p.photo && j.photo) p.photo = j.photo; em.textContent = p.email || "המייל לא זמין"; send.disabled = !p.email; }).catch(() => { em.textContent = "המייל לא זמין"; });
+  send.focus({ preventScroll: true });
+}
+document.addEventListener("click", (e) => { if (!$("pcardp").contains(e.target)) closeCard(); }, true);
+// חלון צ'אט קטן בתוך הדף ("פתיחה בחלון קופץ"), כמו בגוגל
+const MINI = new URLSearchParams(location.search).get("mini") === "1";
+function openMini(s) {
+  if (!s) return;
+  if (isMob() || MINI) return openSpace(s);
+  const box = $("minis");
+  const old = [...box.children].find((w) => w.dataset.space === s.space);
+  if (old) { old.classList.remove("min"); return; }
+  if (box.children.length >= 3) box.firstElementChild.remove();
+  const w = el("div", "mwin"); w.dataset.space = s.space; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "חלון צ'אט: " + s.title);
+  const h = el("div", "mwh"), t = el("button", "mwt"); t.type = "button"; t.append(spAv(s, "s24"), el("span", "", s.title)); t.title = "צמצום או הרחבה";
+  t.onclick = () => w.classList.toggle("min");
+  const mn = ibtn("minus", "צמצום", () => w.classList.toggle("min"), "sm"), full = ibtn("expand", "פתיחה בגדול", () => { w.remove(); openSpace(spaceOf(s.space) || s); }, "sm"), x = ibtn("x", "סגירה", () => w.remove(), "sm");
+  h.append(t, mn, full, x);
+  const f = el("iframe"); f.title = "צ'אט עם " + s.title; f.src = "index.html?mini=1&t=" + enc(s.title) + "&dm=" + (s.dm ? 1 : 0) + "#" + s.space;
+  w.append(h, f); box.append(w);
+}
 // ---- חלון כללי: העברה, מי הגיב, הגדרות, קיצורים
 const FOCUSABLE = "button:not(:disabled),[href],input:not([type=hidden]):not(.hide),textarea,select,[tabindex]:not([tabindex='-1'])";
 const focusables = (root) => [...root.querySelectorAll(FOCUSABLE)].filter((x) => x.offsetParent !== null || x === document.activeElement);
@@ -3076,15 +3436,18 @@ document.addEventListener("keydown", (e) => {
     if (!$("sugg").classList.contains("hide")) return hideSugg();
     if (!$("emo").classList.contains("hide")) return closeEmo(true);
     if (!$("menu").classList.contains("hide")) return closeMenu(true);
+    if (!$("pcardp").classList.contains("hide")) return closeCard();
+    if (!$("mng").classList.contains("hide") && !typing) return closeManage();
     if (!$("sheet").classList.contains("hide")) return closeSheet();
     if (!$("newdm").classList.contains("hide")) return closeNew();
+    if (!$("newsp").classList.contains("hide")) return closeNewSpace();
     if (!$("findbar").classList.contains("hide")) { closeFind(); M.toBottom = true; return paint(M); }
     if (st.side) return sideBack();
     return;
   }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === "KeyK") { e.preventDefault(); return focusSearch(); }
   if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); return stepChat(e.key === "ArrowDown" ? 1 : -1, e.shiftKey); }
-  if (typing || e.ctrlKey || e.metaKey || e.altKey || !$("sheet").classList.contains("hide") || !$("newdm").classList.contains("hide")) return;
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || !$("sheet").classList.contains("hide") || !$("newdm").classList.contains("hide") || !$("newsp").classList.contains("hide")) return;
   const k = e.code === "Slash" ? (e.shiftKey ? "?" : "/") : e.key === "/" || e.key === "?" ? e.key : e.code;
   const map = { "/": focusSearch, "?": help, KeyN: () => openNew(false), KeyH: () => go("home"), KeyM: () => go("mentions"), KeyS: () => go("starred"), KeyR: () => st.cur && M.text.focus(), KeyF: toggleFind, KeyI: showInfo, KeyJ: toLatest };
   if (map[k]) { e.preventDefault(); map[k](); }
@@ -3107,6 +3470,7 @@ M = mkPane("main", $("conv"), $("mmsgs"));
 T = mkPane("th", $("thpane"), $("tmsgs"));
 act = M;
 function start() {
+  if (MINI) return startMini();
   show("app"); setBell(); online(); paintAcct();
   if (!st.cur) closeConv(true);
   renderNav(); renderView();
@@ -3118,6 +3482,16 @@ function start() {
     setInterval(() => { if (visible() || st.notif || prefs.sound) loadSpaces(); }, 25000),
     setInterval(() => { if (visible()) loadInvites(); }, 300000),
   ];
+}
+// חלון צ'אט קטן: רק השיחה עצמה, בלי רשימות ובלי בדיקות של כל השיחות
+function startMini() {
+  document.body.classList.add("mini"); show("app"); online();
+  const q = new URLSearchParams(location.search), sp = decodeURIComponent(location.hash.slice(1));
+  if (!/^spaces\/[\w-]+$/.test(sp)) return;
+  const s = { space: sp, title: q.get("t") || "צ'אט", dm: q.get("dm") === "1", last: "", unread: false, muted: false };
+  st.spaces = [s]; openSpace(s);
+  st.timers.forEach(clearInterval);
+  st.timers = [setInterval(() => { if (st.cur) { loadMsgs(M); if (T.space) loadMsgs(T); } }, 7000)];
 }
 if (st.token) start(); else show("login");
 </script>
