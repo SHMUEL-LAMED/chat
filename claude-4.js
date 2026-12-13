@@ -24,8 +24,8 @@ async function outDownload(f, st) {
     const bufs = [];
     for (let i = 0; i < f.parts; i++) {
       let r;
-      try { r = await fetch(API + "file?token=" + encodeURIComponent(token) + "&cf=" + encodeURIComponent(f.id) + "&part=" + i); } catch (e) { throw new Error("אין חיבור לשרת"); }
-      if (r.status === 401) { try { localStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); return; }
+      try { r = await fetch(API + "file?cf=" + encodeURIComponent(f.id) + "&part=" + i, {headers:{"x-chat-token":token}}); } catch (e) { throw new Error("אין חיבור לשרת"); }
+      if (r.status === 401) { try { sessionStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); return; }
       if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "תקלה בהורדה"); }
       bufs.push(await r.arrayBuffer());
       outBusy[f.id] = Math.round(((i + 1) / f.parts) * 100); st.textContent = "יורד " + outBusy[f.id] + "%";

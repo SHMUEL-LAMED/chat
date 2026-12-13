@@ -48,7 +48,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}.topbar{h
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
-let sending=false,token='';try{token=localStorage.getItem('chat_token')||''}catch{}
+let sending=false,token='';try{token=sessionStorage.getItem('chat_token')||''}catch{}
 let serverMessages=[],historyLoaded=false;
 const $=id=>document.getElementById(id);
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
@@ -76,7 +76,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSide();if((e.ct
 const API='https://ydcfafijktzasrkkxyux.supabase.co/functions/v1/gpt-mailbox/';
 function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
 async function mailbox(op,body){
- const r=await fetch(API+op+'?token='+encodeURIComponent(token),{method:body?'POST':'GET',headers:body?{'content-type':'text/plain;charset=UTF-8'}:{},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)});
+ const r=await fetch(API+op,{method:body?'POST':'GET',headers:{...(body?{'content-type':'text/plain;charset=UTF-8'}:{}),'x-chat-token':token},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)});
  const j=await r.json().catch(()=>({error:'תקלה בחיבור'}));
  if(r.status===401){token='';grow();$('mailboxHelp').textContent='כדי לשלוח הודעות ולקרוא תשובות, היכנס לצ׳אט באמצעות הקישור למטה. הטיוטה שלך נשמרת במכשיר.'}
  if(!r.ok||j.error)throw Error(j.error||'שגיאה בשרת');return j;

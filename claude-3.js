@@ -101,9 +101,9 @@ async function upPart(a, i, f) {
   let err;
   for (let t = 0; t < 3; t++) {
     try {
-      const r = await fetch(API + "claude_upload?token=" + encodeURIComponent(token) + q, { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body: f.slice(i * UP_CHUNK, (i + 1) * UP_CHUNK) });
+      const r = await fetch(API + "claude_upload?" + q.slice(1), { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8", "x-chat-token":token }, body: f.slice(i * UP_CHUNK, (i + 1) * UP_CHUNK) });
       const j = await r.json().catch(() => ({ error: "תקלה בחיבור" }));
-      if (r.status === 401) { try { localStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); }
+      if (r.status === 401) { try { sessionStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); }
       if (r.ok && !j.error) return;
       err = new Error(j.error || "תקלה");
       if (r.status < 500) break;
@@ -385,7 +385,7 @@ $("me").onclick = (e) => {
     null,
     ["יציאה מהחשבון", IC.out, () => {
       if (!confirm("לצאת מהחשבון באתר?")) return;
-      api("logout", {}).catch(() => {}).finally(() => { try { localStorage.removeItem("chat_token"); } catch (x) {} location.replace("./"); });
+      api("logout", {}).catch(() => {}).finally(() => { try { sessionStorage.removeItem("chat_token"); } catch (x) {} location.replace("./"); });
     }],
   ]);
 };

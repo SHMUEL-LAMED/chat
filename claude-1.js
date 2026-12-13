@@ -8,7 +8,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
 let token = "";
-try { token = localStorage.getItem("chat_token") || ""; } catch (e) {}
+try { token = sessionStorage.getItem("chat_token") || ""; } catch (e) {}
 if (!token) location.replace("./");
 
 const OLD = "old", OWNER = "SHMUEL-LAMED";
@@ -74,14 +74,14 @@ function ibtn(ic, label, fn) { const b = el("button", "ib"); b.type = "button"; 
 async function api(op, body) {
   let r;
   try {
-    r = await fetch(API + op + "?token=" + encodeURIComponent(token), {
+    r = await fetch(API + op, {
       method: body ? "POST" : "GET",
-      headers: body ? { "content-type": "text/plain;charset=UTF-8" } : {},
+      headers: {...(body ? { "content-type": "text/plain;charset=UTF-8" } : {}), "x-chat-token":token},
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch (e) { throw new Error("אין חיבור לשרת"); }
   const j = await r.json().catch(() => ({ error: "תקלה בחיבור" }));
-  if (r.status === 401) { try { localStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); }
+  if (r.status === 401) { try { sessionStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); }
   if (!r.ok || j.error) throw new Error(j.error || "תקלה");
   return j;
 }
