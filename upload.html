@@ -59,7 +59,7 @@ const API = "https://ydcfafijktzasrkkxyux.supabase.co/functions/v1/chat-netfree/
 const UP_CHUNK = 3 * 1024 * 1024, UP_MAX = 100 * 1024 * 1024, MAX_FILES = 10;
 const $ = (id) => document.getElementById(id);
 let token = "";
-try { token = localStorage.getItem("chat_token") || ""; } catch (e) {}
+try { token = sessionStorage.getItem("chat_token") || ""; } catch (e) {}
 if (!token) location.replace("./");
 let files = [], busy = false;
 const sizeLabel = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + " מגה" : Math.max(1, Math.round(n / 1024)) + " ק״ב");
@@ -92,9 +92,9 @@ async function call(op, query, body) {
   let err;
   for (let t = 0; t < 3; t++) {
     try {
-      const r = await fetch(API + op + "?token=" + encodeURIComponent(token) + (query || ""), { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body });
+      const r = await fetch(API + op + (query ? "?"+query.replace(/^[?&]/,"") : ""), { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8", "x-chat-token":token }, body });
       const j = await r.json().catch(() => ({ error: "תקלה בחיבור" }));
-      if (r.status === 401) { try { localStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); throw new Error("צריך להיכנס מחדש"); }
+      if (r.status === 401) { try { sessionStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); throw new Error("צריך להיכנס מחדש"); }
       if (r.ok && !j.error) return j;
       err = new Error(j.error || "תקלה");
       if (r.status < 500) break;

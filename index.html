@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-z3MJrrV0T2tWckZ83C1PaRvl7zhqV9OdSyhro1LHzIw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-HMh92AZTYmnGBscLCgjlC5Oxx7srVt8CuqLk/Da4LFM=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -1143,7 +1143,7 @@ const store = {
 };
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
-  token: "", spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
+  token: (()=>{try{return sessionStorage.getItem("chat_token")||""}catch{return ""}})(), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
   drafts: {}, stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   q: "", mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
@@ -1373,7 +1373,7 @@ function show(which) {
 }
 function logout(silent) {
   if (!silent && st.token) api("logout", {}).catch(() => {});
-  st.token = "";
+  st.token = ""; try {sessionStorage.removeItem("chat_token")}catch{}
   store.del("chat_token"); store.del("chat_drafts");
   st.drafts = {}; st.pending = []; st.seen = null; st.spaces = []; st.cache = {}; st.ment = null;
   for (const p of st.blobs.values()) p.then((b) => URL.revokeObjectURL(b.url)).catch(() => {});
@@ -1386,7 +1386,7 @@ function logout(silent) {
 }
 $("go").onclick = async () => {
   $("lerr").textContent = ""; $("go").disabled = true;
-  try { const j = await api("login", { pin: $("pin").value.trim() }); st.token = j.token;  $("pin").value = ""; start(); }
+  try { const j = await api("login", { pin: $("pin").value.trim() }); st.token = j.token; try {sessionStorage.setItem("chat_token",st.token)}catch{}  $("pin").value = ""; start(); }
   catch (e) { $("lerr").textContent = e.message; }
   $("go").disabled = false;
 };

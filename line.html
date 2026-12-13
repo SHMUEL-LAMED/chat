@@ -46,7 +46,7 @@ main{max-width:760px;margin:0 auto;padding:8px 16px 60px}
 // דף נפרד שמציג את השיחות עם Claude בקו הטלפוני (קריאה בלבד). השיחות באתר נשארות ברשימה הרגילה ב-claude.html.
 const API = "https://ydcfafijktzasrkkxyux.supabase.co/functions/v1/chat-netfree/";
 let token = "";
-try { token = localStorage.getItem("chat_token") || ""; } catch (e) {}
+try { token = sessionStorage.getItem("chat_token") || ""; } catch (e) {}
 if (!token) location.replace("./");
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
@@ -69,9 +69,9 @@ function render(items) {
 async function load(scroll) {
   const st = $("status"); st.className = ""; st.textContent = "טוען…";
   let r;
-  try { r = await fetch(API + "claude_history?line=1&token=" + encodeURIComponent(token)); }
+  try { r = await fetch(API + "claude_history?line=1", {headers:{"x-chat-token":token}}); }
   catch (e) { st.className = "err"; st.textContent = "אין חיבור לשרת"; return; }
-  if (r.status === 401) { try { localStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); return; }
+  if (r.status === 401) { try { sessionStorage.removeItem("chat_token"); } catch (e) {} location.replace("./"); return; }
   const j = await r.json().catch(() => ({ error: "תקלה בחיבור" }));
   if (!r.ok || j.error || !Array.isArray(j.items)) { st.className = "err"; st.textContent = j.error || "השיחות מהקו עדיין לא זמינות"; return; }
   render(j.items);
