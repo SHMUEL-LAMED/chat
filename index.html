@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-u0YirGOtSmUTI9cHOvLVHzKv0Pkf1fTYtBOHdpGm4kg=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-HMh92AZTYmnGBscLCgjlC5Oxx7srVt8CuqLk/Da4LFM=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -795,6 +795,41 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
 .pill:focus-within{box-shadow:none;border-color:transparent}
 .pill{flex-wrap:nowrap}
 .pill:has(.fmtbar:not(.hide)){flex-wrap:wrap}
+/* סרגל העיצוב: צבע, קישור, רשימות ותצוגה מקדימה */
+.fmtbar{align-items:center;overflow-x:auto;scrollbar-width:none}
+.fmtbar button{flex:none;display:grid;place-items:center}
+.fmtbar button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.fmtbar button svg{width:18px;height:18px}
+.fmtbar .fsep{flex:none;width:1px;height:20px;background:var(--line);margin:0 4px}
+.fcolb{position:relative}
+.fcolb .fa{font-weight:700;line-height:1}
+.fcolb .fsw{position:absolute;inset-inline:8px;bottom:5px;height:3px;border-radius:2px;background:var(--fcol,#c5221f)}
+.fclrb .tx{font-weight:500}
+.fpv{flex-basis:100%;padding:6px 12px 0;max-height:132px;overflow-y:auto}
+.fpv small{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}
+#emo.fpop{width:auto;max-height:none;overflow:visible;padding:10px}
+.fpal{display:grid;grid-template-columns:repeat(5,34px);gap:6px}
+#emo .fpal button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid transparent}
+#emo .fpal button:hover,#emo .fpal button:focus-visible{background:none;border-color:var(--ink);outline:0}
+.fpal .dot{width:22px;height:22px;border-radius:50%;background:currentColor}
+.fpal .none .dot{background:linear-gradient(135deg,transparent 45%,var(--bad) 45%,var(--bad) 55%,transparent 55%);border:2px solid var(--mute)}
+.fpal-t{font-size:12px;color:var(--mute);margin:0 2px 8px}
+.flnk{display:grid;gap:10px;width:min(320px,calc(100vw - 36px))}
+.flnk label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.flnk input{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--panel);color:var(--ink);outline:0;font-size:14px}
+.flnk input:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.flnk .lerr{color:var(--bad);font-size:12px;min-height:0}
+.flnk .act{display:flex;gap:8px;justify-content:flex-end}
+#emo .flnk .act button{width:auto;height:36px;padding:0 16px;border-radius:18px;font-weight:500;font-size:14px}
+#emo .flnk .act button:hover{background:var(--hover)}
+#emo .flnk .act .ok,#emo .flnk .act .ok:hover{background:var(--acc);color:var(--accink)}
+#emo .flnk .act .ok:hover{filter:brightness(1.08)}
+/* צבעי טקסט בהודעות */
+.fc-red{color:#c5221f}.fc-orange{color:#b85c00}.fc-green{color:#137333}.fc-teal{color:#00796b}.fc-blue{color:#1a62d4}
+.fc-purple{color:#8430ce}.fc-pink{color:#c2185b}.fc-brown{color:#795548}.fc-gray{color:#5f6368}
+:root[data-theme=dark] .fc-red{color:#f28b82}:root[data-theme=dark] .fc-orange{color:#fcad70}:root[data-theme=dark] .fc-green{color:#81c995}
+:root[data-theme=dark] .fc-teal{color:#80cbc4}:root[data-theme=dark] .fc-blue{color:#8ab4f8}:root[data-theme=dark] .fc-purple{color:#d7aefb}
+:root[data-theme=dark] .fc-pink{color:#ff8bcb}:root[data-theme=dark] .fc-brown{color:#d7b8a8}:root[data-theme=dark] .fc-gray{color:#bdc1c6}
 .pill textarea{min-width:60px}
 .pill .tools{flex:none}
 .tools .tmore{display:none}
@@ -1015,7 +1050,8 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
   <form class="compose">
     <button type="button" class="ib attb plusb" data-i="plus" title="צירוף קובץ" aria-label="צירוף קובץ"></button>
     <div class="pill">
-    <div class="fmtbar hide" role="toolbar" aria-label="עיצוב טקסט"><button type="button" data-w="*" title="מודגש (Ctrl+B)" aria-label="מודגש"><b>B</b></button><button type="button" data-w="_" title="נטוי (Ctrl+I)" aria-label="נטוי"><i>I</i></button><button type="button" data-w="~" title="קו חוצה (Ctrl+Shift+X)" aria-label="קו חוצה"><s>S</s></button><button type="button" data-w="`" title="קוד" aria-label="קוד">&lt;/&gt;</button><button type="button" data-w="```" title="בלוק קוד" aria-label="בלוק קוד">{ }</button></div>
+    <div class="fmtbar hide" role="toolbar" aria-label="עיצוב טקסט"><button type="button" data-w="*" title="מודגש (Ctrl+B)" aria-label="מודגש"><b>B</b></button><button type="button" data-w="_" title="נטוי (Ctrl+I)" aria-label="נטוי"><i>I</i></button><button type="button" data-w="~" title="קו חוצה (Ctrl+Shift+X)" aria-label="קו חוצה"><s>S</s></button><span class="fsep" aria-hidden="true"></span><button type="button" class="fcolb" title="צבע טקסט" aria-label="צבע טקסט" aria-haspopup="dialog"><span class="fa">A</span><span class="fsw"></span></button><button type="button" class="flinkb" data-i="link" title="הוספת קישור (Ctrl+K)" aria-label="הוספת קישור" aria-haspopup="dialog"></button><span class="fsep" aria-hidden="true"></span><button type="button" data-l="• " title="רשימה עם תבליטים" aria-label="רשימה עם תבליטים">•≡</button><button type="button" data-l="1. " title="רשימה ממוספרת" aria-label="רשימה ממוספרת">1≡</button><span class="fsep" aria-hidden="true"></span><button type="button" data-w="`" title="קוד" aria-label="קוד">&lt;/&gt;</button><button type="button" data-w="```" title="בלוק קוד" aria-label="בלוק קוד">{ }</button><span class="fsep" aria-hidden="true"></span><button type="button" class="fclrb" title="ניקוי עיצוב" aria-label="ניקוי עיצוב"><s class="tx">T</s></button></div>
+    <div class="fpv hide"><small>תצוגה מקדימה</small><div class="mt"></div></div>
     <textarea rows="1" aria-label="הודעה" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false"></textarea>
     <div class="tools">
       <span class="cc"></span>
@@ -1451,7 +1487,7 @@ function navList() {
   const L = L0.slice().sort((a, b) => (b.last || "").localeCompare(a.last || ""));
   return [["pins", "מוצמדים", L.filter((s) => s.pinned)], ["dms", "צ'אטים אישיים", sortSec("dms", L.filter((s) => s.dm && !s.pinned)), () => openNew(false)], ["sps", "מרחבים", sortSec("sps", L.filter((s) => !s.dm && !s.pinned)), () => openNew(true)]];
 }
-const preview = (s) => (s.preview ? (s.previewWho ? s.previewWho + ": " : "") + s.preview : s.dm ? "צ'אט" : "מרחב");
+const preview = (s) => (s.preview ? (s.previewWho ? s.previewWho + ": " : "") + plainFmt(s.preview) : s.dm ? "צ'אט" : "מרחב");
 function renderNav() {
   const un = st.spaces.filter(unreadOf).length;
   document.title = (un ? "(" + un + ") " : "") + TITLE;
@@ -1583,7 +1619,7 @@ function navItem(s) {
   const un = unreadOf(s), w = el("div", "spw");
   const b = el("button", "ni sp" + (st.cur && st.cur.space === s.space ? " on" : "") + (un ? " un" : "") + (s.muted ? " muted" : "")); b.type = "button";
   if (st.cur && st.cur.space === s.space) b.setAttribute("aria-current", "page");
-  const t = el("span", "t"); t.append(el("span", "nm", s.title), el("span", "d", (st.drafts[s.space + "|"] ? "טיוטה: " + st.drafts[s.space + "|"] : preview(s))));
+  const t = el("span", "t"); t.append(el("span", "nm", s.title), el("span", "d", (st.drafts[s.space + "|"] ? "טיוטה: " + plainFmt(st.drafts[s.space + "|"]) : preview(s))));
   b.append(spAv(s, "s24"), t);
   if (st.drafts[s.space + "|"]) b.append(icon("edit", "ic"));
   if (s.muted) b.append(icon("mute", "ic"));
@@ -1658,7 +1694,7 @@ function hrow(s, q) {
   const t = el("div", "t"), n = el("div", "n"), d = el("div", "d"), dr = st.drafts[s.space + "|"];
   const nm = el("span"); nm.append(hl(s.title, q));
   n.append(nm, el("small", "", s.last ? fmtWhen(s.last) : ""));
-  if (dr) d.append(el("em", "", "טיוטה: "), dr); else d.append((s.pinned ? "📌 " : "") + (s.muted ? "מושתק · " : "") + preview(s));
+  if (dr) d.append(el("em", "", "טיוטה: "), plainFmt(dr)); else d.append((s.pinned ? "📌 " : "") + (s.muted ? "מושתק · " : "") + preview(s));
   t.append(n, d); b.append(spAv(s), t);
   if (un) b.append(el("span", "ud"));
   b.onclick = () => openSpace(s);
@@ -1821,7 +1857,7 @@ function mkPane(kind, host, box) {
   const c = $("ctpl").content.firstElementChild.cloneNode(true); hydrate(c); host.append(c);
   const q = (s) => c.querySelector(s);
   const p = {
-    kind, host, box, root: c, form: q("form"), text: q("textarea"), fin: q("input[type=file]"), filebar: q(".filebar"), quotebar: q(".quotebar"), editbar: q(".editbar"), fmtbar: q(".fmtbar"), cc: q(".cc"), mic: q(".mic"), send: q(".send"),
+    kind, host, box, root: c, form: q("form"), text: q("textarea"), fin: q("input[type=file]"), filebar: q(".filebar"), quotebar: q(".quotebar"), editbar: q(".editbar"), fmtbar: q(".fmtbar"), fpv: q(".fpv"), cc: q(".cc"), mic: q(".mic"), send: q(".send"),
     space: "", thread: "", latest: [], older: [], more: false, oldest: "", divider: "", loadedKey: "", loadingOlder: false, nodes: new Map(), lastId: "",
     keepFromBottom: false, toBottom: false, q: "", files: [], quote: null, edit: null, stick: true, pics: new Map(), rowFocus: "",
   };
@@ -1848,7 +1884,7 @@ function switchView(p) {
   p.editbar.classList.add("hide");
   const s = st.cur;
   p.text.placeholder = p.thread ? "תגובה בשרשור" : s ? (s.dm ? "הודעה אל " + s.title : "הודעה במרחב " + s.title) : "";
-  p.text.value = st.drafts[pk(p)] || ""; grow(p); count(p);
+  p.text.value = st.drafts[pk(p)] || ""; grow(p); count(p); fmtPreview(p);
   p.latest = []; p.older = []; p.more = false; p.divider = ""; p.loadedKey = ""; p.lastId = "";
   if (p === M) closeFind();
   closeMenu(); emptyState(p, "טוען...");
@@ -1921,33 +1957,40 @@ function mentionRe() {
   const names = ((st.cur && st.mem[st.cur.space]) || []).map((m) => m.name).filter(Boolean).concat("כולם").sort((a, b) => b.length - a.length);
   return "@(?:" + names.map(rxEsc).join("|") + ")";
 }
-// טקסט של הודעה: קישורים לחיצים, אזכורים, עיצוב (*מודגש* _נטוי_ ~מחוק~ `קוד`), והדגשה של מה שמחפשים
+// צבעי טקסט: {red|טקסט}. רשימה קבועה, כך שאין בהודעה ערך צבע חופשי
+const FCOLORS = [["red", "אדום", "#c5221f"], ["orange", "כתום", "#b85c00"], ["green", "ירוק", "#137333"], ["teal", "טורקיז", "#00796b"], ["blue", "כחול", "#1a62d4"], ["purple", "סגול", "#8430ce"], ["pink", "ורוד", "#c2185b"], ["brown", "חום", "#795548"], ["gray", "אפור", "#5f6368"]];
+const FCOL_RE = FCOLORS.map((c) => c[0]).join("|");
+// טקסט נקי לתצוגות קצרות (רשימת השיחות, התראות, ציטוט): בלי סימני הצבע ותחביר הקישור
+const plainFmt = (t) => String(t || "").replace(new RegExp("\\{(?:" + FCOL_RE + ")\\|([^{}]+)\\}", "g"), "$1").replace(/<(https?:\/\/[^|>\s]+)\|([^>\n]+)>/g, "$2");
+// טקסט של הודעה: קישורים לחיצים, אזכורים, צבע, עיצוב (*מודגש* _נטוי_ ~מחוק~ `קוד`), והדגשה של מה שמחפשים
 function richText(text, q, marks) {
   const frag = document.createDocumentFragment();
-  const plain = (t, into) => {
-    into = into || frag;
-    if (!q) return into.append(t);
+  const plain = (t) => {
+    if (!q) return frag.append(t);
     const low = t.toLowerCase(); let i = 0, j;
-    while ((j = low.indexOf(q, i)) >= 0) { if (j > i) into.append(t.slice(i, j)); into.append(el("mark", "", t.slice(j, j + q.length))); i = j + q.length; }
-    if (i < t.length) into.append(t.slice(i));
+    while ((j = low.indexOf(q, i)) >= 0) { if (j > i) frag.append(t.slice(i, j)); frag.append(el("mark", "", t.slice(j, j + q.length))); i = j + q.length; }
+    if (i < t.length) frag.append(t.slice(i));
   };
   const link = (u, label) => {
     let ok = false; try { ok = /^https?:$/.test(new URL(u).protocol); } catch (e) {}
     if (!ok) return false;
-    const a = el("a", "", label || u); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; if (!label) a.dir = "ltr"; frag.append(a); return true;
+    const a = el("a", "", label || u); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; if (!label) a.dir = "ltr"; else a.title = u; frag.append(a); return true;
   };
-  const parts = ["(https?:\\/\\/[^\\s<>\"'|]+)", "(" + mentionRe() + ")(?![\\wא-ת])"];
-  if (marks) parts.push("```([\\s\\S]+?)```", "`([^`\\n]+)`", "<(https?:\\/\\/[^|>\\s]+)\\|([^>\\n]+)>", "(?<![\\w*])\\*([^*\\n]+)\\*(?![\\w*])", "(?<![\\w_])_([^_\\n]+)_(?![\\w_])", "(?<![\\w~])~([^~\\n]+)~(?![\\w~])");
+  // עיצוב בתוך עיצוב (למשל מודגש בצבע): התוכן עובר שוב באותה פונקציה
+  const wrap = (tag, cls, inner) => { const x = el(tag, cls); x.append(richText(inner, q, marks)); frag.append(x); };
+  const parts = ["(?<url>https?:\\/\\/[^\\s<>\"'|{}]+)", "(?<men>" + mentionRe() + ")(?![\\wא-ת])", "<(?<lu>https?:\\/\\/[^|>\\s]+)\\|(?<lt>[^>\\n]+)>", "\\{(?<cc>" + FCOL_RE + ")\\|(?<ct>[^{}]+)\\}"];
+  if (marks) parts.push("```(?<pre>[\\s\\S]+?)```", "`(?<code>[^`\\n]+)`", "(?<![\\w*])\\*(?<b>[^*\\n]+)\\*(?![\\w*])", "(?<![\\w_])_(?<i>[^_\\n]+)_(?![\\w_])", "(?<![\\w~])~(?<s>[^~\\n]+)~(?![\\w~])");
   let last = 0;
   for (const m of text.matchAll(new RegExp(parts.join("|"), "g"))) {
-    let len = m[0].length;
+    const g = m.groups; let len = m[0].length;
     if (m.index > last) plain(text.slice(last, m.index));
-    if (m[1]) { const u = m[1].replace(/[.,;:!?)\]}]+$/, ""); len = u.length; if (!link(u)) plain(u); }
-    else if (m[2]) frag.append(el("span", "men", m[2]));
-    else if (m[3] != null) frag.append(el("pre", "", m[3].replace(/^\n|\n$/g, "")));
-    else if (m[4] != null) frag.append(el("code", "", m[4]));
-    else if (m[5]) { if (!link(m[5], m[6])) plain(m[0]); }
-    else { const x = el(m[7] != null ? "b" : m[8] != null ? "i" : "s"); plain(m[7] ?? m[8] ?? m[9], x); frag.append(x); }
+    if (g.url) { const u = g.url.replace(/[.,;:!?)\]}]+$/, ""); len = u.length; if (!link(u)) plain(u); }
+    else if (g.men) frag.append(el("span", "men", g.men));
+    else if (g.lu) { if (!link(g.lu, g.lt)) plain(m[0]); }
+    else if (g.cc) wrap("span", "fc-" + g.cc, g.ct);
+    else if (g.pre != null) frag.append(el("pre", "", g.pre.replace(/^\n|\n$/g, "")));
+    else if (g.code != null) frag.append(el("code", "", g.code));
+    else wrap(g.b != null ? "b" : g.i != null ? "i" : "s", "", g.b ?? g.i ?? g.s);
     last = m.index + len;
   }
   if (last < text.length) plain(text.slice(last));
@@ -2156,7 +2199,7 @@ function msgEl(p, m, s, cont, q) {
   if (m.quote) {
     const qb = el("button", "q"); qb.type = "button";
     if (m.quote.who) qb.append(el("b", "", m.quote.who));
-    qb.append(m.quote.text || "הודעה מצוטטת");
+    qb.append(plainFmt(m.quote.text) || "הודעה מצוטטת");
     qb.onclick = () => jumpTo(p, m.quote.id);
     bub.append(qb);
   }
@@ -2208,7 +2251,7 @@ function pendEl(p) {
   const d = el("div", "mb"), h = el("div", "hd"); h.append(el("b", "", myName() + " (אתה)")); d.append(h);
   const bub = el("div", "bub");
   if (p.quote) { const qb = el("div", "q"); if (p.quote.who) qb.append(el("b", "", p.quote.who)); qb.append(p.quote.text || "הודעה מצוטטת"); bub.append(qb); }
-  if (p.text) bub.append(el("div", "mt", p.text));
+  if (p.text) { const t = el("div", "mt"); t.append(richText(p.text, "", true)); bub.append(t); }
   if (bub.childNodes.length) d.append(bub);
   for (const pf of p.files) { const f = el("div", "file"); f.append(icon("file"), el("span", "", pf.name)); d.append(f); }
   const at = el("div", "stt", p.state === "failed" ? "לא נשלח: " + p.err : "שולח...");
@@ -2521,7 +2564,7 @@ function popMenu(items, anchor) {
 let emoFrom = null;
 function closeEmo(back) {
   if ($("emo").classList.contains("hide")) return;
-  $("emo").classList.add("hide"); $("emo").classList.remove("stkp", "ep");
+  $("emo").classList.add("hide"); $("emo").classList.remove("stkp", "ep", "fpop");
   const f = emoFrom; emoFrom = null;
   if (back && f && f.isConnected) f.focus({ preventScroll: true });
 }
@@ -2703,9 +2746,9 @@ async function react(p, m, e) {
 function startEdit(p, m) {
   p.edit = m; setFiles(p, []); setQuote(p, null);
   p.editbar.classList.remove("hide");
-  p.text.value = m.text; grow(p); p.text.focus();
+  p.text.value = m.text; grow(p); fmtPreview(p); p.text.focus();
 }
-function stopEdit(p) { p.edit = null; p.editbar.classList.add("hide"); p.text.value = st.drafts[pk(p)] || ""; grow(p); }
+function stopEdit(p) { p.edit = null; p.editbar.classList.add("hide"); p.text.value = st.drafts[pk(p)] || ""; grow(p); fmtPreview(p); }
 async function removeMsg(p, m) {
   const s = st.cur; if (!s) return;
   try { await api("delete", { space: s.space, id: m.id }); patchMsg(m.id, () => null); if (st.cache[s.space]) st.cache[s.space].delete(m.id); paint(M); paint(T); toast("ההודעה נמחקה"); loadMsgs(p); }
@@ -2732,6 +2775,7 @@ function keyCompose(p, e) {
   const mod = e.ctrlKey || e.metaKey;
   if (mod && !e.shiftKey && (e.code === "KeyB" || e.code === "KeyI")) { e.preventDefault(); return wrapSel(p, e.code === "KeyB" ? "*" : "_"); }
   if (mod && e.shiftKey && e.code === "KeyX") { e.preventDefault(); return wrapSel(p, "~"); }
+  if (mod && !e.shiftKey && e.code === "KeyK") { e.preventDefault(); e.stopPropagation(); return openLink(p, p.fmtbar.classList.contains("hide") ? p.text : p.root.querySelector(".flinkb")); }
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && (prefs.enter ? !isMob() : mod)) { e.preventDefault(); p.form.requestSubmit(); return; }
   if (e.key === "ArrowUp" && !p.text.value && !p.edit) { const m = allMsgs(p).filter((x) => x.mine && x.text).pop(); if (m) { e.preventDefault(); startEdit(p, m); } return; }
   if (e.key === "Escape" && p.edit) { e.stopPropagation(); stopEdit(p); }
@@ -2747,7 +2791,7 @@ function setFiles(p, list) {
   }));
   count(p);
 }
-function setQuote(p, m) { p.quote = m; p.quotebar.classList.toggle("hide", !m); p.quotebar.querySelector(".qt").textContent = m ? (m.mine ? "" : m.who + ": ") + (m.text || "קובץ מצורף") : ""; }
+function setQuote(p, m) { p.quote = m; p.quotebar.classList.toggle("hide", !m); p.quotebar.querySelector(".qt").textContent = m ? (m.mine ? "" : m.who + ": ") + (plainFmt(m.text) || "קובץ מצורף") : ""; }
 async function pickFile(p, f) {
   if (!f || !p.space) return;
   if (p.edit) return toast("אי אפשר לצרף קובץ בזמן עריכת הודעה");
@@ -2785,12 +2829,136 @@ async function toggleRec(p) {
 }
 // הוספת טקסט במקום הסמן, ועיטוף הטקסט המסומן בסימני עיצוב
 function insertText(p, t) { const x = p.text, a = x.selectionStart, b = x.selectionEnd; x.setRangeText(t, a, b, "end"); x.focus(); grow(p); saveDraft(p); count(p); }
+// אחרי כל שינוי בתיבה מבחוץ: גובה, טיוטה, מונה ותצוגה מקדימה
+function afterEdit(p) { p.text.focus(); grow(p); saveDraft(p); count(p); fmtPreview(p); }
+// עוטף כל שורה בנפרד, והרווחים שבקצוות נשארים מחוץ לסימון (אחרת גוגל לא מעצב)
+const wrapLines = (t, open, close) => t.split("\n").map((l) => { const m = /^(\s*)(.*?)(\s*)$/.exec(l); return m[2] ? m[1] + open + m[2] + close + m[3] : l; }).join("\n");
 function wrapSel(p, mark) {
-  const x = p.text, a = x.selectionStart, b = x.selectionEnd, sel = x.value.slice(a, b);
-  const open = mark === "```" ? "```\n" : mark, close = mark === "```" ? "\n```" : mark;
-  x.setRangeText(open + sel + close, a, b, sel ? "select" : "start");
-  if (!sel) x.setSelectionRange(a + open.length, a + open.length);
-  x.focus(); grow(p); saveDraft(p); count(p);
+  const x = p.text, v = x.value; let a = x.selectionStart, b = x.selectionEnd;
+  const block = mark === "```", open = block ? "```\n" : mark, close = block ? "\n```" : mark;
+  // לחיצה שנייה על אותו כפתור מבטלת את העיצוב
+  if (a >= open.length && v.slice(a - open.length, a) === open && v.slice(b, b + close.length) === close) {
+    x.setRangeText(v.slice(a, b), a - open.length, b + close.length, "select"); return afterEdit(p);
+  }
+  const sel = v.slice(a, b);
+  if (sel.length > open.length + close.length && sel.startsWith(open) && sel.endsWith(close)) {
+    x.setRangeText(sel.slice(open.length, sel.length - close.length), a, b, "select"); return afterEdit(p);
+  }
+  if (!sel) { x.setRangeText(open + close, a, b, "start"); x.setSelectionRange(a + open.length, a + open.length); return afterEdit(p); }
+  if (block) { x.setRangeText(open + sel + close, a, b, "select"); return afterEdit(p); }
+  while (a < b && /\s/.test(v[a])) a++;
+  while (b > a && /\s/.test(v[b - 1])) b--;
+  const out = wrapLines(v.slice(a, b), open, close);
+  x.setRangeText(out, a, b, "select");
+  if (!out.includes("\n")) x.setSelectionRange(a + open.length, a + out.length - close.length);
+  afterEdit(p);
+}
+// צבע: {red|טקסט}. בחירה בתוך טקסט צבוע מחליפה את הצבע, ו"ללא צבע" מסיר אותו
+function colorSel(p, key) {
+  const x = p.text, v = x.value; let a = x.selectionStart, b = x.selectionEnd;
+  const before = new RegExp("\\{(?:" + FCOL_RE + ")\\|$").exec(v.slice(Math.max(0, a - 10), a));
+  if (before && v[b] === "}") {
+    const s0 = a - before[0].length, inner = v.slice(a, b);
+    const put = key ? "{" + key + "|" + inner + "}" : inner;
+    x.setRangeText(put, s0, b + 1, "select"); if (key) x.setSelectionRange(s0 + key.length + 2, s0 + key.length + 2 + inner.length);
+    return afterEdit(p);
+  }
+  const whole = new RegExp("^\\{(?:" + FCOL_RE + ")\\|([^{}]*)\\}$").exec(v.slice(a, b));
+  if (whole) { x.setRangeText(key ? "{" + key + "|" + whole[1] + "}" : whole[1], a, b, "select"); return afterEdit(p); }
+  if (!key) return afterEdit(p);
+  while (a < b && /\s/.test(v[a])) a++;
+  while (b > a && /\s/.test(v[b - 1])) b--;
+  const open = "{" + key + "|";
+  x.setRangeText(open + v.slice(a, b) + "}", a, b, "start");
+  x.setSelectionRange(a + open.length, a + open.length + (b - a));
+  afterEdit(p);
+}
+function fmtPop(anchor, p, nodes, label) {
+  const box = $("emo"); box.classList.remove("stkp", "ep"); box.classList.add("fpop");
+  box.replaceChildren(...nodes); box.setAttribute("aria-label", label);
+  placePop(box, anchor); emoFrom = p.text;
+}
+function openColor(p, anchor) {
+  const sw = (key, name, hex) => {
+    const b = el("button", key ? "" : "none"); b.type = "button"; b.title = name; b.setAttribute("aria-label", name);
+    const d = el("span", "dot" + (key ? " fc-" + key : "")); b.append(d);
+    b.onclick = (e) => { e.stopPropagation(); if (key) { st.fcol = key; anchor.style.setProperty("--fcol", hex); } closeEmo(); colorSel(p, key); };
+    return b;
+  };
+  const g = el("div", "fpal"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "צבעים");
+  g.append(...FCOLORS.map((c) => sw(c[0], c[1], c[2])), sw("", "ללא צבע"));
+  fmtPop(anchor, p, [el("div", "fpal-t", p.text.selectionStart === p.text.selectionEnd ? "בחירת צבע לטקסט שתכתוב" : "צבע לטקסט המסומן"), g], "צבע טקסט");
+  const first = g.querySelector(".fc-" + (st.fcol || "red")); (first ? first.parentNode : g.firstChild).focus({ preventScroll: true });
+}
+// קישור עם טקסט: <https://...|טקסט> (התחביר של גוגל צ'אט). אם הסמן בתוך קישור קיים, הוא נערך
+function linkAt(v, a, b) {
+  for (const m of v.matchAll(/<(https?:\/\/[^|>\s]+)\|([^>\n]+)>/g)) if (m.index <= a && b <= m.index + m[0].length) return { s: m.index, e: m.index + m[0].length, url: m[1], label: m[2] };
+  return null;
+}
+function normUrl(u) {
+  u = u.trim(); if (!u) return "";
+  if (!/^[a-z][\w+.-]*:/i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+  try { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || !x.hostname.includes(".")) return ""; return x.href.replace(/\|/g, "%7C").replace(/>/g, "%3E"); } catch (e) { return ""; }
+}
+function putLink(p, a, b, url, label) {
+  label = label.replace(/\s*\n\s*/g, " ").replace(/>/g, "›").trim();
+  const t = !label || label === url ? url : "<" + url + "|" + label + ">";
+  p.text.setRangeText(t, a, b, "end"); afterEdit(p);
+}
+function openLink(p, anchor) {
+  const x = p.text, v = x.value, cur = linkAt(v, x.selectionStart, x.selectionEnd);
+  const a = cur ? cur.s : x.selectionStart, b = cur ? cur.e : x.selectionEnd, sel = v.slice(a, b);
+  const looksUrl = !cur && /^\s*(https?:\/\/|www\.)\S+\s*$/i.test(sel);
+  const f = el("form", "flnk"); f.noValidate = true;
+  const mk = (lbl, val, ph) => { const l = el("label", "", lbl), i = el("input"); i.value = val; i.placeholder = ph; i.autocomplete = "off"; l.append(i); return [l, i]; };
+  const [l1, txt] = mk("טקסט להצגה", cur ? cur.label : looksUrl ? "" : sel.replace(/\n/g, " "), "למשל: לפרטים נוספים");
+  const [l2, url] = mk("כתובת הקישור", cur ? cur.url : looksUrl ? sel.trim() : "", "https://");
+  url.type = "url"; url.dir = "ltr"; url.inputMode = "url";
+  const err = el("div", "lerr"); err.setAttribute("role", "alert");
+  const act = el("div", "act"), cancel = el("button", "", "ביטול"), ok = el("button", "ok", cur ? "עדכון" : "הוספה");
+  cancel.type = "button"; ok.type = "submit"; act.append(cancel, ok);
+  const back = () => { closeEmo(); x.focus(); x.setSelectionRange(a, b); };
+  cancel.onclick = (e) => { e.stopPropagation(); back(); };
+  f.onsubmit = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const u = normUrl(url.value);
+    if (!u) { err.textContent = "צריך כתובת אינטרנט תקינה (http או https)"; url.focus(); return; }
+    closeEmo(); putLink(p, a, b, u, txt.value);
+  };
+  f.onkeydown = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); back(); } };
+  f.onclick = (e) => e.stopPropagation();
+  fmtPop(anchor, p, [f], cur ? "עריכת קישור" : "הוספת קישור");
+  f.append(l1, l2, err, act);
+  url.focus({ preventScroll: true });
+}
+// רשימה: כל השורות המסומנות מקבלות תבליט או מספר; לחיצה נוספת מסירה
+function listSel(p, kind) {
+  const x = p.text, v = x.value, s0 = x.selectionStart, s1 = x.selectionEnd;
+  const a = s0 ? v.lastIndexOf("\n", s0 - 1) + 1 : 0, e0 = v.indexOf("\n", s1 > s0 && v[s1 - 1] === "\n" ? s1 - 1 : s1), b = e0 < 0 ? v.length : e0;
+  const lines = v.slice(a, b).split("\n"), filled = lines.filter((l) => l.trim()), re = kind === "• " ? /^• / : /^\d+\. /;
+  const on = filled.length > 0 && filled.every((l) => re.test(l));
+  let n = 0;
+  const out = lines.map((l) => { const bare = l.replace(/^(• |\d+\. )/, ""); if (on) return bare; if (!l.trim() && filled.length) return l; return (kind === "• " ? "• " : ++n + ". ") + bare; }).join("\n");
+  x.setRangeText(out, a, b, "select"); if (s0 === s1) x.setSelectionRange(a + out.length, a + out.length);
+  afterEdit(p);
+}
+// ניקוי עיצוב מהטקסט המסומן (או מכל ההודעה כשאין סימון). קישורים נשארים
+function clearFmt(p) {
+  const x = p.text; let a = x.selectionStart, b = x.selectionEnd; if (a === b) { a = 0; b = x.value.length; }
+  let t = x.value.slice(a, b), prev;
+  do {
+    prev = t;
+    t = t.replace(new RegExp("\\{(?:" + FCOL_RE + ")\\|([^{}]*)\\}", "g"), "$1").replace(/```\n?([\s\S]*?)\n?```/g, "$1").replace(/`([^`\n]+)`/g, "$1")
+      .replace(/(?<![\w*])\*([^*\n]+)\*(?![\w*])/g, "$1").replace(/(?<![\w_])_([^_\n]+)_(?![\w_])/g, "$1").replace(/(?<![\w~])~([^~\n]+)~(?![\w~])/g, "$1");
+  } while (t !== prev);
+  x.setRangeText(t, a, b, "select"); afterEdit(p);
+}
+// תצוגה מקדימה של ההודעה המעוצבת, כשסרגל העיצוב פתוח
+const FMT_HINT = new RegExp("[*_~`]|<https?:|\\{(?:" + FCOL_RE + ")\\|");
+function fmtPreview(p) {
+  const v = p.text.value, show = !p.fmtbar.classList.contains("hide") && !!v.trim() && FMT_HINT.test(v);
+  p.fpv.classList.toggle("hide", !show);
+  if (show) p.fpv.lastChild.replaceChildren(richText(v.trim(), "", true));
 }
 // אזכור: אחרי @ מוצעים חברי השיחה
 let sugg = { list: [], i: 0, from: 0, p: null };
@@ -2828,10 +2996,15 @@ function withMentions(text, space) {
   return text;
 }
 function wireCompose(p, q) {
-  p.text.oninput = () => { grow(p); saveDraft(p); updateSugg(p); count(p); };
+  p.text.oninput = () => { grow(p); saveDraft(p); updateSugg(p); count(p); fmtPreview(p); };
   p.text.onfocus = () => { act = p; };
   p.text.onkeydown = (e) => keyCompose(p, e);
-  p.text.addEventListener("paste", (e) => { const fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if (fs.length) { e.preventDefault(); pickFiles(p, fs); } });
+  p.text.addEventListener("paste", (e) => {
+    const fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if (fs.length) { e.preventDefault(); pickFiles(p, fs); return; }
+    // הדבקת כתובת על טקסט מסומן הופכת אותו לקישור
+    const x = p.text, sel = x.value.slice(x.selectionStart, x.selectionEnd), pasted = ((e.clipboardData && e.clipboardData.getData("text/plain")) || "").trim();
+    if (sel.trim() && !sel.includes("\n") && /^https?:\/\/\S+$/i.test(pasted) && !/^https?:\/\//i.test(sel.trim())) { const u = normUrl(pasted); if (u) { e.preventDefault(); putLink(p, x.selectionStart, x.selectionEnd, u, sel); } }
+  });
   q(".attb").onclick = () => p.fin.click();
   q(".attb2").onclick = () => p.fin.click();
   p.fin.onchange = () => { pickFiles(p, p.fin.files); p.fin.value = ""; };
@@ -2839,8 +3012,14 @@ function wireCompose(p, q) {
   p.gifin = q(".gifin");
   q(".stkb").onclick = (e) => { e.stopPropagation(); if (!$("emo").classList.contains("hide") && $("emo").classList.contains("stkp")) return closeEmo(); openStickers(p, q(".stkb")); };
   p.gifin.onchange = () => { const f = p.gifin.files[0]; p.gifin.value = ""; if (!f) return; if (f.size > 25 * 1048576) return toast("הקובץ גדול מדי (עד 25 מגה)"); sendFileNow(p, { name: f.name || "gif.gif", type: f.type || "image/gif", size: f.size, blob: f }); };
-  q(".fmtb").onclick = () => { const on = p.fmtbar.classList.toggle("hide"); q(".fmtb").classList.toggle("on", !on); q(".fmtb").setAttribute("aria-pressed", String(!on)); p.text.focus(); };
-  p.fmtbar.querySelectorAll("button").forEach((b) => b.onclick = () => wrapSel(p, b.dataset.w));
+  q(".fmtb").onclick = () => { const on = p.fmtbar.classList.toggle("hide"); q(".fmtb").classList.toggle("on", !on); q(".fmtb").setAttribute("aria-pressed", String(!on)); fmtPreview(p); p.text.focus(); };
+  p.fmtbar.querySelectorAll("button[data-w]").forEach((b) => b.onclick = () => wrapSel(p, b.dataset.w));
+  p.fmtbar.querySelectorAll("button[data-l]").forEach((b) => b.onclick = () => listSel(p, b.dataset.l));
+  q(".fcolb").onclick = (e) => { e.stopPropagation(); if (!$("emo").classList.contains("hide") && $("emo").classList.contains("fpop")) return closeEmo(); openColor(p, q(".fcolb")); };
+  q(".flinkb").onclick = (e) => { e.stopPropagation(); if (!$("emo").classList.contains("hide") && $("emo").classList.contains("fpop")) return closeEmo(); openLink(p, q(".flinkb")); };
+  q(".fclrb").onclick = () => clearFmt(p);
+  // הכפתורים לא לוקחים את הפוקוס מהתיבה, כדי שהסימון יישאר
+  p.fmtbar.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
   q(".tmore").onclick = (e) => { e.stopPropagation(); popMenu([menuItem("sticker", "הוספת GIF או סטיקר", () => openStickers(p, q(".tmore"))), menuItem("upload", "העלאת קובץ", () => p.fin.click()), menuItem("mic", "הודעה קולית", () => toggleRec(p))], q(".tmore")); };
   p.mic.onclick = (e) => { e.stopPropagation(); if (rec && rec.p === p) return toggleRec(p); popMenu([menuItem("mic", "הודעה קולית", () => toggleRec(p))], p.mic); };
   q(".editx").onclick = () => stopEdit(p);
@@ -2857,7 +3036,7 @@ async function submit(p) {
   if (p.edit) {
     const m = p.edit; if (!t) return;
     if (t === m.text) return stopEdit(p);
-    try { await api("edit", { space: s.space, id: m.id, text: t }); patchMsg(m.id, (x) => { x.text = t; x.fmt = ""; x.edited = true; }); stopEdit(p); paint(M); paint(T); loadMsgs(p); }
+    try { await api("edit", { space: s.space, id: m.id, text: t }); patchMsg(m.id, (x) => { x.text = t; x.fmt = t; x.edited = true; }); stopEdit(p); paint(M); paint(T); loadMsgs(p); }
     catch (err) { toast("העריכה לא נשמרה: " + err.message); }
     return;
   }
@@ -2866,7 +3045,7 @@ async function submit(p) {
   // ההודעה מופיעה מיד, והשליחה ממשיכה ברקע
   const x = { id: "p" + (++st.seq), key: pk(p), space: s.space, thread: p.thread, text: t, files: p.files, quote: p.quote, state: "sending", err: "" };
   st.pending.push(x);
-  p.text.value = ""; grow(p); setFiles(p, []); setQuote(p, null); hideSugg();
+  p.text.value = ""; grow(p); setFiles(p, []); setQuote(p, null); hideSugg(); fmtPreview(p);
   delete st.drafts[x.key]; saveJ("chat_drafts", st.drafts);
   if (!p.fmtbar.classList.contains("hide")) p.text.focus();
   deliver(x);
