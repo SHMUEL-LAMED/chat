@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-1ebir7T3bIa9m6wmEqh1tAzLma9AFfhUwCic1xwlwZc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -1107,12 +1107,13 @@ const store = {
 };
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
-  token: store.get("chat_token", ""), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
-  drafts: store.json("chat_drafts", {}), stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
+  token: "", spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
+  drafts: {}, stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   q: "", mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
 };
-const saveJ = (k, v) => store.set(k, JSON.stringify(v));
+store.del("chat_token"); store.del("chat_drafts");
+const saveJ = (k, v) => { if (k !== "chat_drafts") store.set(k, JSON.stringify(v)); };
 
 function el(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 // סמלים קבועים בלבד (לא טקסט מהשרת)
@@ -1195,10 +1196,10 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.rem
 
 async function api(op, body, q) {
   // בלי כותרות מיוחדות (בלי preflight): האסימון בפרמטר token, והגוף כ-text/plain. הגשר מתרגם.
-  const qs = (q || "") + (st.token ? ((q ? "&" : "?") + "token=" + enc(st.token)) : "");
+  const qs = q || "";
   let r;
   try {
-    r = await fetch(API + op + qs, { method: body ? "POST" : "GET", headers: body ? { "content-type": "text/plain;charset=UTF-8" } : {}, body: body ? JSON.stringify(body) : undefined });
+    r = await fetch(API + op + qs, { method: body ? "POST" : "GET", headers: {...(body ? { "content-type": "text/plain;charset=UTF-8" } : {}), ...(st.token ? {"x-chat-token":st.token} : {})}, body: body ? JSON.stringify(body) : undefined });
   } catch (e) { throw new Error("אין חיבור לשרת"); }
   const j = await r.json().catch(() => ({ error: "תקלה בחיבור" }));
   if (r.status === 401 && op !== "login") { logout(true); throw new Error(j.error || "צריך להיכנס"); }
@@ -1229,7 +1230,7 @@ async function b64Part(base, offset) {
     if (attempt) await new Promise((ok) => setTimeout(ok, 700 * attempt));
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), B64_WAIT);
     try {
-      const r = await fetch(base + "&b64=1&range=" + enc("bytes=" + offset + "-" + (offset + B64_STEP - 1)) + (attempt ? "&try=" + attempt : ""), { signal: ac.signal, cache: "no-store" });
+      const r = await fetch(base + "&b64=1&range=" + enc("bytes=" + offset + "-" + (offset + B64_STEP - 1)) + (attempt ? "&try=" + attempt : ""), { headers: {"x-chat-token":st.token}, signal: ac.signal, cache: "no-store" });
       if (r.status === 416) return null;
       if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) { last = new Error("הורדת הקובץ נכשלה (" + r.status + ")"); if (r.status < 500) break; continue; }
       const j = await r.json();
@@ -1286,7 +1287,7 @@ function blobOf(a, onProgress, onEarly) {
     const p = (async () => {
       // כל קובץ (גם מסמכים) יורד קודם כטקסט מערבל, כי נטפרי חוסם הורדה רגילה של קבצים רבים.
       // הורדה רגילה נשארת רק כגיבוי, ותמונה לא יורדת אף פעם כקובץ תמונה מהרשת.
-      const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name) + "&token=" + enc(st.token);
+      const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name);
       let b64err;
       try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) {
         if (/^image\//.test(attachmentType(a))) throw e;
@@ -1300,7 +1301,7 @@ function blobOf(a, onProgress, onEarly) {
         for (let attempt=0;attempt<3;attempt++) {
           if (attempt) await new Promise((ok) => setTimeout(ok, 700 * attempt));
           const ac = new AbortController(), timer = setTimeout(() => ac.abort(), ranged ? 60000 : 300000);
-          try { r = await fetch(base + (ranged ? "&range="+enc("bytes="+offset+"-"+(offset+step-1)) : ""), { signal: ac.signal }); if (r.status <500) { r.timer = timer; break; } }
+          try { r = await fetch(base + (ranged ? "&range="+enc("bytes="+offset+"-"+(offset+step-1)) : ""), { headers: {"x-chat-token":st.token}, signal: ac.signal, cache:"no-store" }); if (r.status <500) { r.timer = timer; break; } }
           catch(e) { err=e; r = undefined; }
           clearTimeout(timer);
         }
@@ -1349,7 +1350,7 @@ function logout(silent) {
 }
 $("go").onclick = async () => {
   $("lerr").textContent = ""; $("go").disabled = true;
-  try { const j = await api("login", { pin: $("pin").value.trim() }); st.token = j.token; store.set("chat_token", st.token); $("pin").value = ""; start(); }
+  try { const j = await api("login", { pin: $("pin").value.trim() }); st.token = j.token;  $("pin").value = ""; start(); }
   catch (e) { $("lerr").textContent = e.message; }
   $("go").disabled = false;
 };
