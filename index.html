@@ -1277,17 +1277,49 @@ async function b64Part(base, offset) {
   }
   throw last || new Error("אין חיבור לשרת הקבצים. נסה שוב.");
 }
-// האם הסרטון בנוי כך שאפשר להתחיל לנגן לפני שכולו ירד (moov לפני mdat)
-function moovFirst(u) {
-  for (let o = 0; o + 8 <= u.length && o < 64 * 1024 * 1024;) {
-    const size = ((u[o] << 24) >>> 0) + (u[o + 1] << 16) + (u[o + 2] << 8) + u[o + 3];
+// מבנה הקופסאות העליונות של MP4: האם moov לפני mdat (אפשר לנגן מיד), או איפה mdat מתחיל ונגמר (moov אחריו, בסוף הקובץ)
+const u32 = (u, o) => ((u[o] << 24) >>> 0) + (u[o + 1] << 16) + (u[o + 2] << 8) + u[o + 3];
+function mp4Top(u) {
+  for (let o = 0; o + 8 <= u.length;) {
+    let size = u32(u, o);
     const type = String.fromCharCode(u[o + 4], u[o + 5], u[o + 6], u[o + 7]);
-    if (type === "moov") return true;
-    if (type === "mdat") return false;
-    if (size < 8) return false;
+    if (size === 1) { if (o + 16 > u.length) return null; size = u32(u, o + 8) * 4294967296 + u32(u, o + 12); }
+    if (type === "moov") return { moov: true };
+    if (type === "mdat") return size ? { mdat: o, end: o + size } : null;
+    if (size < 8) return null;
     o += size;
   }
-  return false;
+  return null;
+}
+// "התחלה מהירה" לסרטון שה-moov שלו בסוף: מעבירים את moov לפני mdat ומזיזים את טבלאות המיקום (stco/co64) בגודל שלו,
+// כך שאפשר לנגן מהחלקים הראשונים בלי לחכות לכל הקובץ
+function shiftMoov(moov, by) {
+  const box = new Uint8Array(moov), dv = new DataView(box.buffer, box.byteOffset, box.byteLength);
+  const walk = (start, end) => {
+    for (let o = start; o + 8 <= end;) {
+      const size = dv.getUint32(o), type = String.fromCharCode(box[o + 4], box[o + 5], box[o + 6], box[o + 7]);
+      if (size < 8 || o + size > end) return;
+      if (/^(moov|trak|mdia|minf|stbl)$/.test(type)) walk(o + 8, o + size);
+      else if (type === "stco") { const n = dv.getUint32(o + 12); for (let k = 0; k < n && o + 20 + k * 4 <= o + size; k++) { const at = o + 16 + k * 4; dv.setUint32(at, dv.getUint32(at) + by); } }
+      else if (type === "co64") { const n = dv.getUint32(o + 12); for (let k = 0; k < n && o + 24 + k * 8 <= o + size; k++) { const at = o + 16 + k * 8; const v = dv.getUint32(at) * 4294967296 + dv.getUint32(at + 4) + by; dv.setUint32(at, Math.floor(v / 4294967296)); dv.setUint32(at + 4, v >>> 0); } }
+      o += size;
+    }
+  };
+  walk(0, box.length);
+  return box;
+}
+async function tailMoov(base, top, total) {
+  if (!top || !top.mdat || top.end + 8 > total || total - top.end > 32 * 1024 * 1024) return null;
+  const bufs = [];
+  for (let o = top.end; o < total; o += B64_STEP) { const g = await b64Part(base, o); if (!g) break; bufs.push(partBytes(g)); }
+  const all = new Uint8Array(bufs.reduce((n, b) => n + b.length, 0)); let at = 0; for (const b of bufs) { all.set(b, at); at += b.length; }
+  for (let o = 0; o + 8 <= all.length;) {
+    const size = u32(all, o), type = String.fromCharCode(all[o + 4], all[o + 5], all[o + 6], all[o + 7]);
+    if (type === "moov") return size >= 8 && o + size <= all.length ? shiftMoov(all.subarray(o, o + size), size) : null;
+    if (size < 8) return null;
+    o += size;
+  }
+  return null;
 }
 async function b64Blob(base, a, onProgress, onEarly) {
   const first = await b64Part(base, 0);
@@ -1296,21 +1328,28 @@ async function b64Blob(base, a, onProgress, onEarly) {
   const type = attachmentType({ name: a.name, type: first.type }) || attachmentType(a);
   const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
   const n = offsets.length + 1;
-  let done = 1, early = !!onEarly && offsets.length >= 2 && /^video\//.test(type) && moovFirst(parts[0]);
+  const top = /^video\//.test(type) ? mp4Top(parts[0]) : null;
+  let done = 1, early = !!onEarly && offsets.length >= 2 && !!top, moov = null;
+  // סרטון גדול שה-moov שלו בסוף: מורידים קודם את הסוף (בדרך כלל עד כמה מגה), ואז אפשר להתחיל לנגן מההתחלה
+  if (early && !top.moov) { try { moov = await tailMoov(base, top, total); } catch (e) { console.warn("moov", e); } if (!moov) early = false; }
   if (onProgress) onProgress(done, n);
   // התחלה מוקדמת: כשיש כבר את תחילת הסרטון ברצף (בערך 6MB), מתחילים לנגן ממנו, ומחליפים לקובץ המלא כשהוא מוכן
   const tryEarly = () => {
     if (!early) return;
     let k = 0; while (k < offsets.length && rest[k]) k++;
-    if ((k + 1) * B64_STEP >= Math.min(6 * 1024 * 1024, total)) { early = false; onEarly(URL.createObjectURL(new Blob([parts[0], ...rest.slice(0, k)], { type }))); }
+    if ((k + 1) * B64_STEP < Math.min(6 * 1024 * 1024, total)) return;
+    early = false;
+    const head = moov ? [parts[0].subarray(0, top.mdat), moov, parts[0].subarray(top.mdat)] : [parts[0]];
+    onEarly(URL.createObjectURL(new Blob([...head, ...rest.slice(0, k)], { type })));
   };
-  // 4 חלקים של 2MB במקביל, וכל חלק נכנס למקומו; החלקים הראשונים יורדים קודם
+  // 4 חלקים של 2MB במקביל, וכל חלק נכנס למקומו; החלקים הראשונים יורדים קודם.
+  // כל חלק נשמר מיד כ-Blob (הדפדפן יכול לשמור אותו בדיסק), כדי שסרטון גדול לא ימלא את הזיכרון
   const rest = new Array(offsets.length);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(B64_PAR, offsets.length) }, async () => {
     while (next < offsets.length) {
       const i = next++, g = await b64Part(base, offsets[i]);
-      rest[i] = g ? partBytes(g) : new Uint8Array(0); done++;
+      rest[i] = new Blob([g ? partBytes(g) : new Uint8Array(0)]); done++;
       if (onProgress) onProgress(done, n);
       tryEarly();
     }
@@ -3067,7 +3106,13 @@ async function deliver(x) {
           const u = await api("send",{space:x.space,uploadAction:"start",name:f.name,type:f.type,size:f.size});
           const step = 4*1024*1024;
           for (let offset=0;offset<f.size;offset+=step) {
-            const j = await api("send",{space:x.space,uploadAction:"chunk",size:f.size,offset,session:u.session,proof:u.proof,data:await b64(f.blob.slice(offset,offset+step))});
+            const data = await b64(f.blob.slice(offset,offset+step));
+            // חלק שנכשל בגלל ניתוק רשת נשלח שוב (עד 4 ניסיונות), כדי שקובץ גדול לא ייפול באמצע
+            let j;
+            for (let attempt=0;;attempt++) {
+              try { j = await api("send",{space:x.space,uploadAction:"chunk",size:f.size,offset,session:u.session,proof:u.proof,data}); break; }
+              catch (e) { if (attempt >= 3 || !/^אין חיבור|^תקלה בחיבור/.test(e.message)) throw e; x.progressLabel = "החיבור נקטע, מנסה שוב…"; repaint(x.key); await new Promise((ok) => setTimeout(ok, 1500 * (attempt + 1))); }
+            }
             if (j.attachment) f.uploaded = {attachment:j.attachment,proof:j.proof};
             x.progress = Math.round((doneBytes + Math.min(offset+step,f.size))/totalBytes*100); x.progressLabel = "מעלה " + f.name + " · " + x.progress + "%"; repaint(x.key);
           }
