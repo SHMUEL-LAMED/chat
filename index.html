@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-djjMmiiX6vBUVy9thwC+qwrU7uxLTQEBcYXI/OnNdPk=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-qNw2kkkuWWLShmMRRFT26W7KCMdD195EhKDGG/+Iqc0=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -1153,7 +1153,7 @@ const store = {
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
   token: (()=>{try{return sessionStorage.getItem("chat_token")||""}catch{return ""}})(), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
-  drafts: {}, stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", thSeen: store.json("chat_thseen", {}), nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
+  drafts: {}, stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", thSeen: store.json("chat_thseen", {}), thRead: store.json("chat_thread_read", {}), nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   q: "", mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
 };
@@ -1972,7 +1972,7 @@ async function loadMsgs(p) {
     remember(p.space, p.latest, th);
     st.pending = st.pending.filter((x) => x.state !== "sent");
     paint(p);
-    if (th) { setSideHead(); paint(M); }
+    if (th) { setSideHead(); if (visible()) markThread(p, p.latest); paint(M); }
     // השיחה פתוחה מול העיניים: מסומנת כנקראה
     if (!th && s.unread && visible()) { s.unread = false; if (st.seen) st.seen[s.space] = ""; renderNav(); api("read", { space: s.space }).catch(() => {}); }
   } catch (e) { if (pk(p) === key && p.loadedKey !== key) emptyState(p, e.message); }
@@ -2229,7 +2229,22 @@ const recentEmo = () => { const r = (st.rxRecent || []).filter(Boolean); for (co
 const useEmo = (e) => { st.rxRecent = [e].concat((st.rxRecent || []).filter((x) => x !== e)).slice(0, 8); saveJ("chat_recent_emo", st.rxRecent); };
 const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
 // שרשורים: כמה תגובות כבר ראית בכל שרשור, כדי לסמן תגובות חדשות כמו בגוגל צ'אט
-const thNew = (m) => { if (!m.thread || !m.replies) return 0; const v = st.thSeen[m.thread]; return v == null ? m.replies : Math.max(0, m.replies - v); };
+// thNew מהשרת: מצב הקריאה של השרשור בגוגל צ'אט עצמו (מסונכרן עם גוגל צ'אט ועם כל המכשירים).
+// thRead: עד איזו תגובה קראת כאן, כדי שהסימון ייעלם מיד גם לפני שהשרת מתעדכן. בלי מידע מהשרת: ספירה מקומית.
+const thNew = (m) => {
+  if (!m.thread || !m.replies) return 0;
+  if (st.side === "th" && T.thread === m.thread) return 0;
+  if (typeof m.thNew === "number") { const r = st.thRead[m.thread]; return r && m.lastRep && Date.parse(r) >= Date.parse(m.lastRep) ? 0 : m.thNew; }
+  const v = st.thSeen[m.thread]; return v == null ? m.replies : Math.max(0, m.replies - v);
+};
+const saveRead = () => { const k = Object.keys(st.thRead); if (k.length > 3000) for (const x of k.slice(0, k.length - 3000)) delete st.thRead[x]; saveJ("chat_thread_read", st.thRead); };
+// שרשור שנפתח: מסמנים בגוגל שקראת אותו (רק כשיש בו תגובה שעוד לא סומנה)
+function markThread(p, ms) {
+  const last = ms.filter((x) => !x.mine).reduce((a, x) => (x.at > a ? x.at : a), "");
+  if (!last || (st.thRead[p.thread] && Date.parse(st.thRead[p.thread]) >= Date.parse(last))) return;
+  st.thRead[p.thread] = last; saveRead();
+  api("read", { space: p.space, thread: p.thread }).catch(() => {});
+}
 const saveSeen = () => { const k = Object.keys(st.thSeen); if (k.length > 3000) for (const x of k.slice(0, k.length - 3000)) delete st.thSeen[x]; saveJ("chat_thseen", st.thSeen); };
 function syncSeen(s) {
   // בפעם הראשונה בשיחה: כל השרשורים שכבר קיימים נחשבים כנקראו
