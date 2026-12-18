@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-+FdN4t9EtOPiEeLikfdS3jXfRIq3TrcrGkn2oG/JgrM=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-djjMmiiX6vBUVy9thwC+qwrU7uxLTQEBcYXI/OnNdPk=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -945,6 +945,15 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 
 .upload-status{display:flex;flex-direction:column;gap:5px;width:min(260px,100%);padding:8px 10px;margin-top:5px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:12px;color:var(--mute)}
 .upload-status progress{width:100%;height:7px;accent-color:var(--acc)}
+/* שרשור עם תגובות חדשות, כמו בגוגל צ'אט */
+.rep.unr{color:var(--acc);font-weight:700}
+.rep .rnew{font-weight:700;color:var(--acc)}
+.rep .rnew::before{content:"·";margin-inline-end:6px;color:var(--tmute);font-weight:500}
+.thc.unr .tht,.thc.unr .thh b{font-weight:700}
+.thc.unr .thn{font-weight:700}
+.thc.unr .thn::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-inline-start:8px;vertical-align:middle}
+#thrbtn{position:relative}
+#thrbtn.dot::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg,#fff)}
 </style>
 </head>
 <body>
@@ -1144,7 +1153,7 @@ const store = {
 const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
 const st = {
   token: (()=>{try{return sessionStorage.getItem("chat_token")||""}catch{return ""}})(), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
-  drafts: {}, stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
+  drafts: {}, stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", thSeen: store.json("chat_thseen", {}), nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
   recent: store.json("chat_emo", []), notif: store.get("chat_notif", "") === "1",
   q: "", mem: {}, seen: null, blobs: new Map(), timers: [], cache: {}, pending: [], seq: 0, side: "", ment: null, scanAt: 0, scanning: false, prevView: "home",
 };
@@ -1958,12 +1967,12 @@ async function loadMsgs(p) {
   try {
     const j = th ? await api("thread", null, "?space=" + enc(p.space) + "&thread=" + enc(th)) : await api("messages", null, "?space=" + enc(p.space));
     if (pk(p) !== key) return;
-    if (p.loadedKey !== key) { p.loadedKey = key; p.older = []; p.more = !!j.more; p.oldest = j.oldest || ""; p.divider = !th && s.unread && j.lastRead ? j.lastRead : ""; }
+    if (p.loadedKey !== key) { p.loadedKey = key; p.older = []; p.more = !!j.more; p.oldest = j.oldest || ""; p.divider = th ? thDiv(p, j.messages || []) : s.unread && j.lastRead ? j.lastRead : ""; }
     p.latest = j.messages || [];
     remember(p.space, p.latest, th);
     st.pending = st.pending.filter((x) => x.state !== "sent");
     paint(p);
-    if (th) setSideHead();
+    if (th) { setSideHead(); paint(M); }
     // השיחה פתוחה מול העיניים: מסומנת כנקראה
     if (!th && s.unread && visible()) { s.unread = false; if (st.seen) st.seen[s.space] = ""; renderNav(); api("read", { space: s.space }).catch(() => {}); }
   } catch (e) { if (pk(p) === key && p.loadedKey !== key) emptyState(p, e.message); }
@@ -2219,6 +2228,22 @@ const onlyEmoji = (t) => { const x = String(t || "").trim(); if (!x || x.length 
 const recentEmo = () => { const r = (st.rxRecent || []).filter(Boolean); for (const e of ["😂", "👍", "🙏"]) if (r.length < 3 && !r.includes(e)) r.push(e); return r.slice(0, 3); };
 const useEmo = (e) => { st.rxRecent = [e].concat((st.rxRecent || []).filter((x) => x !== e)).slice(0, 8); saveJ("chat_recent_emo", st.rxRecent); };
 const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
+// שרשורים: כמה תגובות כבר ראית בכל שרשור, כדי לסמן תגובות חדשות כמו בגוגל צ'אט
+const thNew = (m) => { if (!m.thread || !m.replies) return 0; const v = st.thSeen[m.thread]; return v == null ? m.replies : Math.max(0, m.replies - v); };
+const saveSeen = () => { const k = Object.keys(st.thSeen); if (k.length > 3000) for (const x of k.slice(0, k.length - 3000)) delete st.thSeen[x]; saveJ("chat_thseen", st.thSeen); };
+function syncSeen(s) {
+  // בפעם הראשונה בשיחה: כל השרשורים שכבר קיימים נחשבים כנקראו
+  const base = !st.thSeen["base:" + s.space]; let ch = base;
+  if (base) st.thSeen["base:" + s.space] = 1;
+  for (const m of allMsgs(M)) {
+    if (!m.thread || !m.replies) continue;
+    const v = st.thSeen[m.thread], open = st.side === "th" && T.thread === m.thread;
+    // שרשור פתוח מול העיניים נחשב כנקרא; ואם חלק מהתגובות כבר לא בטווח שנטען, הספירה יורדת איתן
+    if ((base || open || (v != null && v > m.replies)) && v !== m.replies) { st.thSeen[m.thread] = m.replies; ch = true; }
+  }
+  if (ch) saveSeen();
+}
+const thDiv = (p, ms) => { const n = p.pendNew || 0; p.pendNew = 0; if (!n || !ms.length) return ""; const reps = ms.slice(1), i = reps.length - n; return i > 0 ? reps[i - 1].at : ms[0].at; };
 function msgEl(p, m, s, cont, q) {
   const row = el("div", "row" + (cont ? " cont" : "") + (m.mine ? " mine" : "") + (m.toMe && !m.mine ? " tome" : ""));
   const who = m.mine ? myName() : m.who;
@@ -2252,8 +2277,10 @@ function msgEl(p, m, s, cont, q) {
     r.append(add); b.append(r);
   }
   if (canThread(p, m) && m.replies) {
-    const t = el("button", "rep"); t.type = "button";
-    t.append(icon("thread"), m.replies + (m.replies === 1 ? " תגובה" : " תגובות"));
+    const nw = thNew(m), t = el("button", "rep" + (nw ? " unr" : "")); t.type = "button";
+    t.append(icon("thread"), el("span", "", m.replies + (m.replies === 1 ? " תגובה" : " תגובות")));
+    if (nw) t.append(el("span", "rnew", nw === 1 ? "תגובה חדשה" : nw + " חדשות"));
+    t.setAttribute("aria-label", "פתיחת השרשור, " + m.replies + (m.replies === 1 ? " תגובה" : " תגובות") + (nw ? ", " + (nw === 1 ? "תגובה חדשה אחת" : nw + " תגובות חדשות") : ""));
     t.onclick = () => openThread(m.thread); b.append(t);
   }
   // סרגל פעולות שמופיע במעבר עכבר (ובטלפון בנגיעה בהודעה)
@@ -2374,12 +2401,13 @@ function paint(p) {
   if (!list.length && !pend.length) keep("empty", q, () => { const e = el("div", "empty"); e.append(icon("chat"), q ? "לא נמצאו הודעות" : "אין הודעות. אפשר לכתוב את הראשונה."); return e; });
   let lastDay = "", prev = null, divided = false, divEl = null;
   const memSig = (st.mem[s.space] || []).length + "|" + myName();
+  if (!th) { syncSeen(s); $("thrbtn").classList.toggle("dot", all.some((m) => canThread(p, m) && thNew(m) > 0)); }
   for (const m of list) {
     const day = new Date(m.at).toDateString();
     if (day !== lastDay) { keep("day:" + day, fmtSep(m.at), () => el("div", "day", fmtSep(m.at))); lastDay = day; prev = null; }
     if (p.divider && !divided && !q && !m.mine && m.at > p.divider) { divided = true; divEl = keep("new", "", () => el("div", "newline", "חדשות")); prev = null; }
     const cont = !!prev && prev.mine === m.mine && prev.who === m.who && !m.quote && new Date(m.at) - new Date(prev.at) < 5 * 60000;
-    keep(m.id, JSON.stringify(m) + "|" + cont + "|" + q + "|" + !!st.stars[m.id] + "|" + memSig, () => msgEl(p, m, s, cont, q));
+    keep(m.id, JSON.stringify(m) + "|" + cont + "|" + q + "|" + !!st.stars[m.id] + "|" + memSig + "|" + (th ? 0 : thNew(m)), () => msgEl(p, m, s, cont, q));
     prev = m;
   }
   for (const x of pend) keep(x.id, x.state, () => pendEl(x));
@@ -2503,22 +2531,22 @@ function filesPanel(s) {
 function threadsPanel(s) {
   const box = el("div", "pbody");
   const roots = allMsgs(M).filter((m) => m.thread && m.replies);
-  const L = (st.thMode === "me" ? roots.filter((m) => m.toMe) : roots).slice().reverse();
+  const L = (st.thMode === "me" ? roots.filter((m) => m.toMe) : st.thMode === "un" ? roots.filter((m) => thNew(m) > 0) : roots).slice().reverse();
   if (!L.length) {
     const e = el("div", "pempty"), ic = el("i"); ic.append(icon("thread"));
-    e.append(ic, el("b", "", st.thMode === "me" ? "אין שרשורים עם תיוג שלך" : "אין שרשורים בהודעות שנטענו"), el("span", "", "שרשור נוצר כשמישהו עונה להודעה בשרשור"));
+    e.append(ic, el("b", "", st.thMode === "me" ? "אין שרשורים עם תיוג שלך" : st.thMode === "un" ? "אין שרשורים עם תגובות חדשות" : "אין שרשורים בהודעות שנטענו"), el("span", "", "שרשור נוצר כשמישהו עונה להודעה בשרשור"));
     box.append(e);
   }
   for (const m of L) {
-    const c = el("button", "thc"); c.type = "button";
+    const nw = thNew(m), c = el("button", "thc" + (nw ? " unr" : "")); c.type = "button";
     const h = el("div", "thh"), who = m.mine ? myName() : m.who;
     h.append(avatar(who, "s24", m.mine ? "" : photoUrl(m.photo, 48)), el("b", "", who), el("time", "", fmtWhen(m.at)));
-    c.append(h, el("div", "tht", (m.text || (m.atts || []).map((a) => "📎 " + a.name).join(" ")).slice(0, 220)), el("div", "thn", m.replies + (m.replies === 1 ? " תגובה" : " תגובות")));
+    c.append(h, el("div", "tht", (m.text || (m.atts || []).map((a) => "📎 " + a.name).join(" ")).slice(0, 220)), el("div", "thn", m.replies + (m.replies === 1 ? " תגובה" : " תגובות") + (nw ? " · " + (nw === 1 ? "תגובה חדשה" : nw + " חדשות") : "")));
     c.onclick = () => openThread(m.thread);
     box.append(c);
   }
   const seg = el("div", "pseg");
-  for (const [k, label] of [["all", "הכול"], ["me", "עם תיוג שלי"]]) {
+  for (const [k, label] of [["all", "הכול"], ["un", "לא נקראו"], ["me", "עם תיוג שלי"]]) {
     const b = el("button", st.thMode === k ? "on" : ""); b.type = "button"; b.setAttribute("aria-pressed", String(st.thMode === k));
     if (st.thMode === k) b.append(icon("check")); b.append(label);
     b.onclick = () => { st.thMode = k; threadsPanel(s); }; seg.append(b);
@@ -2541,6 +2569,7 @@ function setSideHead() {
 async function openThread(t) {
   if (!st.cur) return;
   if (st.side === "th" && T.thread === t) return;
+  const r0 = allMsgs(M).find((x) => x.thread === t); T.pendNew = r0 ? thNew(r0) : 0;
   showSide("th"); T.space = st.cur.space; T.thread = t; switchView(T); setSideHead();
   if (!isMob()) setTimeout(() => T.text.focus({ preventScroll: true }), 50);
   await loadMsgs(T);
