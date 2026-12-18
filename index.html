@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-bu90PiaYBi6plrnsL67z0oQ8dasxNU044YkdmOMq3iQ=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-ockhZ3ZvHGFv+Eer5X6JpRqNE97smKs5pja7mMCuXQg=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -545,7 +545,7 @@ body.navx #main{margin-inline-start:16px}
 #vacts{display:flex;align-items:center;gap:12px;margin-inline-start:auto}
 .tgl{display:flex;align-items:center;gap:12px;font-family:"Google Sans Text","Google Sans",Arial,sans-serif;font-size:14px;font-weight:500;color:var(--ink)}
 .tgl i{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .15s}
-.tgl i::after{content:"";position:absolute;top:3.5px;inset-inline-start:3.5px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:inset-inline-start .15s}
+.tgl i::after{content:"";position:absolute;top:3.5px;inset-inline-start:3.5px;width:21px;height:21px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .tgl.on i{background:var(--sel)}
 .tgl.on i::after{inset-inline-start:21.5px}
 .tgl.on i::before{content:"";position:absolute;z-index:1;top:6px;inset-inline-start:24px;width:16px;height:16px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M382-240L154-468l57-57L382-354L749-721l57%2C57L382-240Z%22/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M382-240L154-468l57-57L382-354L749-721l57%2C57L382-240Z%22/%3E%3C/svg%3E") center/16px no-repeat}
@@ -554,7 +554,7 @@ body.navx #main{margin-inline-start:16px}
 .pchip.on{background:var(--sel);color:var(--selink)}
 #vacts>.ib{width:36px;height:36px}
 .list{padding:0 0 16px}
-.hr{gap:16px;padding:0 24px;min-height:62px;border-bottom:0;color:#3f4946;align-items:flex-start}
+.hr{gap:16px;padding:0 24px;min-height:60px;border-bottom:0;color:#3f4946;align-items:flex-start}
 .hr>.t{padding:9px 0 6px;border-bottom:.8px solid #dae5e1;align-self:stretch}
 :root[data-theme=dark] .hr>.t{border-bottom-color:var(--line)}
 .hr>.av,.hr>.tav{margin-top:10px}
@@ -852,17 +852,19 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
 .ni.nall{color:var(--ink)}
 .ni.nall svg{width:18px;height:18px}
 /* ===== צ'אט חדש, מרחב חדש, ניהול מרחב, כרטיס פרופיל, חלונות קטנים ===== */
-#newpop{position:fixed;z-index:31;width:360px;max-width:calc(100vw - 16px);max-height:calc(100vh - 120px);overflow-y:auto;background:var(--panel);border-radius:16px;box-shadow:var(--pop);padding:8px 0}
-#newpop .npq{display:block;padding:4px 12px 8px}
-#newpop .npq input{width:100%;height:44px;border:0;border-radius:22px;background:var(--field);padding:0 16px;font:inherit;font-size:14px;color:inherit;outline:0}
-#newpop .npq input:focus{box-shadow:0 0 0 2px var(--acc)}
-#newpop .it{display:flex;align-items:center;gap:14px;width:100%;padding:10px 20px;text-align:start;font-size:14px;background:none;border:0;color:inherit;cursor:pointer}
+#newpop{position:fixed;z-index:31;width:296px;max-width:calc(100vw - 16px);max-height:510px;overflow-y:auto;background:var(--soft);border-radius:8px;box-shadow:var(--pop);padding:0 0 8px}
+#newpop .npq{display:block;padding:12px 12px 0}
+#newpop .npq input{display:block;width:100%;height:52px;border:0;border-bottom:1px solid #6f7976;border-radius:4px 4px 0 0;background:var(--field);padding:0 16px;font:inherit;font-size:16px;color:inherit;outline:0}
+#newpop .npq input::placeholder{color:#6f7976}
+#newpop .npq input:focus{border-bottom:2px solid var(--acc)}
+#newpop .it{display:flex;align-items:center;gap:16px;width:100%;height:52px;padding:0 24px;text-align:start;font-size:14px;background:none;border:0;color:inherit;cursor:pointer}
 #newpop .it:hover,#newpop .it:focus-visible{background:var(--hover)}
 #newpop .it svg{width:20px;height:20px;fill:var(--mute)}
 #newpop .it .cnt{margin-inline-start:auto}
-#npacts{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
-#newpop .nph{font-size:12px;font-weight:500;color:var(--mute);padding:8px 20px 4px}
-#newpop .pp{display:flex;align-items:center;gap:12px;width:100%;padding:8px 20px;background:none;border:0;color:inherit;text-align:start;cursor:pointer;font-size:14px}
+#npacts{padding:8px 0 0}
+#newpop .nph{font-size:16px;font-weight:400;color:var(--ink);padding:4px 24px 8px}
+#newpop .pp{display:flex;align-items:center;gap:16px;width:100%;min-height:52px;padding:6px 24px;background:none;border:0;color:inherit;text-align:start;cursor:pointer;font-size:14px}
+#newpop .pp .av{width:32px;height:32px;font-size:14px}
 #newpop .pp:hover{background:var(--hover)}
 #newpop .empty{padding:12px 20px;font-size:13px}
 .nsp{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;padding-bottom:16px}
@@ -1120,7 +1122,7 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
   </div>
 </div>
 <div id="newpop" class="hide" role="dialog" aria-label="צ'אט חדש">
-  <label class="npq"><input id="npq" type="search" placeholder="הוספת אדם אחד או יותר" aria-label="הוספת אדם אחד או יותר" autocomplete="off"></label>
+  <label class="npq"><input id="npq" type="search" placeholder="אפשר לצרף אדם אחד או יותר" aria-label="אפשר לצרף אדם אחד או יותר" autocomplete="off"></label>
   <div id="npacts"></div>
   <div id="nplist" aria-live="polite"></div>
 </div>
@@ -3458,7 +3460,7 @@ function openNewPop() {
   );
   const recent = () => {
     const L = st.spaces.filter((x) => x.dm).sort((a, b) => (b.last || "").localeCompare(a.last || "")).slice(0, 8);
-    const out = [el("div", "nph", "אנשים")];
+    const out = [el("div", "nph", "לעתים קרובות")];
     for (const x of L) { const b = el("button", "pp"); b.type = "button"; const t = el("div", "t"); t.append(el("div", "", x.title)); b.append(spAv(x, "s32"), t); b.onclick = () => { closeNewPop(); openSpace(x); }; out.push(b); }
     if (!L.length) out.push(el("div", "empty", "הקלידו שם או כתובת מייל"));
     $("nplist").replaceChildren(...out);
@@ -3469,8 +3471,11 @@ function openNewPop() {
   const orig = inp.oninput; inp.oninput = () => { if (inp.value.trim().length < 2) { recent(); return; } orig(); };
   pop.classList.remove("hide");
   const r = $("newbtn").getBoundingClientRect();
-  pop.style.top = (r.bottom + 6) + "px";
-  pop.style.insetInlineStart = Math.max(8, innerWidth - r.right) + "px";
+  // כמו בגוגל צ'אט: לצד הכפתור (ולא מתחתיו), בגובה הכפתור; בחלון צר – מתחתיו
+  const w = pop.offsetWidth, side = r.left - w - 5;
+  if (side >= 8) { pop.style.top = r.top + "px"; pop.style.insetInlineStart = (innerWidth - r.left + 5) + "px"; }
+  else { pop.style.top = (r.bottom + 6) + "px"; pop.style.insetInlineStart = Math.max(8, innerWidth - r.right) + "px"; }
+  pop.style.maxHeight = Math.min(510, innerHeight - parseFloat(pop.style.top) - 8) + "px";
   $("newbtn").setAttribute("aria-expanded", "true");
   inp.focus({ preventScroll: true });
 }
