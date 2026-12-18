@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-hr3FB8/bBDYbko3L6uhalwNTquYKERG2nkuZ9cq+O3k=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-bu90PiaYBi6plrnsL67z0oQ8dasxNU044YkdmOMq3iQ=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -545,18 +545,27 @@ body.navx #main{margin-inline-start:16px}
 #vacts{display:flex;align-items:center;gap:12px;margin-inline-start:auto}
 .tgl{display:flex;align-items:center;gap:12px;font-family:"Google Sans Text","Google Sans",Arial,sans-serif;font-size:14px;font-weight:500;color:var(--ink)}
 .tgl i{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .15s}
-.tgl i::after{content:"";position:absolute;top:3.5px;inset-inline-end:3.5px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:inset-inline-end .15s}
-.tgl.on i{background:var(--acc)}
-.tgl.on i::after{inset-inline-end:21.5px}
+.tgl i::after{content:"";position:absolute;top:3.5px;inset-inline-start:3.5px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:inset-inline-start .15s}
+.tgl.on i{background:var(--sel)}
+.tgl.on i::after{inset-inline-start:21.5px}
+.tgl.on i::before{content:"";position:absolute;z-index:1;top:6px;inset-inline-start:24px;width:16px;height:16px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M382-240L154-468l57-57L382-354L749-721l57%2C57L382-240Z%22/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%20-960%20960%20960%22%3E%3Cpath%20d%3D%22M382-240L154-468l57-57L382-354L749-721l57%2C57L382-240Z%22/%3E%3C/svg%3E") center/16px no-repeat}
 .pchip{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 12px;border-radius:9999px;background:var(--field);font-size:12px;font-weight:500;color:var(--ink)}
 .pchip svg{width:18px;height:18px}
 .pchip.on{background:var(--sel);color:var(--selink)}
 #vacts>.ib{width:36px;height:36px}
 .list{padding:0 0 16px}
-.hr{gap:16px;padding:10px 24px;min-height:62px;border-bottom:1px solid var(--line);color:#3f4946;align-items:flex-start}
+.hr{gap:16px;padding:0 24px;min-height:62px;border-bottom:0;color:#3f4946;align-items:flex-start}
+.hr>.t{padding:9px 0 6px;border-bottom:.8px solid #dae5e1;align-self:stretch}
+:root[data-theme=dark] .hr>.t{border-bottom-color:var(--line)}
+.hr>.av,.hr>.tav{margin-top:10px}
+.hr{position:relative}
+.hr>.t{padding-inline-end:16px}
+.hr>.ud{position:absolute;top:15px;inset-inline-end:24px;width:8px;height:8px;margin:0;background:#4a635e}
+.hr>.udt{position:absolute;top:11px;inset-inline-end:20px;margin:0}
+:root[data-theme=dark] .hr .ud{background:var(--ink)}
 :root[data-theme=dark] .hr{color:var(--mute)}
 .hr:hover{background:var(--hover)}
-.hr>.av{margin-top:1px}
+
 .hr .n{gap:12px}
 .hr .n span{font-size:14px;line-height:20px;color:#3f4946}
 :root[data-theme=dark] .hr .n span{color:var(--mute)}
@@ -949,12 +958,15 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 
 .upload-status{display:flex;flex-direction:column;gap:5px;width:min(260px,100%);padding:8px 10px;margin-top:5px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:12px;color:var(--mute)}
 .upload-status progress{width:100%;height:7px;accent-color:var(--acc)}
-/* מסך השרשורים: שורות כמו בדף הבית. שרשור ישן בשיחה: כרטיס כמו בתיוגים */
-.hr.un .d.thd{font-weight:400;color:var(--mute)}
-.hr .d .thq{color:inherit}
-.hr .d .thq svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:4px;fill:currentColor}
-.hr .tn{flex:none;font-size:12px;font-weight:700;color:var(--acc);margin-top:1px}
-.hr .tme{color:var(--acc);font-weight:700}
+/* שרשור בדף הבית, כמו בגוגל צ'אט: סמל השיחה עם תג שרשור, ההודעה הפותחת, והתגובה האחרונה עם קו מחבר */
+.hr .tav{position:relative;flex:none;display:block}
+.hr .tbadge{position:absolute;bottom:-4px;inset-inline-end:-4px;width:20px;height:20px;border-radius:50%;background:#4a635e;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 .8px var(--panel)}
+.hr .tbadge svg{width:12px;height:12px;fill:currentColor}
+.hr.thr .d b{font-weight:500;color:var(--ink)}
+.hr.un.thr .d{font-weight:400;color:#3f4946}
+:root[data-theme=dark] .hr.un.thr .d{color:var(--mute)}
+.hr .thr2{position:relative;padding-inline-start:17px;margin-top:2px}
+.hr .thr2 .con{position:absolute;top:-2px;inset-inline-start:2px;width:10px;height:13px;border:0 solid #bfc9c5;border-inline-start-width:1.5px;border-bottom-width:1.5px;border-end-start-radius:8px}
 /* שיחה מודגשת רק בגלל שרשור: סמל שרשור במקום הנקודה, כמו בגוגל צ'אט */
 .udt{display:inline-flex;flex:none;color:var(--acc)}
 .udt svg{width:16px;height:16px;fill:currentColor}
@@ -1212,7 +1224,7 @@ const ICON = {
   x: '<path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>',
   file: '<path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/>',
   play: '<path d="M320-200v-560l440 280-440 280Zm80-280Zm0 134 210-134-210-134v268Z"/>',
-  thread: '<path d="M880-80 720-240H320q-33 0-56.5-23.5T240-320v-40h440q33 0 56.5-23.5T760-440v-280h40q33 0 56.5 23.5T880-640v560ZM160-473l47-47h393v-280H160v327ZM80-280v-520q0-33 23.5-56.5T160-880h440q33 0 56.5 23.5T680-800v280q0 33-23.5 56.5T600-440H240L80-280Zm80-240v-280 280Z"/>',
+  thread: '<path d="M216-144q-29.7,0-50.85-21.15T144-216q0-31 18.5-57.5T210-310l78-26V-607q0-8-4-14t-12-8l-62-21q-29-10-47.5-36.5T144-744q0-29.7 21.15-50.85T216-816H744q29.7,0 50.85,21.15T816-744q0,31-18.5,57.5T750-650l-78,26v271q0,8 4,14t12,8l62,21q29,10 47.5,35.15T816-219q0,30.94-20,52.97T744-144H216ZM600-364L232-241q-9,3-12.5,9.5T216-216H744q0-9-3.5-15.5T728-241l-62-21q-29-10-47.5-34.8T600-353v-11ZM744-744H216q0,9 3.5,15.5T232-719l62,21q29,10 47.5,34.95T360-607v11L728-719q9-3 12.5-9.5T744-744ZM360-520v160l240-80V-600L360-520ZM480-744Zm0,528Zm0-420Zm0,308Zm0-152Z"/>',
   chat: '<path d="M240-400h320v-80H240v80Zm0-120h480v-80H240v80Zm0-120h480v-80H240v80ZM80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z"/>',
   copy: '<path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"/>',
   edit: '<path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>',
@@ -1809,15 +1821,14 @@ function draftList() {
 }
 // שורה של שרשור במסך השרשורים: כמו שורת שיחה בדף הבית (סמל השיחה, שם ושעה, ההודעה הפותחת ומי ענה)
 function thRow(s, x) {
-  const w = el("div", "spw"), b = el("button", "hr un");
-  const t = el("div", "t"), n = el("div", "n"), d = el("div", "d thd"), d2 = el("div", "d");
+  const w = el("div", "spw"), b = el("button", "hr un thr");
+  const t = el("div", "t"), n = el("div", "n"), d = el("div", "d thd"), d2 = el("div", "d thr2");
   n.append(el("span", "", s.title), el("small", "", fmtWhen(x.last)));
-  const q = el("span", "thq"); q.append(icon("thread"), (x.rootWho ? x.rootWho + ": " : "") + (plainFmt(x.root || "") || "הודעה קודמת"));
-  d.append(q);
-  if (x.toMe) d2.append(el("span", "tme", "@ "));
-  d2.append((x.who ? x.who + ": " : "") + plainFmt(x.text || ""));
+  d.append(el("b", "", (x.rootWho || "") + (x.rootWho ? ": " : "")), plainFmt(x.root || "") || "הודעה קודמת");
+  d2.append(el("i", "con"), el("b", "", (x.who ? x.who + ": " : "")), (x.toMe ? "@ " : "") + plainFmt(x.text || ""));
   t.append(n, d, d2);
-  b.append(spAv(s), t, el("span", "tn", x.n === 1 ? "חדשה" : x.n + " חדשות"));
+  const av = el("span", "tav"), bd = el("span", "tbadge"); bd.append(icon("thread")); av.append(spAv(s), bd);
+  b.append(av, t, el("span", "ud"));
   b.setAttribute("aria-label", "שרשור ב" + s.title + ", " + (x.root || "") + ", " + (x.n === 1 ? "תגובה חדשה אחת" : x.n + " תגובות חדשות") + (x.toMe ? ", תייגו אותך" : ""));
   b.onclick = () => openThreadFrom(s.space, x);
   const done = ibtn("check", "סימון כנקרא", async (e) => { e.stopPropagation(); await markThreadsRead(s, [x]); renderNav(); renderView(); }, "sm more");
@@ -1870,7 +1881,7 @@ function renderView() {
     // כמו בגוגל צ'אט: כפתור "שרשורים" ליד המתג "לא נקראו", והשרשורים שאני עוקב אחריהם בתוך רשימת דף הבית
     const unOn = !!st.unonly, thOn = !!st.homeTh;
     const tb = el("button", "pchip" + (thOn ? " on" : "")); tb.type = "button"; tb.setAttribute("aria-pressed", String(thOn));
-    tb.append(icon("thread"), el("span", "", "שרשורים")); tb.onclick = () => { st.homeTh = !st.homeTh; renderView(); };
+    tb.append(icon("thread"), el("span", "", "שרשור")); tb.onclick = () => { st.homeTh = !st.homeTh; renderView(); };
     const sw = el("button", "tgl" + (unOn ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(unOn));
     sw.append(el("span", "", "לא נקראו"), el("i")); sw.onclick = () => { st.unonly = !st.unonly; st.hf = st.unonly ? "unread" : "all"; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); renderView(); };
     acts.append(sw, tb);
