@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-Bnp50uddhqxxGsbcaaT3ELvnbNanmGqQ7eSpOLG6HRs=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-FfAKje524DeGZjPv62RZBKzbKUhk+8RsmAjjokCqaqA=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -1005,7 +1005,6 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
     <div class="navs">
       <button class="ni" data-v="home" data-i="home">דף הבית</button>
       <button class="ni" data-v="mentions" data-i="at">תיוגים</button>
-      <button class="ni" data-v="threads" data-i="thread">שרשורים<b class="cnt" id="tcnt"></b></button>
       <button class="ni" data-v="starred" data-i="star">מסומן בכוכב</button>
       <button class="ni" data-v="drafts" data-i="file">טיוטות<b class="dcnt" id="dcnt"></b></button>
       <button class="ni" data-v="browse" data-i="explore">חיפוש מרחבים</button>
@@ -1569,7 +1568,6 @@ function renderNav() {
   document.title = (un ? "(" + un + ") " : "") + TITLE;
   document.querySelectorAll(".navs [data-v]").forEach((b) => { const on = !st.cur && st.view === b.dataset.v && !isMob(); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const dn = draftList().length; $("dcnt").textContent = dn || "";
-  const tn = st.spaces.filter((s) => !s.muted).reduce((a, s) => a + thList(s).length, 0); $("tcnt").textContent = tn || ""; document.querySelector('.ni[data-v=threads]').classList.toggle("un", tn > 0);
   const out = [];
   const f = el("div", "filt");
   const u = el("button", "chip" + (st.unonly ? " on" : ""), "לא נקראו" + (un ? " (" + un + ")" : "")); u.type = "button"; u.setAttribute("aria-pressed", String(!!st.unonly)); u.onclick = () => { st.unonly = !st.unonly; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); };
@@ -1866,15 +1864,20 @@ function renderView() {
   if (v === "home") {
     $("vtitle").textContent = "דף הבית";
     chips.classList.add("hide");
-    const sw = el("button", "tgl" + (st.hf === "unread" ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(st.hf === "unread"));
-    sw.append(el("span", "", "לא נקראו"), el("i")); sw.onclick = () => { st.hf = st.hf === "unread" ? "all" : "unread"; st.unonly = st.hf === "unread"; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); renderView(); }; acts.append(sw);
-    for (const [k, label, ic] of [["dm", "צ'אטים", "person"], ["sp", "מרחבים", "people"]]) {
-      const c = el("button", "pchip" + (st.hf === k ? " on" : "")); c.type = "button"; c.setAttribute("aria-pressed", String(st.hf === k)); c.append(icon(ic === "person" ? "chat" : ic), el("span", "", label)); c.onclick = () => { st.hf = st.hf === k ? "all" : k; if (st.unonly) { st.unonly = false; store.set("chat_unonly", ""); renderNav(); } renderView(); }; acts.append(c);
-    }
+    // כמו בגוגל צ'אט: כפתור "שרשורים" ליד המתג "לא נקראו", והשרשורים שאני עוקב אחריהם בתוך רשימת דף הבית
+    const unOn = !!st.unonly, thOn = !!st.homeTh;
+    const tb = el("button", "pchip" + (thOn ? " on" : "")); tb.type = "button"; tb.setAttribute("aria-pressed", String(thOn));
+    tb.append(icon("thread"), el("span", "", "שרשורים")); tb.onclick = () => { st.homeTh = !st.homeTh; renderView(); };
+    const sw = el("button", "tgl" + (unOn ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(unOn));
+    sw.append(el("span", "", "לא נקראו"), el("i")); sw.onclick = () => { st.unonly = !st.unonly; st.hf = st.unonly ? "unread" : "all"; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); renderView(); };
+    acts.append(sw, tb);
     if (st.spaces.some((s) => s.unread || thList(s).length)) acts.append(ibtn("check", "סימון הכל כנקרא", markAllRead, ""));
-    const L = st.spaces.filter((s) => !isHidden(s) && (st.hf === "all" || (st.hf === "unread" ? unreadOf(s) : st.hf === "dm" ? s.dm : !s.dm))).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
-    for (const s of L) out.push(hrow(s));
-    if (!L.length && st.spaces.length && st.hf === "unread") { const e = el("div", "bigempty"), i = el("i"); i.append(icon("check")); e.append(i, el("b", "", "התעדכנת בכל ההודעות"), el("span", "", "אין שיחות עם הודעות שלא נקראו")); out.push(e); }
+    const thItems = st.spaces.filter((s) => !s.muted && !isHidden(s)).flatMap((s) => thList(s).map((x) => [x.last || "", () => thRow(s, x)]));
+    const spItems = thOn ? [] : st.spaces.filter((s) => !isHidden(s) && (!unOn || unreadOf(s))).map((s) => [s.last || "", () => hrow(s)]);
+    const L = spItems.concat(thItems).sort((a, b) => b[0].localeCompare(a[0]));
+    for (const [, make] of L) out.push(make());
+    if (!L.length && thOn) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("thread")); e.append(i, el("b", "", "אין תגובות חדשות בשרשורים"), el("span", "", "כשמישהו עונה בשרשור שפתחת, שענית בו או שתייגו אותך בו, הוא יופיע כאן.")); out.push(e); }
+    else if (!L.length && st.spaces.length && unOn) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("check")); e.append(i, el("b", "", "התעדכנת בכל ההודעות"), el("span", "", "אין שיחות עם הודעות שלא נקראו")); out.push(e); }
     else if (!L.length) out.push(el("div", "empty", st.spaces.length ? "אין כאן שיחות" : "טוען..."));
   } else if (v === "threads") {
     $("vtitle").textContent = "שרשורים";
