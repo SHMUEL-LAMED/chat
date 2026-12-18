@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-FfAKje524DeGZjPv62RZBKzbKUhk+8RsmAjjokCqaqA=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-hr3FB8/bBDYbko3L6uhalwNTquYKERG2nkuZ9cq+O3k=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -199,8 +199,12 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .mt code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-family:ui-monospace,Consolas,monospace;font-size:.92em;direction:ltr;unicode-bidi:embed}
 .mt pre{margin:4px 0;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;direction:ltr;text-align:left;white-space:pre-wrap}
 .mt a{color:var(--link)}
-.q{display:block;max-width:100%;text-align:start;border-inline-start:3px solid var(--acc);border-radius:2px;padding:2px 10px;margin:2px 0 4px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.q b{display:block;color:var(--ink);font-size:12px;font-weight:500}
+.q{display:block;width:calc(100% + 16px);max-width:calc(100% + 16px);text-align:start;background:var(--panel);color:var(--ink);border:0;border-radius:16px;padding:8px 12px;margin:-4px -8px 8px;font-size:14px;line-height:20px}
+.q:hover{box-shadow:inset 0 0 0 1px var(--line)}
+.q .qh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.q .qh b{font-size:14px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .qx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.av.s16{width:16px;height:16px;font-size:9px}
 .rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .rx button{background:var(--panel);border:1px solid #bec9c5;border-radius:14px;padding:0 8px;font-size:13px;line-height:24px;height:28px}
 :root[data-theme=dark] .rx button{border-color:var(--line)}
@@ -245,9 +249,9 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .row:not(.mine) .mb{padding-inline-end:96px}
 .row.mine .hd b{display:none}
 .row.mine .bub .ed{color:inherit;opacity:.72}
-.row.mine .q{border-color:currentColor;color:inherit;opacity:.85}
+.row.mine .q{color:var(--ink)}
 .row.mine .mt a{color:inherit}
-.row.mine .q b{color:inherit}
+.row.mine .q b{color:var(--ink)}
 
 
 .row.mine .file svg{color:inherit}
@@ -2358,9 +2362,11 @@ function msgEl(p, m, s, cont, q) {
   } else if (st.stars[m.id]) b.append(icon("star", "st"));
   const bub = el("div", "bub");
   if (m.quote) {
+    // כמו בגוגל צ'אט: ההודעה המצוטטת היא כרטיס לבן בתוך הבועה, עם התמונה והשם של מי שכתב אותה
     const qb = el("button", "q"); qb.type = "button";
-    if (m.quote.who) qb.append(el("b", "", m.quote.who));
-    qb.append(plainFmt(m.quote.text) || "הודעה מצוטטת");
+    if (m.quote.who) { const qh = el("span", "qh"); qh.append(avatar(m.quote.who, "s16"), el("b", "", m.quote.who)); qb.append(qh); }
+    qb.append(el("span", "qx", plainFmt(m.quote.text) || "הודעה מצוטטת"));
+    qb.setAttribute("aria-label", "מעבר להודעה המצוטטת" + (m.quote.who ? " של " + m.quote.who : ""));
     qb.onclick = () => jumpTo(p, m.quote.id);
     bub.append(qb);
   }
