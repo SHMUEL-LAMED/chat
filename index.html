@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-qNw2kkkuWWLShmMRRFT26W7KCMdD195EhKDGG/+Iqc0=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-sfFjNXJ4JxpzQtEgYovkP40N9hahF0Rjmn9RQuWHN5k=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -945,6 +945,19 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 
 .upload-status{display:flex;flex-direction:column;gap:5px;width:min(260px,100%);padding:8px 10px;margin-top:5px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:12px;color:var(--mute)}
 .upload-status progress{width:100%;height:7px;accent-color:var(--acc)}
+/* מסך השרשורים ושרשורים ישנים עם תגובות חדשות */
+.thcard{display:block;width:100%;text-align:start;background:var(--panel);border:0;border-radius:16px;padding:12px 16px;margin:0 0 8px;color:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.thcard:hover{background:var(--rowh)}
+.thcard .tsp{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.thcard .trt{font-weight:700;margin:4px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thcard .tlast{color:var(--tmute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thcard .tn{color:var(--acc);font-weight:700;font-size:12px;margin-top:4px}
+.thcard .tme{color:var(--bad);font-weight:700}
+.thwrap{position:relative}
+.thwrap .ib.sm{position:absolute;top:8px;inset-inline-end:8px}
+.oldth{margin:8px 20px;display:flex;flex-direction:column;gap:6px}
+.oldth .thcard{margin:0;padding:8px 14px}
+.oldth .tsp{color:var(--acc);font-weight:700}
 /* שרשור עם תגובות חדשות, כמו בגוגל צ'אט */
 .rep.unr{color:var(--acc);font-weight:700}
 .rep .rnew{font-weight:700;color:var(--acc)}
@@ -989,6 +1002,7 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
     <div class="navs">
       <button class="ni" data-v="home" data-i="home">דף הבית</button>
       <button class="ni" data-v="mentions" data-i="at">תיוגים</button>
+      <button class="ni" data-v="threads" data-i="thread">שרשורים<b class="dcnt" id="tcnt"></b></button>
       <button class="ni" data-v="starred" data-i="star">מסומן בכוכב</button>
       <button class="ni" data-v="drafts" data-i="file">טיוטות<b class="dcnt" id="dcnt"></b></button>
       <button class="ni" data-v="browse" data-i="explore">חיפוש מרחבים</button>
@@ -1486,7 +1500,9 @@ const fullDate = (iso) => (iso ? new Date(iso).toLocaleString("he-IL", { weekday
 const visible = () => document.visibilityState === "visible";
 const isMob = () => matchMedia("(max-width:760px)").matches;
 const spaceOf = (id) => st.spaces.find((x) => x.space === id);
-const unreadOf = (s) => s.unread && !s.muted;
+// שרשורים שאני עוקב אחריהם עם תגובות חדשות (מהשרת), בלי מה שכבר קראתי כאן ועוד לא התעדכן בשרת
+const thList = (s) => (s.th || []).filter((x) => !(st.thRead[x.thread] && Date.parse(st.thRead[x.thread]) >= Date.parse(x.last)));
+const unreadOf = (s) => (s.unread || thList(s).length > 0) && !s.muted;
 const myName = () => { const m = st.cur && (st.mem[st.cur.space] || []).find((x) => x.me); return (m && m.name) || store.get("chat_me_name") || "אני"; };
 
 // ---- העדפות
@@ -1523,6 +1539,14 @@ async function loadSpaces() {
       if (s.last > (st.seen[s.space] || "")) { if (here && visible()) loadMsgs(M); else if (wantNotify(s)) { notify(s); ping(); } }
     }
     st.seen = Object.fromEntries(list.map((s) => [s.space, s.unread ? s.last : ""]));
+    // התראה על תגובה חדשה בשרשור שאני עוקב אחריו (פתחתי, עניתי או תייגו אותי), כמו בגוגל צ'אט
+    const thNow = {};
+    for (const s of list) for (const x of thList(s)) {
+      thNow[x.thread] = x.last;
+      const open = st.side === "th" && T.thread === x.thread && visible();
+      if (st.thNote && x.last > (st.thNote[x.thread] || "") && !open && !s.muted && wantNotifyTh(s, x)) { notifyTh(s, x); ping(); }
+    }
+    st.thNote = Object.assign(st.thNote || {}, thNow);
     renderNav(); renderView();
     if (!loadSpaces.done) { loadSpaces.done = 1; fromHash(); }
   } catch (e) { if (!st.spaces.length && st.token) $("lists").replaceChildren(el("div", "empty", e.message)); }
@@ -1541,6 +1565,7 @@ function renderNav() {
   document.title = (un ? "(" + un + ") " : "") + TITLE;
   document.querySelectorAll(".navs [data-v]").forEach((b) => { const on = !st.cur && st.view === b.dataset.v && !isMob(); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const dn = draftList().length; $("dcnt").textContent = dn || "";
+  const tn = st.spaces.filter((s) => !s.muted).reduce((a, s) => a + thList(s).length, 0); $("tcnt").textContent = tn || "";
   const out = [];
   const f = el("div", "filt");
   const u = el("button", "chip" + (st.unonly ? " on" : ""), "לא נקראו" + (un ? " (" + un + ")" : "")); u.type = "button"; u.setAttribute("aria-pressed", String(!!st.unonly)); u.onclick = () => { st.unonly = !st.unonly; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); };
@@ -1687,9 +1712,12 @@ $("railnav").onclick = toggleNav;
 $("shortsh").onclick = () => { const x = $("shortsh").classList.toggle("x"); $("shortsh").setAttribute("aria-expanded", String(!x)); document.querySelector(".navs").classList.toggle("hide", x); };
 document.querySelectorAll(".navs [data-v]").forEach((b) => b.onclick = () => go(b.dataset.v));
 async function markAllRead() {
-  const list = st.spaces.filter((s) => s.unread);
+  const list = st.spaces.filter((s) => s.unread || thList(s).length);
   toast("מסמן " + list.length + " שיחות כנקראו...");
-  await Promise.all(list.map((s) => api("read", { space: s.space }).then(() => { s.unread = false; if (st.seen) st.seen[s.space] = ""; }).catch(() => {})));
+  await Promise.all(list.map((s) => Promise.all([
+    s.unread ? api("read", { space: s.space }).then(() => { s.unread = false; if (st.seen) st.seen[s.space] = ""; }).catch(() => {}) : null,
+    thList(s).length ? markThreadsRead(s) : null,
+  ])));
   renderNav(); renderView(); toast("כל השיחות סומנו כנקראו");
 }
 
@@ -1709,6 +1737,20 @@ function wantNotify(s) {
   if (lev === "off") return false;
   if (lev === "mentions") { const t = String(s.preview || ""), n = store.get("chat_me_name") || ""; return (n && t.includes("@" + n)) || /@(all|כולם)/i.test(t); }
   return true;
+}
+function wantNotifyTh(s, x) { const lev = st.nlev[s.space] || "all"; return lev === "all" || (lev === "mentions" && x.toMe); }
+function notifyTh(s, x) {
+  if (!setBell()) return;
+  try {
+    const n = new Notification(s.title + " · שרשור", { body: (x.who ? x.who + ": " : "") + plainFmt(x.text || "") + (x.root ? "\nבתגובה ל: " + plainFmt(x.root).slice(0, 80) : ""), tag: x.thread });
+    n.onclick = () => { window.focus(); n.close(); openThreadFrom(s.space, x); };
+  } catch (e) {}
+}
+// פתיחת שרשור מתוך מסך השרשורים או מהתראה: השיחה נפתחת, והשרשור בצד
+function openThreadFrom(space, x) {
+  const s = spaceOf(space); if (!s) return;
+  st.thHint = { thread: x.thread, n: x.n || 0 };
+  openSpace(s, { thread: x.thread });
 }
 function notifyMenu(s, anchor) {
   const cur = st.nlev[s.space] || "all";
@@ -1760,6 +1802,29 @@ function draftList() {
   }
   return out.sort((a, b) => (b[0].last || "").localeCompare(a[0].last || ""));
 }
+// כרטיס של שרשור עם תגובות חדשות (במסך השרשורים ובשרשורים ישנים בתוך שיחה)
+function thCard(s, x, inConv) {
+  const w = el("div", "thwrap"), b = el("button", "thcard"); b.type = "button";
+  const sp = el("div", "tsp"); sp.append(icon("thread"), el("span", "", inConv ? "תגובה חדשה בשרשור ישן" : s.title), el("span", "", "· " + fmtWhen(x.last)));
+  const rt = el("div", "trt", (x.rootWho ? x.rootWho + ": " : "") + (plainFmt(x.root || "") || "הודעה קודמת"));
+  const ls = el("div", "tlast", (x.who ? x.who + ": " : "") + plainFmt(x.text || ""));
+  const n = el("div", "tn", x.n === 1 ? "תגובה חדשה" : x.n + " תגובות חדשות");
+  if (x.toMe) n.append(el("span", "tme", " · תייגו אותך"));
+  b.append(sp, rt, ls, n);
+  b.setAttribute("aria-label", "שרשור ב" + s.title + ": " + (x.root || "") + ". " + n.textContent);
+  b.onclick = () => inConv ? (st.thHint = { thread: x.thread, n: x.n }, openThread(x.thread)) : openThreadFrom(s.space, x);
+  w.append(b);
+  if (!inConv) w.append(ibtn("check", "סימון כנקרא", async (e) => { e.stopPropagation(); await markThreadsRead(s, [x]); renderNav(); renderView(); }, "sm"));
+  return w;
+}
+// סימון שרשורים כנקראו: מיד באתר, ובגוגל צ'אט דרך השרת
+async function markThreadsRead(s, items) {
+  const L = items || thList(s);
+  if (!L.length) return;
+  for (const x of L) st.thRead[x.thread] = x.last;
+  saveRead();
+  for (let i = 0; i < L.length; i += 20) await api("read", { space: s.space, threads: L.slice(i, i + 20).map((x) => x.thread) }).catch((e) => toast(e.message));
+}
 function draftRow(s, th, text) {
   const w = el("div", "spw"), b = el("button", "hr");
   const t = el("div", "t"), n = el("div", "n"), d = el("div", "d");
@@ -1801,11 +1866,18 @@ function renderView() {
     for (const [k, label, ic] of [["dm", "צ'אטים", "person"], ["sp", "מרחבים", "people"]]) {
       const c = el("button", "pchip" + (st.hf === k ? " on" : "")); c.type = "button"; c.setAttribute("aria-pressed", String(st.hf === k)); c.append(icon(ic === "person" ? "chat" : ic), el("span", "", label)); c.onclick = () => { st.hf = st.hf === k ? "all" : k; if (st.unonly) { st.unonly = false; store.set("chat_unonly", ""); renderNav(); } renderView(); }; acts.append(c);
     }
-    if (st.spaces.some((s) => s.unread)) acts.append(ibtn("check", "סימון הכל כנקרא", markAllRead, ""));
+    if (st.spaces.some((s) => s.unread || thList(s).length)) acts.append(ibtn("check", "סימון הכל כנקרא", markAllRead, ""));
     const L = st.spaces.filter((s) => !isHidden(s) && (st.hf === "all" || (st.hf === "unread" ? unreadOf(s) : st.hf === "dm" ? s.dm : !s.dm))).sort((a, b) => (b.last || "").localeCompare(a.last || ""));
     for (const s of L) out.push(hrow(s));
     if (!L.length && st.spaces.length && st.hf === "unread") { const e = el("div", "bigempty"), i = el("i"); i.append(icon("check")); e.append(i, el("b", "", "התעדכנת בכל ההודעות"), el("span", "", "אין שיחות עם הודעות שלא נקראו")); out.push(e); }
     else if (!L.length) out.push(el("div", "empty", st.spaces.length ? "אין כאן שיחות" : "טוען..."));
+  } else if (v === "threads") {
+    $("vtitle").textContent = "שרשורים";
+    chips.append(el("span", "stt", "שרשורים שאתה עוקב אחריהם (פתחת, ענית או תייגו אותך) עם תגובות חדשות, מכל השיחות"));
+    const L = st.spaces.filter((s) => !s.muted).flatMap((s) => thList(s).map((x) => [s, x])).sort((a, b) => b[1].last.localeCompare(a[1].last));
+    if (L.length) acts.append(ibtn("check", "סימון כל השרשורים כנקראו", async () => { await Promise.all([...new Set(L.map(([s]) => s))].map(markThreadsRead)); renderNav(); renderView(); toast("כל השרשורים סומנו כנקראו"); }, ""));
+    for (const [s, x] of L) out.push(thCard(s, x));
+    if (!L.length) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("thread")); e.append(i, el("b", "", "אין תגובות חדשות בשרשורים"), el("span", "", "כשמישהו עונה בשרשור שפתחת, שענית בו או שתייגו אותך בו, הוא יופיע כאן.")); out.push(e); }
   } else if (v === "mentions") {
     $("vtitle").textContent = "תיוגים";
     chips.append(el("span", "stt", st.scanning ? "בודק את השיחות האחרונות..." : "הודעות שהזכירו אותך (או את כולם) בשיחות האחרונות"));
@@ -1969,6 +2041,7 @@ async function loadMsgs(p) {
     if (pk(p) !== key) return;
     if (p.loadedKey !== key) { p.loadedKey = key; p.older = []; p.more = !!j.more; p.oldest = j.oldest || ""; p.divider = th ? thDiv(p, j.messages || []) : s.unread && j.lastRead ? j.lastRead : ""; }
     p.latest = j.messages || [];
+    if (!th) p.old = j.old || [];
     remember(p.space, p.latest, th);
     st.pending = st.pending.filter((x) => x.state !== "sent");
     paint(p);
@@ -2242,7 +2315,7 @@ const saveRead = () => { const k = Object.keys(st.thRead); if (k.length > 3000) 
 function markThread(p, ms) {
   const last = ms.filter((x) => !x.mine).reduce((a, x) => (x.at > a ? x.at : a), "");
   if (!last || (st.thRead[p.thread] && Date.parse(st.thRead[p.thread]) >= Date.parse(last))) return;
-  st.thRead[p.thread] = last; saveRead();
+  st.thRead[p.thread] = last; saveRead(); renderNav();
   api("read", { space: p.space, thread: p.thread }).catch(() => {});
 }
 const saveSeen = () => { const k = Object.keys(st.thSeen); if (k.length > 3000) for (const x of k.slice(0, k.length - 3000)) delete st.thSeen[x]; saveJ("chat_thseen", st.thSeen); };
@@ -2425,6 +2498,9 @@ function paint(p) {
     keep(m.id, JSON.stringify(m) + "|" + cont + "|" + q + "|" + !!st.stars[m.id] + "|" + memSig + "|" + (th ? 0 : thNew(m)), () => msgEl(p, m, s, cont, q));
     prev = m;
   }
+  // שרשורים ישנים (ההודעה הפותחת לא נטענה) עם תגובות חדשות
+  const oldL = th || q ? [] : (p.old || []).filter((x) => !(st.thRead[x.thread] && Date.parse(st.thRead[x.thread]) >= Date.parse(x.last)) && !(st.side === "th" && T.thread === x.thread));
+  if (oldL.length) keep("oldth", JSON.stringify(oldL), () => { const d = el("div", "oldth"); for (const x of oldL) d.append(thCard(s, x, true)); return d; });
   for (const x of pend) keep(x.id, x.state, () => pendEl(x));
   // עדכון במקום: רק מה שהשתנה זז
   let ref = box.firstChild;
@@ -2584,7 +2660,8 @@ function setSideHead() {
 async function openThread(t) {
   if (!st.cur) return;
   if (st.side === "th" && T.thread === t) return;
-  const r0 = allMsgs(M).find((x) => x.thread === t); T.pendNew = r0 ? thNew(r0) : 0;
+  const r0 = allMsgs(M).find((x) => x.thread === t), hint = st.thHint && st.thHint.thread === t ? st.thHint.n : 0; st.thHint = null;
+  T.pendNew = r0 ? thNew(r0) : hint;
   showSide("th"); T.space = st.cur.space; T.thread = t; switchView(T); setSideHead();
   if (!isMob()) setTimeout(() => T.text.focus({ preventScroll: true }), 50);
   await loadMsgs(T);
@@ -2793,6 +2870,17 @@ function openMenu(p, m, anchor) {
   if (m.text || (m.atts || []).some((a) => a.ref)) items.push(menuItem("fwd", "העברת ההודעה", () => forward(m)));
   items.push(sep());
   if (p.kind === "main" && !m.mine) items.push(menuItem("unread", "סימון שההודעה לא נקראה", async () => { try { await api("unread", { space: s.space, at: m.at }); s.unread = true; if (st.seen) st.seen[s.space] = s.last; closeConv(); toast("סומן כלא נקרא"); } catch (e) { toast(e.message); } }));
+  // סימון שרשור כלא נקרא: בהודעה הפותחת – מהתגובה האחרונה של מישהו אחר; בתוך השרשור – מהתגובה שנבחרה
+  if (m.thread && s && !s.dm && (p.kind === "th" ? !m.mine && m.id !== allMsgs(p)[0].id : m.replies && m.lastRep)) items.push(menuItem("unread", "סימון השרשור כלא נקרא", async () => {
+    const at = p.kind === "th" ? m.at : m.lastRep;
+    try {
+      await api("unread", { space: s.space, thread: m.thread, at });
+      st.thRead[m.thread] = new Date(Date.parse(at) - 1000).toISOString(); saveRead();
+      delete st.thSeen[m.thread];
+      if (st.side === "th" && T.thread === m.thread) closeSide();
+      loadMsgs(M); loadSpaces(); toast("השרשור סומן כלא נקרא");
+    } catch (e) { toast(e.message); }
+  }));
   items.push(menuItem("star", st.stars[m.id] ? "הסרת הכוכב" : "סימון בכוכב", () => toggleStar(Object.assign({}, m, { space: s.space, title: s.title, dm: s.dm, inTh: p.kind === "th" && m.id !== allMsgs(p)[0].id }))));
   items.push(menuItem("link", "העתקת הקישור להודעה", () => copy(linkOf(m.id), "הקישור הועתק")));
   if (m.text) items.push(menuItem("copy", "העתקת הטקסט", () => copy(m.text)));
