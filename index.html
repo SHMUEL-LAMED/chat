@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-3yST0B2dsNWEqZCRW3zcv6Tmgaj4xEWlws9CJ0GNeKU=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-i1UJxDJv+e/Yifu8j7O14IExjmFjrCHbCjOS5CSaAj8=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -955,6 +955,12 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 .udt{display:inline-flex;flex:none;color:var(--acc)}
 .udt svg{width:16px;height:16px;fill:currentColor}
 .hr .udt{align-self:center}
+/* תמונות של מי שענה בשרשור, מתחת להודעה, כמו בגוגל צ'אט */
+.rep .ravs{display:inline-flex;flex-direction:row}
+.rep .ravs .av{width:20px;height:20px;font-size:10px;box-shadow:0 0 0 2px var(--panel)}
+.rep .ravs .av+.av{margin-inline-start:-6px}
+.rep .ravs .av{position:relative}.rep .ravs .av:nth-child(1){z-index:3}.rep .ravs .av:nth-child(2){z-index:2}.rep .ravs .av:nth-child(3){z-index:1}
+.rep .ravs .av canvas{width:100%;height:100%;border-radius:50%}
 /* שרשור עם תגובות חדשות, כמו בגוגל צ'אט */
 .rep.unr{color:var(--acc);font-weight:700}
 .rep .rnew{font-weight:700;color:var(--acc)}
@@ -2365,7 +2371,13 @@ function msgEl(p, m, s, cont, q) {
   }
   if (canThread(p, m) && m.replies) {
     const nw = thNew(m), t = el("button", "rep" + (nw ? " unr" : "")); t.type = "button";
-    t.append(icon("thread"), el("span", "", m.replies + (m.replies === 1 ? " תגובה" : " תגובות")));
+    if (m.repliers && m.repliers.length) {
+      const rv = el("span", "ravs");
+      for (const r of m.repliers) { const a = avatar(r.who === "אתה" ? myName() : r.who, "", photoUrl(r.photo, 40)); a.title = r.who; rv.append(a); }
+      t.append(rv);
+    } else t.append(icon("thread"));
+    t.append(el("span", "", m.replies + (m.replies === 1 ? " תגובה" : " תגובות")));
+    t.title = m.repliers && m.repliers.length ? "ענו: " + m.repliers.map((r) => r.who).join(", ") : "";
     if (nw) t.append(el("span", "rnew", nw === 1 ? "תגובה חדשה" : nw + " חדשות"));
     t.setAttribute("aria-label", "פתיחת השרשור, " + m.replies + (m.replies === 1 ? " תגובה" : " תגובות") + (nw ? ", " + (nw === 1 ? "תגובה חדשה אחת" : nw + " תגובות חדשות") : ""));
     t.onclick = () => openThread(m.thread); b.append(t);
