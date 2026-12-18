@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-i1UJxDJv+e/Yifu8j7O14IExjmFjrCHbCjOS5CSaAj8=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-Bnp50uddhqxxGsbcaaT3ELvnbNanmGqQ7eSpOLG6HRs=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -2000,7 +2000,7 @@ function setHead() {
   $("csub").textContent = [s.dm ? "צ'אט" : mem && mem.length ? mem.length + " חברים" : "מרחב", s.muted ? "מושתק" : "", s.pinned ? "מוצמד" : "", s.last ? "פעילות אחרונה: " + fmtWhen(s.last) : ""].filter(Boolean).join(" · ");
   $("cav").replaceChildren(spAv(s, "s32"));
   $("cext").classList.toggle("hide", !s.ext);
-  for (const id of ["infobtn", "thrbtn"]) $(id).classList.toggle("hide", !!s.dm);
+  $("infobtn").title = s.dm ? "פרטי הצ'אט" : "משתתפים"; $("infobtn").setAttribute("aria-label", s.dm ? "פרטי הצ'אט" : "חלונית המשתתפים");
   $("mcount").textContent = mem && mem.length ? mem.length : ""; $("mcount").classList.toggle("hide", !(mem && mem.length) || s.dm);
 }
 function switchView(p) {
@@ -2305,7 +2305,8 @@ const onlyEmoji = (t) => { const x = String(t || "").trim(); if (!x || x.length 
 // אמוג'י שבחרת לאחרונה מופיעים ראשונים בסרגל שמעל ההודעה
 const recentEmo = () => { const r = (st.rxRecent || []).filter(Boolean); for (const e of ["😂", "👍", "🙏"]) if (r.length < 3 && !r.includes(e)) r.push(e); return r.slice(0, 3); };
 const useEmo = (e) => { st.rxRecent = [e].concat((st.rxRecent || []).filter((x) => x !== e)).slice(0, 8); saveJ("chat_recent_emo", st.rxRecent); };
-const canThread = (p, m) => p.kind === "main" && m.thread && st.cur && !st.cur.dm;
+// גם בשיחה פרטית אפשר לענות בשרשור, כמו בגוגל צ'אט
+const canThread = (p, m) => p.kind === "main" && m.thread && st.cur;
 // שרשורים: כמה תגובות כבר ראית בכל שרשור, כדי לסמן תגובות חדשות כמו בגוגל צ'אט
 // thNew מהשרת: מצב הקריאה של השרשור בגוגל צ'אט עצמו (מסונכרן עם גוגל צ'אט ועם כל המכשירים).
 // thRead: עד איזו תגובה קראת כאן, כדי שהסימון ייעלם מיד גם לפני שהשרת מתעדכן. בלי מידע מהשרת: ספירה מקומית.
@@ -2395,7 +2396,7 @@ function msgEl(p, m, s, cont, q) {
   else tbb("quote", "ציטוט בתשובה", () => { setQuote(p, m); p.text.focus(); });
   tbb("more", "פעולות נוספות", (x) => openMenu(p, m, x));
   if (bub.parentNode) { bub.append(tb); row.append(b); } else row.append(b, tb);
-  row.oncontextmenu = (e) => { if (e.target.closest("a,img,audio,video")) return; e.preventDefault(); openMenu(p, m, row.querySelector(".tb button:last-child") || row); };
+  row.oncontextmenu = (e) => { if (e.target.closest("a,img,audio,video")) return; e.preventDefault(); st.menuAt = { x: e.clientX, y: e.clientY }; openMenu(p, m, row.querySelector(".tb button:last-child") || row); };
   row.onkeydown = (e) => { if (e.target !== row) return; if (e.key === "Enter" || e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); openMenu(p, m, row.querySelector(".tb button:last-child") || row); } };
   row.onclick = (e) => { if (!matchMedia("(hover:none)").matches || e.target.closest("a,button,audio,video")) return; const on = !row.classList.contains("sel"); document.querySelectorAll(".row.sel").forEach((x) => x.classList.remove("sel")); row.classList.toggle("sel", on); };
   return row;
@@ -2558,7 +2559,7 @@ function showSide(kind) {
   $("thpane").classList.toggle("hide", kind !== "th"); $("infob").classList.toggle("hide", kind === "th");
   $("sidehead").classList.toggle("hide", tabbed); $("ptabs").classList.toggle("hide", !tabbed);
   const dm = !!(st.cur && st.cur.dm);
-  $("ptabs").querySelectorAll(".ptab").forEach((b) => { const on = b.dataset.k === kind; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.classList.toggle("hide", dm && b.dataset.k !== "files"); });
+  $("ptabs").querySelectorAll(".ptab").forEach((b) => { const on = b.dataset.k === kind; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.classList.toggle("hide", dm && b.dataset.k === "members"); });
   for (const [id, k] of [["infobtn", "members"], ["filesbtn", "files"], ["thrbtn", "threads"]]) { $(id).classList.toggle("on", kind === k); $(id).setAttribute("aria-expanded", String(kind === k)); }
 }
 // חלונית הצד של גוגל צ'אט: משתתפים, קבצים וקישורים, שרשורים
@@ -2723,6 +2724,18 @@ function placePop(pop, anchor) {
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
   pop.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
 }
+// תפריט של הודעה: לצד הבועה (בצד שיש בו מקום), כדי שלא יסתיר את ההודעה; בגובה הכפתור או הלחיצה; תמיד בתוך החלון
+function placeBeside(pop, anchor) {
+  pop.classList.remove("hide");
+  const w = pop.offsetWidth, h = pop.offsetHeight, row = anchor.closest(".row");
+  const bub = row && (row.querySelector(".bub") || row.querySelector(".mb"));
+  const ar = anchor.getBoundingClientRect(), br = bub ? bub.getBoundingClientRect() : ar;
+  const top = st.menuAt ? st.menuAt.y : ar.height ? ar.top : br.top; st.menuAt = null;
+  const right = innerWidth - br.right - 8, left = br.left - 8;
+  const x = right >= w + 4 ? br.right + 4 : left >= w + 4 ? br.left - w - 4 : right >= left ? innerWidth - w - 8 : 8;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px";
+  pop.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + "px";
+}
 const menuItem = (ic, label, fn, cls) => { const b = el("button", "it" + (cls ? " " + cls : "")); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(icon(ic), el("span", "", label)); b.onclick = (e) => { if (!b.dataset.keep) closeMenu(true); fn(e, b); }; return b; };
 const sureItem = (ic, label, again, fn) => { const b = menuItem(ic, label, (e) => { if (!b.dataset.sure) { e.stopPropagation(); b.dataset.sure = "1"; b.lastChild.textContent = again; delete b.dataset.keep; return; } fn(); }, "danger"); b.dataset.keep = "1"; return b; };
 function popMenu(items, anchor) {
@@ -2730,7 +2743,8 @@ function popMenu(items, anchor) {
   const a = document.activeElement;
   menuFrom = a && a !== document.body && !$("menu").contains(a) ? a : anchor;
   if (anchor.hasAttribute && anchor.hasAttribute("aria-haspopup")) { anchor.setAttribute("aria-expanded", "true"); menuFrom = anchor; }
-  $("menu").replaceChildren(...items); placePop($("menu"), anchor);
+  $("menu").replaceChildren(...items);
+  if (anchor.closest && anchor.closest(".tb, .row")) placeBeside($("menu"), anchor); else placePop($("menu"), anchor);
   const first = $("menu").querySelector(".it") || $("menu").querySelector("button");
   if (first) first.focus({ preventScroll: true });
 }
@@ -2877,6 +2891,8 @@ function openMenu(p, m, anchor) {
   emo.append(plus);
   const items = [emo];
   const sep = () => el("div", "msep");
+  if (canThread(p, m)) items.push(menuItem("thread", "תשובה בשרשור", () => openThread(m.thread)));
+  items.push(menuItem("quote", "ציטוט בתשובה", () => { setQuote(p, m); p.text.focus(); }));
   if (m.mine) {
     if (m.text) items.push(menuItem("edit", "עריכת ההודעה", () => startEdit(p, m)));
     items.push(sureItem("trash", "מחיקה", "ללחוץ שוב כדי למחוק", () => { closeMenu(); removeMsg(p, m); }));
@@ -2885,7 +2901,7 @@ function openMenu(p, m, anchor) {
   items.push(sep());
   if (p.kind === "main" && !m.mine) items.push(menuItem("unread", "סימון שההודעה לא נקראה", async () => { try { await api("unread", { space: s.space, at: m.at }); s.unread = true; if (st.seen) st.seen[s.space] = s.last; closeConv(); toast("סומן כלא נקרא"); } catch (e) { toast(e.message); } }));
   // סימון שרשור כלא נקרא: בהודעה הפותחת – מהתגובה האחרונה של מישהו אחר; בתוך השרשור – מהתגובה שנבחרה
-  if (m.thread && s && !s.dm && (p.kind === "th" ? !m.mine && m.id !== allMsgs(p)[0].id : m.replies && m.lastRep)) items.push(menuItem("unread", "סימון השרשור כלא נקרא", async () => {
+  if (m.thread && s && (p.kind === "th" ? !m.mine && m.id !== allMsgs(p)[0].id : m.replies && m.lastRep)) items.push(menuItem("unread", "סימון השרשור כלא נקרא", async () => {
     const at = p.kind === "th" ? m.at : m.lastRep;
     try {
       await api("unread", { space: s.space, thread: m.thread, at });
@@ -2898,7 +2914,7 @@ function openMenu(p, m, anchor) {
   items.push(menuItem("star", st.stars[m.id] ? "הסרת הכוכב" : "סימון בכוכב", () => toggleStar(Object.assign({}, m, { space: s.space, title: s.title, dm: s.dm, inTh: p.kind === "th" && m.id !== allMsgs(p)[0].id }))));
   items.push(menuItem("link", "העתקת הקישור להודעה", () => copy(linkOf(m.id), "הקישור הועתק")));
   if (m.text) items.push(menuItem("copy", "העתקת הטקסט", () => copy(m.text)));
-  if (m.text) items.push(menuItem("quote", "העתקה כציטוט", () => copy(m.text.split("\n").map((l) => "> " + l).join("\n") + "\n— " + (m.mine ? myName() : m.who) + ", " + fullDate(m.at))));
+  if (m.text) items.push(menuItem("copy", "העתקה כציטוט", () => copy(m.text.split("\n").map((l) => "> " + l).join("\n") + "\n— " + (m.mine ? myName() : m.who) + ", " + fullDate(m.at))));
   if (m.reacts && m.reacts.length) items.push(sep(), menuItem("smile", "מי הגיב", () => showReactors(m)));
   popMenu(items, anchor);
 }
