@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-sfFjNXJ4JxpzQtEgYovkP40N9hahF0Rjmn9RQuWHN5k=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AKYOg9vQZzGeYHXs6cJmqT73T4Lu8Vt4KQWEulTiuQc=' 'sha256-9M80XgN9wZOPtevaJ/lz91q8Ylvf8kp+lotITeNrOzQ=' ; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&family=Google+Sans+Flex:wght@400;500&display=swap">
@@ -945,23 +945,20 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 
 .upload-status{display:flex;flex-direction:column;gap:5px;width:min(260px,100%);padding:8px 10px;margin-top:5px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:12px;color:var(--mute)}
 .upload-status progress{width:100%;height:7px;accent-color:var(--acc)}
-/* מסך השרשורים ושרשורים ישנים עם תגובות חדשות */
-.thcard{display:block;width:100%;text-align:start;background:var(--panel);border:0;border-radius:16px;padding:12px 16px;margin:0 0 8px;color:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);position:relative}
-.thcard:hover{background:var(--rowh)}
-.thcard .tsp{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
-.thcard .trt{font-weight:700;margin:4px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.thcard .tlast{color:var(--tmute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.thcard .tn{color:var(--acc);font-weight:700;font-size:12px;margin-top:4px}
-.thcard .tme{color:var(--bad);font-weight:700}
-.thwrap{position:relative}
-.thwrap .ib.sm{position:absolute;top:8px;inset-inline-end:8px}
-.oldth{margin:8px 20px;display:flex;flex-direction:column;gap:6px}
-.oldth .thcard{margin:0;padding:8px 14px}
-.oldth .tsp{color:var(--acc);font-weight:700}
+/* מסך השרשורים: שורות כמו בדף הבית. שרשור ישן בשיחה: כרטיס כמו בתיוגים */
+.hr.un .d.thd{font-weight:400;color:var(--mute)}
+.hr .d .thq{color:inherit}
+.hr .d .thq svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:4px;fill:currentColor}
+.hr .tn{flex:none;font-size:12px;font-weight:700;color:var(--acc);margin-top:1px}
+.hr .tme{color:var(--acc);font-weight:700}
+.card.oldth{width:auto;margin:8px 20px 8px 20px;cursor:pointer}
+.card.oldth .q{display:block;margin:0 0 6px;padding-inline-start:10px;border-inline-start:3px solid var(--line);color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.oldth .rep{margin-top:6px;padding-inline-start:0}
 /* שרשור עם תגובות חדשות, כמו בגוגל צ'אט */
 .rep.unr{color:var(--acc);font-weight:700}
 .rep .rnew{font-weight:700;color:var(--acc)}
 .rep .rnew::before{content:"·";margin-inline-end:6px;color:var(--tmute);font-weight:500}
+.card.oldth .rep .rnew::before{content:none}
 .thc.unr .tht,.thc.unr .thh b{font-weight:700}
 .thc.unr .thn{font-weight:700}
 .thc.unr .thn::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-inline-start:8px;vertical-align:middle}
@@ -1002,7 +999,7 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
     <div class="navs">
       <button class="ni" data-v="home" data-i="home">דף הבית</button>
       <button class="ni" data-v="mentions" data-i="at">תיוגים</button>
-      <button class="ni" data-v="threads" data-i="thread">שרשורים<b class="dcnt" id="tcnt"></b></button>
+      <button class="ni" data-v="threads" data-i="thread">שרשורים<b class="cnt" id="tcnt"></b></button>
       <button class="ni" data-v="starred" data-i="star">מסומן בכוכב</button>
       <button class="ni" data-v="drafts" data-i="file">טיוטות<b class="dcnt" id="dcnt"></b></button>
       <button class="ni" data-v="browse" data-i="explore">חיפוש מרחבים</button>
@@ -1565,7 +1562,7 @@ function renderNav() {
   document.title = (un ? "(" + un + ") " : "") + TITLE;
   document.querySelectorAll(".navs [data-v]").forEach((b) => { const on = !st.cur && st.view === b.dataset.v && !isMob(); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const dn = draftList().length; $("dcnt").textContent = dn || "";
-  const tn = st.spaces.filter((s) => !s.muted).reduce((a, s) => a + thList(s).length, 0); $("tcnt").textContent = tn || "";
+  const tn = st.spaces.filter((s) => !s.muted).reduce((a, s) => a + thList(s).length, 0); $("tcnt").textContent = tn || ""; document.querySelector('.ni[data-v=threads]').classList.toggle("un", tn > 0);
   const out = [];
   const f = el("div", "filt");
   const u = el("button", "chip" + (st.unonly ? " on" : ""), "לא נקראו" + (un ? " (" + un + ")" : "")); u.type = "button"; u.setAttribute("aria-pressed", String(!!st.unonly)); u.onclick = () => { st.unonly = !st.unonly; store.set("chat_unonly", st.unonly ? "1" : ""); renderNav(); };
@@ -1802,20 +1799,36 @@ function draftList() {
   }
   return out.sort((a, b) => (b[0].last || "").localeCompare(a[0].last || ""));
 }
-// כרטיס של שרשור עם תגובות חדשות (במסך השרשורים ובשרשורים ישנים בתוך שיחה)
-function thCard(s, x, inConv) {
-  const w = el("div", "thwrap"), b = el("button", "thcard"); b.type = "button";
-  const sp = el("div", "tsp"); sp.append(icon("thread"), el("span", "", inConv ? "תגובה חדשה בשרשור ישן" : s.title), el("span", "", "· " + fmtWhen(x.last)));
-  const rt = el("div", "trt", (x.rootWho ? x.rootWho + ": " : "") + (plainFmt(x.root || "") || "הודעה קודמת"));
-  const ls = el("div", "tlast", (x.who ? x.who + ": " : "") + plainFmt(x.text || ""));
-  const n = el("div", "tn", x.n === 1 ? "תגובה חדשה" : x.n + " תגובות חדשות");
-  if (x.toMe) n.append(el("span", "tme", " · תייגו אותך"));
-  b.append(sp, rt, ls, n);
-  b.setAttribute("aria-label", "שרשור ב" + s.title + ": " + (x.root || "") + ". " + n.textContent);
-  b.onclick = () => inConv ? (st.thHint = { thread: x.thread, n: x.n }, openThread(x.thread)) : openThreadFrom(s.space, x);
-  w.append(b);
-  if (!inConv) w.append(ibtn("check", "סימון כנקרא", async (e) => { e.stopPropagation(); await markThreadsRead(s, [x]); renderNav(); renderView(); }, "sm"));
-  return w;
+// שורה של שרשור במסך השרשורים: כמו שורת שיחה בדף הבית (סמל השיחה, שם ושעה, ההודעה הפותחת ומי ענה)
+function thRow(s, x) {
+  const w = el("div", "spw"), b = el("button", "hr un");
+  const t = el("div", "t"), n = el("div", "n"), d = el("div", "d thd"), d2 = el("div", "d");
+  n.append(el("span", "", s.title), el("small", "", fmtWhen(x.last)));
+  const q = el("span", "thq"); q.append(icon("thread"), (x.rootWho ? x.rootWho + ": " : "") + (plainFmt(x.root || "") || "הודעה קודמת"));
+  d.append(q);
+  if (x.toMe) d2.append(el("span", "tme", "@ "));
+  d2.append((x.who ? x.who + ": " : "") + plainFmt(x.text || ""));
+  t.append(n, d, d2);
+  b.append(spAv(s), t, el("span", "tn", x.n === 1 ? "חדשה" : x.n + " חדשות"));
+  b.setAttribute("aria-label", "שרשור ב" + s.title + ", " + (x.root || "") + ", " + (x.n === 1 ? "תגובה חדשה אחת" : x.n + " תגובות חדשות") + (x.toMe ? ", תייגו אותך" : ""));
+  b.onclick = () => openThreadFrom(s.space, x);
+  const done = ibtn("check", "סימון כנקרא", async (e) => { e.stopPropagation(); await markThreadsRead(s, [x]); renderNav(); renderView(); }, "sm more");
+  w.append(b, done); return w;
+}
+// שרשור ישן בתוך שיחה (ההודעה הפותחת לא נטענה): כרטיס כמו בתיוגים, עם סיכום התגובות כמו מתחת להודעה
+function oldCard(s, x) {
+  const b = el("div", "card oldth"); b.tabIndex = 0; b.setAttribute("role", "button");
+  const h = el("div", "ch"), w = el("div");
+  w.append(el("b", "", x.who || "תגובה חדשה"), el("small", "", "בשרשור ישן · " + fmtWhen(x.last)));
+  h.append(avatar(x.who || "?", "s32"), w);
+  const q = el("span", "q", (x.rootWho ? x.rootWho + ": " : "") + (plainFmt(x.root || "") || "הודעה קודמת"));
+  const t = el("div", "ct", plainFmt(x.text || ""));
+  const r = el("span", "rep unr"); r.append(icon("thread"), el("span", "rnew", x.n === 1 ? "תגובה חדשה" : x.n + " תגובות חדשות"));
+  b.append(h, q, t, r);
+  b.setAttribute("aria-label", "תגובה חדשה בשרשור ישן: " + (x.root || "") + ". " + (x.who || "") + ": " + (x.text || ""));
+  const open = () => { st.thHint = { thread: x.thread, n: x.n }; openThread(x.thread); };
+  b.onclick = open; b.onkeydown = (e) => { if (e.target === b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } };
+  return b;
 }
 // סימון שרשורים כנקראו: מיד באתר, ובגוגל צ'אט דרך השרת
 async function markThreadsRead(s, items) {
@@ -1876,7 +1889,7 @@ function renderView() {
     chips.append(el("span", "stt", "שרשורים שאתה עוקב אחריהם (פתחת, ענית או תייגו אותך) עם תגובות חדשות, מכל השיחות"));
     const L = st.spaces.filter((s) => !s.muted).flatMap((s) => thList(s).map((x) => [s, x])).sort((a, b) => b[1].last.localeCompare(a[1].last));
     if (L.length) acts.append(ibtn("check", "סימון כל השרשורים כנקראו", async () => { await Promise.all([...new Set(L.map(([s]) => s))].map(markThreadsRead)); renderNav(); renderView(); toast("כל השרשורים סומנו כנקראו"); }, ""));
-    for (const [s, x] of L) out.push(thCard(s, x));
+    for (const [s, x] of L) out.push(thRow(s, x));
     if (!L.length) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("thread")); e.append(i, el("b", "", "אין תגובות חדשות בשרשורים"), el("span", "", "כשמישהו עונה בשרשור שפתחת, שענית בו או שתייגו אותך בו, הוא יופיע כאן.")); out.push(e); }
   } else if (v === "mentions") {
     $("vtitle").textContent = "תיוגים";
@@ -2500,7 +2513,7 @@ function paint(p) {
   }
   // שרשורים ישנים (ההודעה הפותחת לא נטענה) עם תגובות חדשות
   const oldL = th || q ? [] : (p.old || []).filter((x) => !(st.thRead[x.thread] && Date.parse(st.thRead[x.thread]) >= Date.parse(x.last)) && !(st.side === "th" && T.thread === x.thread));
-  if (oldL.length) keep("oldth", JSON.stringify(oldL), () => { const d = el("div", "oldth"); for (const x of oldL) d.append(thCard(s, x, true)); return d; });
+  if (oldL.length) keep("oldth", JSON.stringify(oldL), () => { const d = el("div"); for (const x of oldL) d.append(oldCard(s, x)); return d; });
   for (const x of pend) keep(x.id, x.state, () => pendEl(x));
   // עדכון במקום: רק מה שהשתנה זז
   let ref = box.firstChild;
