@@ -1289,7 +1289,63 @@ function attachmentType(a) {
   const type = String(a.type || "").split(";")[0].trim().toLowerCase();
   if (type && type !== "application/octet-stream") return type;
   const ext = String(a.name || "").split(".").pop().toLowerCase();
-  return ({jpg:"image/jpeg",jpeg:"image/jpeg",jfif:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",bmp:"image/bmp",avif:"image/avif",mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime",ogv:"video/ogg",mkv:"video/x-matroska",avi:"video/x-msvideo",mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg",wav:"audio/wav"})[ext] || type;
+  return ({jpg:"image/jpeg",jpeg:"image/jpeg",jfif:"image/jpeg",png:"image/png",gif:"image/gif",webp:"image/webp",bmp:"image/bmp",avif:"image/avif",mp4:"video/mp4",m4v:"video/mp4",webm:"video/webm",mov:"video/quicktime",ogv:"video/ogg",mkv:"video/x-matroska",avi:"video/x-msvideo",mp3:"audio/mpeg",m4a:"audio/mp4",ogg:"audio/ogg",wav:"audio/wav"})[ext] || (typeof FILE_EXTS !== "undefined" && Object.keys(FILE_EXTS).find(t => FILE_EXTS[t].includes(ext))) || type;
+}
+// הורדה תקנית: שם הקובץ ומזהה האחסון אינם בהכרח אותו הדבר.
+const FILE_EXTS = Object.freeze({
+  "video/mp4":["mp4","m4v"], "video/quicktime":["mov"], "video/webm":["webm"],
+  "video/x-matroska":["mkv"], "video/x-msvideo":["avi"], "video/ogg":["ogv"],
+  "audio/mp4":["m4a"], "audio/mpeg":["mp3"], "audio/ogg":["ogg","oga","opus"],
+  "audio/wav":["wav"], "audio/webm":["webm"], "audio/aac":["aac"], "audio/flac":["flac"],
+  "image/jpeg":["jpg","jpeg","jfif"], "image/png":["png"], "image/gif":["gif"],
+  "image/webp":["webp"], "image/bmp":["bmp"], "image/avif":["avif"],
+  "application/pdf":["pdf"], "application/zip":["zip"],
+  "text/plain":["txt"], "text/csv":["csv"], "application/json":["json"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":["docx"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":["xlsx"],
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation":["pptx"]
+});
+function fileExt(name) { return /\.([a-z0-9]{1,12})$/i.exec(String(name || ""))?.[1].toLowerCase() || ""; }
+function fileNameForType(name, type) {
+  const clean = String(name || "file").replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").trim().replace(/[. ]+$/, "") || "file";
+  const exts = FILE_EXTS[type], ext = fileExt(clean);
+  if (!exts || exts.includes(ext)) return clean;
+  if (ext && !/^(audio|video|image)\//.test(type) && !Object.values(FILE_EXTS).some(xs => xs.includes(ext))) return clean;
+  // החלף רק סיומת מוכרת של קובץ אחר; אל תמחק חלקים משם עם נקודות.
+  const known = Object.values(FILE_EXTS).some(xs => xs.includes(ext));
+  return (known ? clean.slice(0, -ext.length - 1) : clean) + "." + exts[0];
+}
+async function fileIdentity(blob, a) {
+  let type = attachmentType({name:a.name, type:blob.type});
+  if (!type || type === "application/octet-stream") type = attachmentType(a) || "application/octet-stream";
+  const u = new Uint8Array(await blob.slice(0, 256).arrayBuffer());
+  const ascii = (o, n) => String.fromCharCode(...u.subarray(o, o+n));
+  // זיהוי מכולת ISO BMFF גם כשהשרת מחזיר UUID ו-octet-stream.
+  if (u.length >= 16 && ascii(4,4) === "ftyp") {
+    const brand = ascii(8,4);
+    const brands = [brand]; for (let i=16; i+4<=Math.min(u.length, u32(u,0)); i+=4) brands.push(ascii(i,4));
+    if (brands.some(b => b === "avif" || b === "avis")) type = "image/avif";
+    else if (brands.some(b => /^(heic|heix|hevc|hevx|mif1|msf1)$/.test(b))) {
+      // אין להציג תמונת HEIF כאילו היתה סרטון.
+    } else if (brand === "qt  ") type = "video/quicktime";
+    else if (/^M4[ABP] $/.test(brand) || type === "audio/mp4" || fileExt(a.name) === "m4a") type = "audio/mp4";
+    else if (brands.some(b => /^(isom|iso[2-9]|mp4[12]|avc1|M4V |dash|MSNV)$/.test(b))) type = "video/mp4";
+  } else if (ascii(0,4) === "%PDF") type = "application/pdf";
+  else if (u.length >= 8 && u[0] === 137 && ascii(1,3) === "PNG" && u[4] === 13 && u[5] === 10 && u[6] === 26 && u[7] === 10) type = "image/png";
+  else if (u[0] === 255 && u[1] === 216 && u[2] === 255) type = "image/jpeg";
+  else if (ascii(0,6) === "GIF87a" || ascii(0,6) === "GIF89a") type = "image/gif";
+  else if (ascii(0,4) === "RIFF" && ascii(8,4) === "WEBP") type = "image/webp";
+  else if (ascii(0,4) === "RIFF" && ascii(8,4) === "WAVE") type = "audio/wav";
+  else if (ascii(0,4) === "RIFF" && ascii(8,4) === "AVI ") type = "video/x-msvideo";
+  return {name:fileNameForType(a.name,type),type};
+}
+async function saveAttachment(r, a) {
+  const id = await fileIdentity(r.blob,a);
+  const blob = r.blob.type === id.type ? r.blob : r.blob.slice(0,r.blob.size,id.type);
+  const url = URL.createObjectURL(blob);
+  saveAs(url,id.name);
+  setTimeout(() => URL.revokeObjectURL(url),60000);
+  return id.name;
 }
 // נטפרי חוסם או מעכב וידאו, שמע ותמונות שמגיעים מהרשת, אבל מעביר טקסט.
 // לכן כל הקבצים יורדים כחלקים של JSON עם base64 (2MB כל חלק, 4 במקביל, עד 5 ניסיונות לכל חלק, וחלק שנתקע מבוטל אחרי 30 שניות),
@@ -1443,7 +1499,7 @@ async function download(a) {
   try {
     toast("מוריד את " + a.name + "...");
     const r = await blobOf(a, (d, n) => { if (n > 1) toast("מוריד את " + a.name + "... " + Math.round((d / n) * 100) + "%"); });
-    saveAs(r.url, a.name); toast("ההורדה הסתיימה: " + a.name);
+    const name = await saveAttachment(r, a); toast("ההורדה הסתיימה: " + name);
   } catch (e) { toast(e.message); }
 }
 
@@ -2303,7 +2359,7 @@ function attBody(a, p) {
       };
       const r = await blobOf(a, (d2, n) => { const pc = n > 1 ? Math.round((d2 / n) * 100) + "%" : ""; if (earlyUrl) status.textContent = "ממשיך לטעון את שאר הסרטון… " + pc; else lbl.textContent = "טוען… " + pc; }, onEarly);
       full = true;
-      d.type = "button"; d.append(icon("file"),el("span","","הורדת " + a.name)); d.onclick = () => saveAs(r.url,a.name);
+      d.type = "button"; d.append(icon("file"),el("span","","הורדת " + a.name)); d.onclick = () => saveAttachment(r,a).catch(e => toast(e.message));
       if (earlyUrl) {
         // מעבר לקובץ המלא מאותה נקודה, בלי לעצור את הנגינה
         const at = p.currentTime, playing = !p.paused && !p.ended;
@@ -3020,7 +3076,8 @@ async function pickFile(p, f) {
   if (p.files.length >= MAX_FILES) return toast("אפשר לצרף עד " + MAX_FILES + " קבצים להודעה");
   if (f.size > MAX_FILE) return toast("הקובץ גדול מדי (עד 200 מגה לקובץ)");
   if (!f.size) return toast("הקובץ ריק");
-  setFiles(p, p.files.concat({name:f.name || "file",type:attachmentType(f) || "application/octet-stream",size:f.size,blob:f})); p.text.focus();
+  const id = await fileIdentity(f,f);
+  setFiles(p, p.files.concat({name:id.name,type:id.type,size:f.size,blob:f})); p.text.focus();
 }
 // הקריאה של כל קובץ מסתיימת לפני הבא, כדי שהמגבלות ייבדקו נכון
 async function pickFiles(p, list) { for (const f of [...list]) { await pickFile(p, f); } }
