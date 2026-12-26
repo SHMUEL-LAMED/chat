@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-tDT7MjIpui4yFkYccHgVEQcjePe3IsHlmZirh9FiEEI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' https://drive.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-YBLEJvgm/arZmGWBcQ3WF7B1tKqnIrOr+gVqddmPRGQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="preconnect" href="https://ydcfafijktzasrkkxyux.supabase.co" crossorigin>
@@ -410,9 +410,6 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .keys td{padding:6px 0;border-bottom:1px solid var(--line)}
 .keys td:last-child{text-align:end;white-space:nowrap}
 kbd{font-family:inherit;font-size:12px;background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;direction:ltr;display:inline-block}
-#vimg canvas{max-width:100%;max-height:calc(100vh - 110px);border-radius:8px;display:block;margin:0 auto}
-#viewer .vb{display:flex;gap:10px;justify-content:center;margin-top:12px}
-#viewer .vb button{background:var(--panel);padding:8px 18px;border-radius:20px}
 #toast{position:fixed;z-index:50;bottom:24px;left:50%;transform:translateX(-50%);background:#303030;color:#f2f2f2;padding:12px 18px;border-radius:6px;font-size:14px;box-shadow:var(--pop);max-width:calc(100vw - 48px)}
 body.dense .row{padding-top:3px}
 body.dense .row.cont{padding-top:0}
@@ -997,6 +994,83 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 .thc.unr .thn::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-inline-start:8px;vertical-align:middle}
 #thrbtn{position:relative}
 #thrbtn[data-n]::after{content:attr(data-n);position:absolute;top:2px;inset-inline-end:0;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--acc);color:var(--accink);font-size:11px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--tbar)}
+/* ---- תצוגה מקדימה: כרטיס קובץ, כרטיס קישור וחלון התצוגה */
+.ft{width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--fc,#5f6368);color:#fff;font:700 10px/1 "Google Sans",Arial,sans-serif;direction:ltr}
+.ft svg,.file .ft svg,.row.mine .file .ft svg{width:20px;height:20px;color:#fff}
+.file .ftx{display:flex;flex-direction:column;flex:1;min-width:0;line-height:18px}
+.file .ftx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:right}
+.file .ftx small{font-size:12px;opacity:.75}
+.lwrap{position:relative;margin-top:4px;width:360px;max-width:100%}
+.lcard{display:flex;align-items:stretch;min-height:76px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);color:var(--ink);text-decoration:none;text-align:start}
+.lcard:hover{background:var(--rowh)}
+.lcard .lx{flex:1;min-width:0;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.lcard .ls{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);min-width:0}
+.lcard .ls svg{width:14px;height:14px;color:var(--fc,var(--mute))}
+.lcard .ls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcard b{font-size:14px;line-height:20px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}
+.lcard .ld{font-size:12px;line-height:17px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:right}
+.lcard .lt{position:relative;flex:none;width:96px;background:var(--soft);display:grid;place-items:center}
+.lcard .lt canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lcard.big{flex-direction:column}
+.lcard.big .lt{width:100%;aspect-ratio:16/9;order:-1;background:#101413}
+.lcard .vplay{position:relative;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.lcard .vplay svg{width:26px;height:26px;fill:#171d1b}
+.lcard[aria-busy=true] .lx::after{content:"";height:10px;width:70%;border-radius:5px;background:var(--field);animation:lpulse 1.2s ease-in-out infinite alternate}
+@keyframes lpulse{to{opacity:.4}}
+.lagain{position:absolute;bottom:10px;inset-inline-end:12px;color:var(--link);font-size:12px;font-weight:500;padding:4px 8px;border-radius:12px;background:var(--panel)}
+.lagain:hover{background:var(--hover)}
+.fchip .fcn{display:flex;align-items:center;gap:6px;width:auto;height:auto;border-radius:4px;flex:0 1 auto;min-width:0;text-align:start}
+.fchip .fcn svg{width:20px;height:20px}
+.fchip .fcn:hover span{text-decoration:underline}
+#viewer{z-index:45;background:rgba(0,0,0,.6)}
+.vw{display:flex;flex-direction:column;width:min(1100px,100%);height:min(860px,100%);min-height:0;background:var(--panel);border-radius:20px;overflow:hidden;box-shadow:var(--pop)}
+.vwh{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 8px;padding-inline:16px 8px;border-bottom:1px solid var(--line);flex:none}
+.vwt{flex:1;min-width:0;display:flex;flex-direction:column}
+.vwt b{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:right}
+.vwt small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vwh a.ib{color:var(--mute)}
+.vws{flex:1;min-height:0;position:relative;display:flex}
+#vbody{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;background:var(--soft)}
+#vbody>*{flex:none}
+#vbody>canvas{margin:auto;display:block;max-width:100%;max-height:100%;cursor:zoom-in}
+#vbody.zoom>canvas{max-width:none;max-height:none;cursor:zoom-out}
+#vbody>iframe{flex:1;width:100%;border:0;background:#fff}
+#vbody.vid{background:#000}
+#vbody.vid>iframe,#vbody.vid>video{flex:none;margin:auto;width:100%;max-height:100%;aspect-ratio:16/9;background:#000}
+#vbody.vid>video{aspect-ratio:auto;width:auto;max-width:100%}
+#vbody.vid.tall>iframe{width:auto;height:100%;max-width:100%;aspect-ratio:9/16}
+#vbody>audio{margin:auto;width:min(480px,90%)}
+.vmsg{margin:auto;padding:24px;max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--mute)}
+.vmsg .ft{width:64px;height:64px;border-radius:14px;font-size:16px}
+.vmsg .ft svg{width:32px;height:32px}
+.vmsg b{color:var(--ink);font-size:16px;font-weight:500}
+.vspin{width:32px;height:32px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:vspin .9s linear infinite}
+@keyframes vspin{to{transform:rotate(360deg)}}
+.vload{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:var(--soft)}
+#vhint{flex:none;padding:8px 16px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+.vnav{position:absolute;top:50%;transform:translateY(-50%);z-index:1;width:44px;height:44px;border-radius:50%;background:var(--panel);box-shadow:var(--pop);display:grid;place-items:center;color:var(--ink)}
+.vnav:hover{filter:brightness(.95)}
+#vprev{inset-inline-start:12px}#vnext{inset-inline-end:12px}
+#vprev svg{transform:rotate(180deg)}
+.vdoc{width:min(800px,100% - 24px);margin:12px auto;padding:28px 32px;background:var(--panel);border-radius:8px;line-height:1.6;overflow-wrap:anywhere}
+.vdoc p{margin:0 0 8px;min-height:1em;white-space:pre-wrap}
+.vdoc h2,.vdoc h3,.vdoc h4{margin:16px 0 8px;font-weight:500;line-height:1.35}
+pre.vdoc{white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace;tab-size:4;unicode-bidi:plaintext;text-align:start}
+.vtblw{overflow:auto;max-width:100%;flex:1 1 auto!important;min-height:0}
+.vtbl{border-collapse:collapse;font-size:13px;background:var(--panel)}
+.vtbl td,.vtbl th{border:1px solid var(--line);padding:5px 10px;max-width:360px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
+.vtbl th{position:sticky;top:0;background:var(--soft);font-weight:500;color:var(--mute);text-align:center}
+.vdoc .vtbl{margin:8px 0;max-width:100%}
+.vtabs{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--panel)}
+.vtabs .chip{flex:none}
+.vnote{padding:8px 16px;font-size:12px;color:var(--mute);text-align:center}
+@media (max-width:760px){
+  #viewer{padding:0}
+  .vw{border-radius:0;height:100%}
+  .vwh{padding-inline:12px 4px;gap:2px}.vwh .ft{display:none}
+  .vdoc{padding:18px 16px}
+  .vnav{width:40px;height:40px;opacity:.9}
+}
 </style>
 </head>
 <body>
@@ -1163,7 +1237,14 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
     <button type="button" class="btn hide" id="gcreate">יצירה</button>
   </div>
 </div>
-<div id="viewer" class="over hide"><div role="dialog" aria-modal="true" aria-label="תצוגת תמונה"><div id="vimg" role="img"></div><div class="vb"><button type="button" id="vdl">הורדה</button><button type="button" id="vx">סגירה</button></div></div></div>
+<div id="viewer" class="over hide"><div class="vw" role="dialog" aria-modal="true" aria-labelledby="vname">
+  <div class="vwh"><i id="vic"></i><div class="vwt"><b id="vname"></b><small id="vmeta" aria-live="polite"></small></div>
+    <button type="button" class="ib hide" id="vzoom" title="גודל מלא" aria-label="גודל מלא" aria-pressed="false"></button><span id="vdrv"></span>
+    <a class="ib hide" id="vext" target="_blank" rel="noopener noreferrer" data-i="popout"></a>
+    <button type="button" class="ib" id="vdl" title="הורדה" aria-label="הורדה" data-i="dl"></button><button type="button" class="ib" id="vx" title="סגירה" aria-label="סגירה" data-i="x"></button></div>
+  <div class="vws"><button type="button" class="vnav hide" id="vprev" title="הקובץ הקודם" aria-label="הקובץ הקודם" data-i="left"></button><div id="vbody"></div><button type="button" class="vnav hide" id="vnext" title="הקובץ הבא" aria-label="הקובץ הבא" data-i="left"></button></div>
+  <div id="vhint" class="hide"></div>
+</div></div>
 <div id="toast" class="hide" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
@@ -1192,7 +1273,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   json(k, d) { try { return JSON.parse(this.get(k, "")) || d; } catch (e) { return d; } },
 };
-const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false }, store.json("chat_prefs", {}));
+const prefs = Object.assign({ theme: "auto", fs: "m", dense: false, enter: true, sound: false, links: true }, store.json("chat_prefs", {}));
 const st = {
   token: (()=>{try{return sessionStorage.getItem("chat_token")||""}catch{return ""}})(), spaces: [], cur: null, view: "home", hf: store.get("chat_unonly", "") === "1" ? "unread" : "all", invites: [], browse: { q: "", results: [], joined: [], note: "" }, bqEl: null, unonly: store.get("chat_unonly", "") === "1",
   drafts: {}, stars: store.json("chat_stars", {}), coll: store.json("chat_coll", {}), sort: store.json("chat_sort", {}), rxRecent: store.json("chat_recent_emo", []), navAll: {}, thMode: "all", thSeen: store.json("chat_thseen", {}), thRead: store.json("chat_thread_read", {}), nlev: store.json("chat_nlev", {}), sinfo: {}, mng: "members", bAll: false, hidden: store.json("chat_hidden", {}),
@@ -1543,7 +1624,7 @@ function logout(silent) {
   store.del("chat_token"); store.del("chat_drafts");
   st.drafts = {}; st.pending = []; st.seen = null; st.spaces = []; st.cache = {}; st.ment = null; st.msgc.clear(); st.warm.clear(); st.navEls.clear(); st.homeEls.clear();
   for (const p of st.blobs.values()) p.then((b) => URL.revokeObjectURL(b.url)).catch(() => {});
-  st.blobs.clear();
+  st.blobs.clear(); linkInfos.clear(); if (viewing) closeViewer();
   st.timers.forEach(clearInterval); st.timers = [];
   document.title = TITLE;
   closeConv(true);
@@ -2326,25 +2407,95 @@ async function paintImage(r, label) {
 }
 const io = new IntersectionObserver((ents) => { for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); e.target._load(); } }, { rootMargin: "300px" });
 const driveUrl = (a) => "https://drive.google.com/file/d/" + enc(a.drive) + "/view";
-function openDrivePreview(id, name) {
-  if (!/^[\w-]{1,200}$/.test(String(id || ""))) { toast("הקובץ לא תקין"); return; }
-  const opener = document.activeElement;
-  const overlay = el("div","over");
-  overlay.style.zIndex = "90";
-  const dialog = el("div");
-  dialog.setAttribute("role","dialog"); dialog.setAttribute("aria-modal","true"); dialog.setAttribute("aria-label","תצוגת קובץ מדרייב");
-  dialog.style.cssText = "background:var(--panel);border-radius:16px;width:min(1100px,96vw);height:min(760px,90vh);display:flex;flex-direction:column;overflow:hidden;";
-  const bar = el("div"); bar.style.cssText = "display:flex;align-items:center;gap:12px;padding:12px;flex-wrap:wrap;";
-  const title = el("strong","",name || "קובץ מדרייב"); title.style.cssText = "flex:1;min-width:0;overflow-wrap:anywhere;";
-  const external = el("a","","פתיחה בדרייב"); external.href = driveUrl({drive:id}); external.target = "_blank"; external.rel = "noopener noreferrer";
-  const close = el("button","ib sm","סגירה"); close.type = "button"; close.setAttribute("aria-label","סגירת תצוגת הקובץ");
-  const frame = el("iframe"); frame.title = name || "תצוגת קובץ מדרייב"; frame.src = "https://drive.google.com/file/d/" + enc(id) + "/preview"; frame.style.cssText = "width:100%;flex:1;min-height:0;border:0;"; frame.allowFullscreen = true;
-  const hint = el("small","","אם התצוגה אינה נטענת, ודא שאתה מחובר לחשבון Google המתאים או השתמש בפתיחה בדרייב."); hint.style.cssText = "padding:8px 12px;";
-  const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); dismiss(); } };
-  const dismiss = () => { document.removeEventListener("keydown",onKey,true); overlay.remove(); opener?.focus(); };
-  close.onclick = dismiss; overlay.onclick = e => { if (e.target === overlay) dismiss(); };
-  document.addEventListener("keydown",onKey,true);
-  bar.append(title,external,close); dialog.append(bar,frame,hint); overlay.append(dialog); document.body.append(overlay); close.focus();
+// ---- תצוגה מקדימה לקישורים
+// שירותים שאפשר להציג את התוכן שלהם בתוך האתר. הכתובת להטמעה נבנית כאן מהמזהה בלבד, לא מתשובת השרת
+function embedOf(raw) {
+  let u; try { u = new URL(raw); } catch (e) { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const h = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ""), path = u.pathname, q = u.searchParams; let m;
+  if (h === "youtu.be" || h === "youtube.com" || h === "youtube-nocookie.com") {
+    const yt = { name: "YouTube", color: "#c5221f", icon: "play", video: true }, base = "https://www.youtube-nocookie.com/embed/";
+    m = h === "youtu.be" ? /^\/([\w-]{11})(?:\/|$)/.exec(path) : path === "/watch" ? /^()?([\w-]{11})$/.exec(q.get("v") || "") : /^\/(shorts|live|embed|v)\/([\w-]{11})(?:\/|$)/.exec(path);
+    if (m) {
+      const t = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(q.get("t") || q.get("start") || ""), s = t ? (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0) : 0;
+      return { ...yt, tall: m[1] === "shorts", src: base + (m[2] || m[1]) + "?autoplay=1&rel=0" + (s ? "&start=" + s : "") };
+    }
+    const list = path === "/playlist" && /^[\w-]{10,64}$/.exec(q.get("list") || ""); return list ? { ...yt, src: base + "videoseries?list=" + list[0] } : null;
+  }
+  if (h === "vimeo.com" || h === "player.vimeo.com") {
+    m = /^\/(?:video\/|channels\/[\w-]+\/)?(\d{5,12})(?:\/([0-9a-f]{6,20}))?\/?$/.exec(path); if (!m) return null;
+    const k = m[2] || (/^[0-9a-f]{6,20}$/.exec(q.get("h") || "") || [])[0]; return { name: "Vimeo", color: "#007b83", icon: "play", video: true, src: "https://player.vimeo.com/video/" + m[1] + "?autoplay=1&dnt=1" + (k ? "&h=" + k : "") };
+  }
+  if (h === "loom.com") { m = /^\/(?:share|embed)\/(?:[\w-]*-)?([0-9a-f]{32})/.exec(path); return m && { name: "Loom", color: "#8430ce", icon: "play", video: true, src: "https://www.loom.com/embed/" + m[1] }; }
+  if (h === "open.spotify.com") { m = /^\/(?:intl-[a-z]+\/)?(track|album|playlist|episode|show|artist)\/(\w{22})/.exec(path); return m && { name: "Spotify", color: "#188038", icon: "play", src: "https://open.spotify.com/embed/" + m[1] + "/" + m[2] }; }
+  if (h === "drive.google.com") {
+    const rk = /^[\w-]{1,64}$/.test(q.get("resourcekey") || "") ? "resourcekey=" + q.get("resourcekey") : "";
+    m = /^\/drive\/(?:u\/\d+\/)?(?:mobile\/)?folders\/([\w-]{10,200})/.exec(path); if (m) return { name: "Google Drive", color: "#188038", icon: "folder", what: "תיקייה", src: "https://drive.google.com/embeddedfolderview?id=" + m[1] + (rk && "&" + rk) + "#list" };
+    m = /^\/file\/(?:u\/\d+\/)?d\/([\w-]{10,200})/.exec(path) || (/^\/(open|uc)$/.test(path) && /^([\w-]{10,200})$/.exec(q.get("id") || ""));
+    return m ? { name: "Google Drive", color: "#188038", icon: "file", what: "קובץ", src: "https://drive.google.com/file/d/" + m[1] + "/preview" + (rk && "?" + rk) } : null;
+  }
+  if (h === "docs.google.com") {
+    m = /^\/(document|spreadsheets|presentation|forms)\/(?:u\/\d+\/)?d\/(e\/)?([\w-]{10,200})/.exec(path); if (!m) return null;
+    const D = { document: ["Google Docs", "#1967d2", "file", "מסמך", "pub?embedded=true"], spreadsheets: ["Google Sheets", "#188038", "file", "גיליון", "pubhtml?widget=true"], presentation: ["Google Slides", "#b0560c", "file", "מצגת", "embed"], forms: ["Google Forms", "#8430ce", "file", "טופס", "viewform?embedded=true"] }[m[1]];
+    return { name: D[0], color: D[1], icon: D[2], what: D[3], src: "https://docs.google.com/" + m[1] + "/d/" + (m[2] || "") + m[3] + "/" + (m[2] || m[1] === "forms" ? D[4] : "preview") };
+  }
+  return null;
+}
+// קישורים אישיים או חד-פעמיים (אימות, איפוס, הסרה): לא פונים אליהם, כי עצם הפנייה עלולה להפעיל אותם
+const ONCE_RE = /(unsubscribe|verif|confirm|activat|reset|magic|passw|signin|sign-in|login|logout|oauth|sso|invit|token|otp|signature|x-amz-|[?&](?:sig|code|key|auth|ticket)=)/i;
+const MAX_CARDS = 3, linkInfos = new Map(), linkWait = new Map();
+function linkInfo(url) {
+  if (linkInfos.has(url)) return Promise.resolve(linkInfos.get(url));
+  if (!linkWait.has(url)) {
+    const token = st.token, p = api("link", { u: url }).catch((e) => ({ fail: e.message === "לא נמצא" ? "none" : "net" })).then(async (j) => {
+      if (j.thumb) try {
+        const bm = await createImageBitmap(new Blob([partBytes({ ...j.thumb, start: 0 })], { type: j.thumb.type }));
+        // נשמרת רק תמונה מוקטנת, כדי ששיחה עם הרבה קישורים לא תמלא את הזיכרון
+        const k = Math.min(1, 720 / bm.width), c = el("canvas"); c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k)); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height); bm.close(); j.pic = c;
+      } catch (e) {}
+      delete j.thumb;
+      if (j.fail !== "net" && token === st.token) { if (linkInfos.size >= 200) linkInfos.delete(linkInfos.keys().next().value); linkInfos.set(url, j); }
+      return j;
+    }).finally(() => linkWait.delete(url));
+    linkWait.set(url, p);
+  }
+  return linkWait.get(url);
+}
+// לחיצה רגילה פותחת את התצוגה באתר; Ctrl, לחצן אמצעי ותפריט הדפדפן פועלים כמו בכל קישור
+function linkEl(url, cls, em) {
+  const a = el("a", cls); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  if (em) { a.setAttribute("aria-haspopup", "dialog"); a.onclick = (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); const j = linkInfos.get(url); openEmbed(em, url, j && j.title); }; }
+  return a;
+}
+function linkCard(url) {
+  const em = embedOf(url), w = el("div", "lwrap"), a = linkEl(url, "lcard", em), host = new URL(url).hostname.replace(/^www\./, "");
+  if (em) a.style.setProperty("--fc", em.color);
+  const draw = (j) => {
+    const x = el("div", "lx"), s = el("div", "ls"), site = em ? em.name : (j && j.site) || host; a.removeAttribute("aria-busy"); a.classList.toggle("big", !!(em && em.video && j && j.pic));
+    s.append(icon(em ? em.icon : j && j.file ? "file" : "link"), el("span", "", dots([site, em && em.what, j && j.by])));
+    let title = "", desc = "", again = false;
+    if (!j) { title = em ? "" : host; a.setAttribute("aria-busy", "true"); }
+    else if (!j.fail) { title = j.title; desc = j.file ? dots([kindInfo({ name: j.title, type: j.file })[0], j.size && fmtSize(j.size)]) : j.desc; }
+    else if (j.fail === "private") { title = "נדרשת הרשאה לצפייה"; desc = em ? "התוכן פרטי או מוגבל. לחיצה תנסה להציג אותו עם החשבון שלך." : "הדף דורש כניסה לחשבון."; }
+    else if (j.fail === "missing") { title = "התוכן לא נמצא"; desc = "ייתכן שהוא נמחק או שהקישור שגוי."; }
+    else if (j.fail === "net") { title = em ? "לחיצה לצפייה ב-" + em.name : host; desc = "פרטי הקישור לא נטענו."; again = true; }
+    else if (em) title = "לחיצה לצפייה ב-" + em.name;
+    else return w.classList.add("hide");
+    x.append(s); if (title) x.append(el("b", "", title)); if (desc) x.append(el("div", "ld", desc)); a.replaceChildren(x);
+    if (j && j.pic) { const t = el("div", "lt"), c = el("canvas"); t.setAttribute("aria-hidden", "true"); c.width = j.pic.width; c.height = j.pic.height; c.getContext("2d").drawImage(j.pic, 0, 0); t.append(c); if (em && em.video) { const pl = el("i", "vplay"); pl.append(icon("play")); t.append(pl); } a.append(t); }
+    a.setAttribute("aria-label", (em ? "תצוגה מקדימה, " : "קישור, ") + site + (j ? ": " + [title, desc].filter(Boolean).join(". ") : ": טוען תצוגה מקדימה"));
+    w.replaceChildren(a);
+    if (again) { const b = el("button", "lagain", "ניסיון חוזר"); b.type = "button"; b.setAttribute("aria-label", "ניסיון חוזר לטעון את פרטי הקישור " + host); b.onclick = () => { a.focus({ preventScroll: true }); w._load(); }; w.append(b); }
+  };
+  w._load = () => { draw(null); linkInfo(url).then(draw); };
+  const old = linkInfos.get(url); draw(old || null); if (!old) io.observe(w);
+  return w;
+}
+// הכרטיסים נבנים מהקישורים שכבר זוהו בטקסט ההודעה, כך שאין שני מנגנוני זיהוי
+function linkCards(text) {
+  if (!prefs.links) return [];
+  const urls = [...new Set([...text.querySelectorAll("a[href]")].map((a) => a.href))];
+  return urls.filter((u) => u.length < 2000 && (embedOf(u) || !ONCE_RE.test(u))).slice(0, MAX_CARDS).map(linkCard);
 }
 
 // גודל התמונה נשמר אחרי הציור הראשון, כדי שהמקום שלה יישמר מראש ולא יהיו קפיצות
@@ -2423,23 +2574,25 @@ function picEl(a, p) {
 function attBody(a, p) {
   if (!a.ref) {
     if (!a.drive) { const d = el("div", "file"); d.append(icon("file"), el("span", "", a.name)); return d; }
-    const l = el("button", "file"); l.type = "button"; l.onclick = () => openDrivePreview(a.drive,a.name); l.append(icon("file"), el("span", "", a.name)); return l;
+    return fileCard(a, () => openViewer(a, p));
   }
   if (/^image\//.test(attachmentType(a))) {
     const b = el("button", "pic", "טוען תמונה..."); b.type = "button"; b.setAttribute("aria-label", "תמונה: " + a.name);
+    b.onclick = () => openViewer(a, p);
     const d = picDims.get(a.ref); if (d) fitPic(b, d[0], d[1]);
-    const done = (c) => { if (p) p.pics.set(a.ref, c); picDims.set(a.ref, [c.width, c.height]); fitPic(b, c.width, c.height); b.replaceChildren(c); b.onclick = () => openViewer(a); };
+    const done = (c) => { if (p) p.pics.set(a.ref, c); picDims.set(a.ref, [c.width, c.height]); fitPic(b, c.width, c.height); b.replaceChildren(c); };
     const old = p && p.pics.get(a.ref);
     if (old) { done(old); return b; }
     b._load = () => blobOf(a).then((r) => paintImage(r, a.name)).then(done).catch(() => { b.textContent = "התמונה לא נטענה"; });
     io.observe(b); return b;
   }
   const media = /^(audio|video)\//.exec(attachmentType(a));
+  if (!media) return fileCard(a, () => openViewer(a, p));
   const vid = media && media[1] === "video";
   const b = el("button", vid ? "vcard" : "file"); b.type = "button";
   if (vid) { const pl = el("i", "vplay"); pl.append(icon("play")); b.append(pl, el("span", "", a.name)); b.setAttribute("aria-label", "הפעלת הסרטון " + a.name); }
-  else b.append(icon(media ? "play" : "file"), el("span", "", a.name));
-  b.onclick = media ? async () => {
+  else b.append(icon("play"), el("span", "", a.name));
+  b.onclick = async () => {
     try {
       b.disabled = true; const lbl = b.querySelector("span"), orig = lbl.textContent; lbl.textContent = "טוען…";
       const wrap = el("div"), p = el(media[1]), d = el("button","file"), status = el("div");
@@ -2467,7 +2620,7 @@ function attBody(a, p) {
       }
     }
     catch (e) { b.disabled = false; const s2 = b.querySelector("span"); if (s2) s2.textContent = a.name; toast(e.message); }
-  } : () => download(a);
+  };
   return b;
 }
 // הודעה שכולה אמוג'י (עד 10) מוצגת בגדול, כמו בגוגל צ'אט
@@ -2535,6 +2688,7 @@ function msgEl(p, m, s, cont, q) {
   }
   if (m.text) { const t = el("div", "mt"); t.append(richText(m.fmt || m.text, q, !!m.fmt)); if (m.edited) t.append(el("span", "ed", " (נערך)")); bub.append(t); if (!m.quote && onlyEmoji(m.text)) bub.classList.add("jumbo"); }
   if (bub.childNodes.length) b.append(bub);
+  if (m.text) b.append(...linkCards(bub.querySelector(".mt")));
   for (const a of m.atts || []) b.append(a.ref && /^image\//.test(attachmentType(a)) ? picEl(a, p) : withDrive(attEl(a, p), a));
   if (m.reacts && m.reacts.length) {
     const r = el("div", "rx");
@@ -2685,7 +2839,7 @@ function paint(p) {
     if (day !== lastDay) { keep("day:" + day, fmtSep(m.at), () => el("div", "day", fmtSep(m.at))); lastDay = day; prev = null; }
     if (p.divider && !divided && !q && !m.mine && m.at > p.divider) { divided = true; divEl = keep("new", "", () => el("div", "newline", "חדשות")); prev = null; }
     const cont = !!prev && prev.mine === m.mine && prev.who === m.who && !m.quote && new Date(m.at) - new Date(prev.at) < 5 * 60000;
-    keep(m.id, JSON.stringify(m) + "|" + cont + "|" + q + "|" + !!st.stars[m.id] + "|" + me + "|" + ((m.text || "").includes("@") ? memN : "") + "|" + (th ? 0 : thNew(m)), () => msgEl(p, m, s, cont, q));
+    keep(m.id, JSON.stringify(m) + "|" + cont + "|" + q + "|" + !!st.stars[m.id] + "|" + me + "|" + ((m.text || "").includes("@") ? memN : "") + "|" + (th ? 0 : thNew(m)) + "|" + prefs.links, () => msgEl(p, m, s, cont, q));
     prev = m;
   }
   // שרשורים ישנים (ההודעה הפותחת לא נטענה) עם תגובות חדשות
@@ -2794,7 +2948,7 @@ function filesPanel(s) {
   for (const m of msgs) for (const a of m.atts || []) {
     const r = el("div", "ftr"), nb = el("button", "fn"); nb.type = "button";
     const ic = el("i", "fi"); ic.append(icon(/^image\//.test(a.type || "") ? "file" : /^(audio|video)/.test(a.type || "") ? "play" : "file")); nb.append(ic, el("span", "", a.name));
-    nb.title = a.name; nb.onclick = () => (a.ref ? download(a) : a.drive ? openDrivePreview(a.drive, a.name) : toast("אי אפשר להוריד את הקובץ הזה"));
+    nb.title = a.name; nb.onclick = () => (a.ref || a.drive ? openViewer(a, M) : toast("אי אפשר להציג את הקובץ הזה"));
     r.append(nb, by(m), el("span", "fd", fmtDay(m.at)));
     if (a.ref || a.drive) r.append(driveButton(a)); else r.append(el("span"));
     fileRows.push(r);
@@ -2802,8 +2956,8 @@ function filesPanel(s) {
   const linkRows = [], seen = new Set();
   for (const m of msgs) for (const u of String(m.text || "").match(/https?:\/\/[^\s<>"')]+/g) || []) {
     if (seen.has(u)) continue; seen.add(u);
-    const r = el("div", "ftr"), a = el("a", "fn"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer";
-    const ic = el("i", "fi"); ic.append(icon("link")); a.append(ic, el("span", "", u.replace(/^https?:\/\/(www\.)?/, "")));
+    const r = el("div", "ftr"), em = embedOf(u), a = linkEl(u, "fn", em), known = linkInfos.get(new URL(u).href);
+    const ic = el("i", "fi"); ic.append(icon(em ? em.icon : "link")); a.title = u; a.append(ic, el("span", "", (known && known.title) || u.replace(/^https?:\/\/(www\.)?/, "")));
     r.append(a, by(m), el("span", "fd", fmtDay(m.at)), el("span")); linkRows.push(r);
   }
   box.append(card("קבצים", ["שם", "שותף על ידי", "תאריך השיתוף", ""], fileRows, "אין קבצים בהודעות שנטענו"),
@@ -3166,7 +3320,9 @@ function setFiles(p, list) {
   p.filebar.replaceChildren(...list.map((f) => {
     const c = el("span", "fchip"), x = el("button"); x.type = "button"; x.setAttribute("aria-label", "הסרת " + f.name); x.append(icon("x"));
     x.onclick = () => setFiles(p, p.files.filter((y) => y !== f));
-    c.append(icon("file"), el("span", "", f.name + " · " + (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " מגה" : Math.max(1, Math.round(f.size / 1024)) + " ק\"ב")), x);
+    const v = el("button", "fcn"); v.type = "button"; v.title = "תצוגה מקדימה"; v.setAttribute("aria-label", "תצוגה מקדימה לפני השליחה: " + f.name);
+    v.onclick = () => openItem(list.map((y) => ({ file: y.blob, name: y.name, type: y.type })), list.indexOf(f));
+    v.append(icon("file"), el("span", "", f.name + " · " + fmtSize(f.size))); c.append(v, x);
     return c;
   }));
   count(p);
@@ -3936,7 +4092,7 @@ async function showInfo(keep) {
     for (const { a, m } of atts.reverse()) {
       const b = el("button", "rowbtn"); b.type = "button"; b.append(icon(/^image\//.test(a.type) ? "file" : /^(audio|video)/.test(a.type) ? "play" : "file"), el("span", "t", a.name), el("small", "", fmtDay(m.at)));
       b.title = (m.mine ? myName() : m.who) + " · " + fullDate(m.at);
-      b.onclick = () => (a.ref ? download(a) : a.drive ? openDrivePreview(a.drive,a.name) : toast("אי אפשר להוריד את הקובץ הזה"));
+      b.onclick = () => (a.ref || a.drive ? openViewer(a, M) : toast("אי אפשר להציג את הקובץ הזה"));
       nodes.push(withDrive(b, a));
     }
     if (!s.dm) {
@@ -3969,6 +4125,7 @@ function settings() {
   seg("ערכת צבעים", "theme", [["auto", "אוטומטית"], ["light", "בהירה"], ["dark", "כהה"]]);
   seg("גודל הטקסט", "fs", [["s", "קטן"], ["m", "רגיל"], ["l", "גדול"]]);
   seg("צפיפות", "dense", [[false, "רגילה"], [true, "צפופה"]]);
+  tog("תצוגה מקדימה לקישורים בהודעות (השרת פונה לאתר המקושר)", prefs.links, () => { setPref("links", !prefs.links); for (const p of [M, T]) if (p.space) paint(p); settings(); });
   nodes.push(el("div", "sect", "כתיבה והתראות"));
   tog("Enter שולח הודעה (כשכבוי: Ctrl+Enter)", prefs.enter, () => { setPref("enter", !prefs.enter); settings(); });
   tog("התראות בשולחן העבודה על הודעות חדשות", setBell(), async () => { await toggleBell(); settings(); });
@@ -3983,22 +4140,302 @@ function settings() {
 $("setbtn").onclick = settings;
 function help() {
   const t = el("table", "keys");
-  const K = [["חיפוש", "/", "Ctrl+K"], ["צ'אט חדש", "N"], ["מסך הבית", "H"], ["אזכורים", "M"], ["מסומנים בכוכב", "S"], ["שיחה קודמת / הבאה", "Alt+↑", "Alt+↓"], ["שיחה שלא נקראה, הבאה", "Alt+Shift+↓"], ["כתיבת הודעה", "R"], ["חיפוש בשיחה", "F"], ["פרטי השיחה", "I"], ["קפיצה להודעות האחרונות", "J"], ["סימון הכל כנקרא", "Shift+Esc"], ["שליחה / שורה חדשה", "Enter", "Shift+Enter"], ["מודגש, נטוי, קו חוצה", "Ctrl+B", "Ctrl+I", "Ctrl+Shift+X"], ["עריכת ההודעה האחרונה שלי", "↑"], ["סגירה / ביטול", "Esc"], ["העזרה הזו", "?"]];
+  const K = [["חיפוש", "/", "Ctrl+K"], ["צ'אט חדש", "N"], ["מסך הבית", "H"], ["אזכורים", "M"], ["מסומנים בכוכב", "S"], ["שיחה קודמת / הבאה", "Alt+↑", "Alt+↓"], ["שיחה שלא נקראה, הבאה", "Alt+Shift+↓"], ["כתיבת הודעה", "R"], ["חיפוש בשיחה", "F"], ["פרטי השיחה", "I"], ["קפיצה להודעות האחרונות", "J"], ["סימון הכל כנקרא", "Shift+Esc"], ["שליחה / שורה חדשה", "Enter", "Shift+Enter"], ["מודגש, נטוי, קו חוצה", "Ctrl+B", "Ctrl+I", "Ctrl+Shift+X"], ["עריכת ההודעה האחרונה שלי", "↑"], ["הקובץ הבא / הקודם בתצוגה", "←", "→"], ["סגירה / ביטול", "Esc"], ["העזרה הזו", "?"]];
   for (const [label, ...keys] of K) { const r = el("tr"), a = el("td", "", label), b = el("td"); keys.forEach((k, i) => { if (i) b.append(" "); b.append(el("kbd", "", k)); }); r.append(a, b); t.append(r); }
   openSheet("קיצורי מקלדת", [t]);
 }
 $("helpbtn").onclick = help;
 
-// ---- תצוגת תמונה
-let viewing = null;
-function openViewer(a) {
-  viewing = a; $("vimg").replaceChildren(); $("vimg").setAttribute("aria-label", a.name); openOver("viewer", $("vx"));
-  blobOf(a).then((r) => paintImage(r, a.name)).then((c) => { if (viewing === a) $("vimg").replaceChildren(c); }).catch((e) => toast(e.message));
+// ---- חלון התצוגה: קבצים מהשיחה, קבצים לפני שליחה, ותוכן משירותים מוכרים
+const vkind = (type, ext) =>
+  type === "image/svg+xml" ? "text" : /^image\//.test(type) ? "image" : /^video\//.test(type) ? "video" : /^audio\//.test(type) ? "audio"
+  : type === "application/pdf" || ext === "pdf" ? "pdf" : /wordprocessingml\.(document|template)/.test(type) || ext === "docx" ? "docx"
+  : /spreadsheetml\.sheet/.test(type) || ext === "xlsx" ? "xlsx" : /presentationml\.(presentation|slideshow)/.test(type) || ext === "pptx" ? "pptx"
+  : ext === "csv" || ext === "tsv" || type === "text/csv" ? "csv" : /zip/.test(type) && !/gzip/.test(type) || ext === "zip" ? "zip"
+  : /^text\/|^application\/(json|xml|javascript|x-sh|x-yaml|x-subrip)$/.test(type) || TEXT_EXT.has(ext) ? "text" : "";
+const TEXT_EXT = new Set("txt md log json xml html htm css js mjs ts tsx jsx py java c h cpp cs go rs rb php sh bat ps1 ini cfg conf yaml yml toml sql srt vtt ics vcf svg".split(" "));
+const kindOf = (a) => vkind(attachmentType(a), fileExt(a.name));
+const VKIND = { image: ["תמונה", "#c5221f"], video: ["סרטון", "#b0560c"], audio: ["קובץ שמע", "#8430ce"], pdf: ["מסמך PDF", "#c5221f"], docx: ["מסמך Word", "#1967d2"], xlsx: ["גיליון Excel", "#188038"], pptx: ["מצגת PowerPoint", "#b0560c"], csv: ["טבלת נתונים", "#188038"], zip: ["קובץ מכווץ", "#5f6368"], text: ["קובץ טקסט", "#5f6368"], doc: ["מסמך Word ישן", "#1967d2"], xls: ["גיליון Excel ישן", "#188038"], ppt: ["מצגת PowerPoint ישנה", "#b0560c"] };
+const kindInfo = (a) => VKIND[kindOf(a)] || VKIND[fileExt(a.name)] || ["קובץ", "#5f6368"];
+function fileTile(a) {
+  const t = el("i", "ft"), k = kindOf(a), ext = fileExt(a.name); t.setAttribute("aria-hidden", "true"); t.style.setProperty("--fc", kindInfo(a)[1]);
+  if (k === "video" || k === "audio") t.append(icon("play")); else if (ext && ext.length <= 4) t.textContent = ext.toUpperCase(); else t.append(icon("file"));
+  return t;
 }
-const closeViewer = () => { closeOver("viewer"); $("vimg").replaceChildren(); viewing = null; };
+function fileCard(a, open) {
+  const b = el("button", "file"), x = el("span", "ftx"); b.type = "button";
+  x.append(el("b", "", a.name), el("small", "", kindInfo(a)[0])); b.append(fileTile(a), x);
+  b.setAttribute("aria-label", "תצוגה מקדימה: " + a.name + ", " + kindInfo(a)[0]); b.title = a.name; b.onclick = open; return b;
+}
+// פרטים בשורה אחת: כל פרט מבודד, כדי שמילה באנגלית ומספר שאחריה לא יתחלפו במקום
+const dots = (L) => L.filter(Boolean).map((x) => "\u2068" + x + "\u2069").join(" · ");
+const fmtSize = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + " מגה" : Math.max(1, Math.round(n / 1024)) + " ק\"ב");
+
+// קריאת קובצי Office ו-zip בדפדפן, בלי ספריות ובלי לשלוח אותם לשום מקום
+const ZIP_MAX = 30 * 1024 * 1024;
+async function readZip(blob) {
+  const base = Math.max(0, blob.size - 65557), end = new Uint8Array(await blob.slice(base).arrayBuffer());
+  let e = end.length - 22; while (e >= 0 && !(end[e] === 80 && end[e + 1] === 75 && end[e + 2] === 5 && end[e + 3] === 6)) e--;
+  if (e < 0) throw new Error("הקובץ פגום או מוגן בסיסמה");
+  const dv = new DataView(end.buffer), count = dv.getUint16(e + 10, true), size = dv.getUint32(e + 12, true), at = dv.getUint32(e + 16, true);
+  const cd = new Uint8Array(await blob.slice(at, at + size).arrayBuffer()), cv = new DataView(cd.buffer), files = new Map();
+  for (let o = 0, i = 0; i < count && o + 46 <= cd.length && cv.getUint32(o, true) === 0x02014b50; i++) {
+    const n = cv.getUint16(o + 28, true), name = new TextDecoder().decode(cd.subarray(o + 46, o + 46 + n));
+    files.set(name, { name, enc: cv.getUint16(o + 8, true) & 1, method: cv.getUint16(o + 10, true), csize: cv.getUint32(o + 20, true), size: cv.getUint32(o + 24, true), at: cv.getUint32(o + 42, true) });
+    o += 46 + n + cv.getUint16(o + 30, true) + cv.getUint16(o + 32, true);
+  }
+  const text = async (name) => {
+    const f = files.get(name); if (!f) return "";
+    if (f.enc) throw new Error("הקובץ מוגן בסיסמה");
+    const h = new DataView(await blob.slice(f.at, f.at + 30).arrayBuffer()), from = f.at + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    const raw = blob.slice(from, from + f.csize);
+    if (f.method !== 0 && f.method !== 8) throw new Error("הקובץ מכווץ בשיטה שלא נתמכת");
+    // הגבלת גודל בזמן הפתיחה, כדי שקובץ זדוני קטן לא יתנפח וימלא את הזיכרון
+    const rd = (f.method ? raw.stream().pipeThrough(new DecompressionStream("deflate-raw")) : raw.stream()).getReader(), dec = new TextDecoder();
+    let out = "", n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > ZIP_MAX) { rd.cancel(); throw new Error("הקובץ גדול מדי לתצוגה מקדימה"); } out += dec.decode(value, { stream: true }); }
+    return out + dec.decode();
+  };
+  const xml = async (name) => { const t = await text(name); if (!t) return null; const d = new DOMParser().parseFromString(t, "application/xml"); return d.getElementsByTagName("parsererror").length ? null : d; };
+  // קישורים פנימיים בין החלקים (מזהה → קובץ)
+  const rels = async (dir, name) => { const d = await xml(dir + "/_rels/" + name + ".rels"), m = new Map(); for (const r of d ? xs(d, "Relationship") : []) { const t = r.getAttribute("Target") || ""; m.set(r.getAttribute("Id"), t[0] === "/" ? t.slice(1) : dir + "/" + t); } return m; };
+  return { files, xml, rels };
+}
+const xs = (n, tag) => [...n.getElementsByTagNameNS("*", tag)];
+const xkid = (n, tag) => [...n.children].find((c) => c.localName === tag);
+const xval = (n, name) => n && [...n.attributes].find((a) => a.localName === name)?.value;
+const relId = (n) => [...n.attributes].find((a) => a.localName === "id" && a.prefix)?.value;
+function docxPara(p) {
+  const pr = xkid(p, "pPr"), st = String(xval(pr && xkid(pr, "pStyle"), "val") || ""), h = /^(?:heading)?\s*([1-9])$/i.exec(st), title = /^(title|a3)$/i.test(st);
+  const out = el(h || title ? (title || h[1] === "1" ? "h2" : h[1] === "2" ? "h3" : "h4") : "p"); out.dir = "auto";
+  if (pr && xkid(pr, "numPr")) out.append("• ");
+  for (const r of xs(p, "r")) {
+    let t = "";
+    for (const c of r.children) t += c.localName === "t" ? c.textContent : c.localName === "tab" ? "\t" : c.localName === "br" || c.localName === "cr" ? "\n" : "";
+    if (!t) continue;
+    const rp = xkid(r, "rPr"), on = (k) => { const x = rp && xkid(rp, k); return x && !/^(0|false|none|off)$/.test(xval(x, "val") || ""); };
+    let node = document.createTextNode(t); for (const [k, tag] of [["b", "b"], ["i", "i"], ["u", "u"], ["strike", "s"]]) if (on(k)) { const w = el(tag); w.append(node); node = w; }
+    out.append(node);
+  }
+  return out;
+}
+async function viewDocx(blob) {
+  const z = await readZip(blob), d = await z.xml("word/document.xml"), body = d && xs(d, "body")[0];
+  if (!body) throw new Error("המסמך פגום או מוגן בסיסמה");
+  const page = el("div", "vdoc"); let n = 0;
+  const add = (parent, box) => {
+    for (const c of parent.children) {
+      if (++n > 4000) return;
+      if (c.localName === "p") box.append(docxPara(c));
+      else if (c.localName === "sdt") { const s = xkid(c, "sdtContent"); if (s) add(s, box); }
+      else if (c.localName === "tbl") {
+        const t = el("table", "vtbl"); t.dir = xs(c, "bidiVisual").length ? "rtl" : "auto";
+        for (const r of c.children) if (r.localName === "tr") { const tr = el("tr"); for (const q of r.children) if (q.localName === "tc") { const td = el("td"); add(q, td); tr.append(td); } t.append(tr); }
+        box.append(t);
+      }
+    }
+  };
+  add(body, page);
+  if (!page.textContent.trim()) throw new Error("לא נמצא במסמך טקסט להצגה");
+  return [page, el("div", "vnote", (n > 4000 ? "מוצגת תחילת המסמך. " : "") + "תצוגה פשוטה של הטקסט והטבלאות. תמונות ועיצוב מלא מופיעים בקובץ עצמו.")];
+}
+const V_ROWS = 500, V_COLS = 60;
+function gridEl(rows, dir, head) {
+  const w = el("div", "vtblw"), t = el("table", "vtbl"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", "טבלה"); if (dir) t.dir = dir;
+  rows.forEach((r, i) => { const tr = el("tr"); for (const c of r) { const x = el(head && !i ? "th" : "td", "", c ?? ""); if (head && !i) x.scope = "col"; tr.append(x); } t.append(tr); });
+  w.append(t); return w;
+}
+async function viewXlsx(blob) {
+  const z = await readZip(blob), wb = await z.xml("xl/workbook.xml"); if (!wb) throw new Error("הגיליון פגום או מוגן בסיסמה");
+  const [rel, ss, sty] = await Promise.all([z.rels("xl", "workbook.xml"), z.xml("xl/sharedStrings.xml"), z.xml("xl/styles.xml")]);
+  const strs = ss ? xs(ss, "si").map((s) => xs(s, "t").filter((t) => t.parentNode.localName !== "rPh").map((t) => t.textContent).join("")) : [];
+  // תאריכים ואחוזים נשמרים כמספר, והסוג מופיע רק בעיצוב של התא
+  const custom = new Map(sty ? xs(sty, "numFmt").map((f) => [f.getAttribute("numFmtId"), f.getAttribute("formatCode") || ""]) : []), cx = sty && xs(sty, "cellXfs")[0];
+  const fmts = cx ? [...cx.children].map((x) => { const id = x.getAttribute("numFmtId"), c = (custom.get(id) || "").replace(/"[^"]*"|\[[^\]]*\]|\\./g, ""); return (+id >= 14 && +id <= 17) || +id === 22 || /[yd]/i.test(c) ? "d" : (+id >= 18 && +id <= 21) || (+id >= 45 && +id <= 47) || /h|s/i.test(c) && !/general/i.test(c) ? "t" : +id === 9 || +id === 10 || /%/.test(c) ? "%" : ""; }) : [];
+  const d1904 = /^(1|true)$/.test(xval(xs(wb, "workbookPr")[0], "date1904") || "");
+  const cell = (c) => {
+    const t = c.getAttribute("t"), v = xkid(c, "v")?.textContent ?? "";
+    if (t === "s") return strs[+v] ?? ""; if (t === "inlineStr") return xs(c, "t").map((x) => x.textContent).join(""); if (t === "b") return v === "1" ? "כן" : "לא";
+    if (t === "str" || t === "e" || v === "" || isNaN(+v)) return v;
+    const f = fmts[+c.getAttribute("s") || 0], p = (n) => String(n).padStart(2, "0");
+    if (f === "%") return +(v * 100).toPrecision(12) + "%";
+    if (f) { const x = new Date(Math.round((+v + (d1904 ? 1462 : 0) - 25569) * 86400) * 1000), tm = p(x.getUTCHours()) + ":" + p(x.getUTCMinutes()); if (!isNaN(x)) return f === "t" && +v < 1 ? tm : p(x.getUTCDate()) + "/" + p(x.getUTCMonth() + 1) + "/" + x.getUTCFullYear() + (+v % 1 ? " " + tm : ""); }
+    return String(+(+v).toPrecision(12));
+  };
+  const colNo = (r) => { let n = 0; for (const ch of String(r || "").replace(/\d+/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const sheets = xs(wb, "sheet").filter((s) => !/hidden/i.test(s.getAttribute("state") || "")), box = el("div"), tabs = el("div", "vtabs");
+  box.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column"; tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "גיליונות");
+  let seq = 0;
+  const show = async (i) => {
+    const my = ++seq; [...tabs.children].forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-pressed", String(k === i)); });
+    let nodes;
+    try {
+      const d = await z.xml(rel.get(relId(sheets[i])) || ""); if (!d) throw new Error("אי אפשר להציג את הגיליון הזה");
+      const all = xs(d, "row"), rows = []; let cols = 0, cut = false, last = 0;
+      for (const r of all) {
+        const no = +r.getAttribute("r") || last + 1; if (rows.length >= V_ROWS) { cut = true; break; }
+        // רווח קצר של שורות ריקות נשמר, ורווח ארוך מדולג
+        for (let k = last + 1; k < no && no - last <= 20 && rows.length < V_ROWS; k++) rows.push([k]);
+        last = no; const line = [no]; let at = 0;
+        for (const c of r.children) { if (c.localName !== "c") continue; const n = c.getAttribute("r") ? colNo(c.getAttribute("r")) : at; at = n + 1; if (n >= V_COLS) { cut = true; break; } const val = cell(c); if (val !== "") { line[n + 1] = val; cols = Math.max(cols, n + 1); } }
+        rows.push(line);
+      }
+      while (rows.length && rows[rows.length - 1].length < 2) rows.pop();
+      const letter = (n) => (n >= 26 ? String.fromCharCode(64 + Math.floor(n / 26)) : "") + String.fromCharCode(65 + (n % 26));
+      nodes = rows.length ? [gridEl([["", ...Array.from({ length: cols }, (_, n) => letter(n))], ...rows.map((r) => Array.from({ length: cols + 1 }, (_, n) => r[n]))], /^(1|true)$/.test(xval(xs(d, "sheetView")[0], "rightToLeft") || "") ? "rtl" : "ltr", true)] : [el("div", "vmsg", "הגיליון ריק")];
+      if (cut) nodes.push(el("div", "vnote", "מוצגות " + V_ROWS + " השורות ו-" + V_COLS + " העמודות הראשונות. הגיליון המלא נמצא בקובץ."));
+    } catch (e) { nodes = [el("div", "vmsg", e.message)]; }
+    if (my === seq) box.replaceChildren(...(sheets.length > 1 ? [tabs] : []), ...nodes);
+  };
+  if (!sheets.length) throw new Error("אין בקובץ גיליונות להצגה");
+  sheets.forEach((s, i) => { const b = el("button", "chip", s.getAttribute("name")); b.type = "button"; b.onclick = () => show(i); tabs.append(b); });
+  await show(0); return [box];
+}
+async function viewPptx(blob) {
+  const z = await readZip(blob), pr = await z.xml("ppt/presentation.xml"); if (!pr) throw new Error("המצגת פגומה או מוגנת בסיסמה");
+  const rel = await z.rels("ppt", "presentation.xml"), ids = xs(pr, "sldId"), out = [];
+  for (const [i, s] of ids.slice(0, 200).entries()) {
+    const d = await z.xml(rel.get(relId(s)) || ""), c = el("section", "vdoc"); c.append(el("small", "", "שקופית " + (i + 1) + " מתוך " + ids.length));
+    let first = true;
+    for (const p of d ? xs(d, "p") : []) { const t = xs(p, "t").map((x) => x.textContent).join(""); if (!t.trim()) continue; const x = el(first ? "h3" : "p", "", t); x.dir = "auto"; first = false; c.append(x); }
+    if (first) c.append(el("p", "", "(אין טקסט בשקופית)")); out.push(c);
+  }
+  if (!out.length) throw new Error("אין במצגת שקופיות להצגה");
+  return [...out, el("div", "vnote", "מוצג הטקסט של השקופיות. התמונות והעיצוב מופיעים בקובץ עצמו.")];
+}
+async function viewZip(blob) {
+  const z = await readZip(blob), L = [...z.files.values()].filter((f) => !f.name.endsWith("/"));
+  return [gridEl([["שם", "גודל"], ...L.slice(0, V_ROWS).map((f) => [f.name, fmtSize(f.size)])], "rtl", true), el("div", "vnote", L.length + " קבצים" + (L.length > V_ROWS ? ", מוצגים " + V_ROWS + " הראשונים" : ""))];
+}
+const TEXT_MAX = 400 * 1024;
+async function readText(blob) {
+  const u = new Uint8Array(await blob.slice(0, TEXT_MAX).arrayBuffer());
+  if (u[0] === 255 && u[1] === 254) return new TextDecoder("utf-16le").decode(u);
+  if (u[0] === 254 && u[1] === 255) return new TextDecoder("utf-16be").decode(u);
+  // stream: חיתוך באמצע אות לא נחשב לשגיאה. טקסט שאינו UTF-8 הוא כנראה עברית מ-Windows
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(u, { stream: true }); } catch (e) { return new TextDecoder("windows-1255").decode(u); }
+}
+function parseCsv(t, max) {
+  const line = t.slice(0, (t + "\n").indexOf("\n")), sep = ["\t", ";", ","].map((c) => [line.split(c).length, c]).sort((a, b) => b[0] - a[0])[0][1];
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < t.length && rows.length < max; i++) {
+    const c = t[i];
+    if (q) { if (c !== '"') cur += c; else if (t[i + 1] === '"') { cur += c; i++; } else q = false; }
+    else if (c === '"' && !cur) q = true; else if (c === sep) { row.push(cur); cur = ""; }
+    else if (c === "\n") { row.push(cur.replace(/\r$/, "")); rows.push(row); row = []; cur = ""; } else cur += c;
+  }
+  if ((cur || row.length) && rows.length < max) { row.push(cur.replace(/\r$/, "")); rows.push(row); }
+  return rows;
+}
+async function viewText(blob, it, kind) {
+  let t = await readText(blob); const cut = blob.size > TEXT_MAX, note = (s) => el("div", "vnote", s);
+  if (!t.trim()) return [el("div", "vmsg", "הקובץ ריק")];
+  if (kind === "csv") {
+    const rows = parseCsv(t, V_ROWS + 1), more = cut || rows.length > V_ROWS;
+    return [gridEl(rows.slice(0, V_ROWS).map((r) => r.slice(0, V_COLS)), "", true), ...(more ? [note("מוצגות השורות הראשונות. הטבלה המלאה נמצאת בקובץ.")] : [])];
+  }
+  if (!cut && (fileExt(it.name) === "json" || attachmentType(it) === "application/json")) try { t = JSON.stringify(JSON.parse(t), null, 2); } catch (e) {}
+  return [el("pre", "vdoc", t), ...(cut ? [note("מוצגת תחילת הקובץ. הקובץ המלא זמין בהורדה.")] : [])];
+}
+
+let viewing = null, vseq = 0, vslow = 0;
+const sameItem = (a, b) => a === b || (!!a.ref && a.ref === b.ref) || (!a.ref && !!a.drive && a.drive === b.drive);
+const attItems = (p) => allMsgs(p).flatMap((m) => (m.atts || []).filter((a) => a.ref || a.drive).map((a) => ({ ...a, who: m.mine ? "אתה" : m.who, at: m.at })));
+// קובץ מהשיחה: אפשר לעבור ממנו לקבצים האחרים בהודעות שנטענו
+function openViewer(a, p) { const L = p && p.space ? attItems(p) : [], i = L.findIndex((x) => sameItem(x, a)); openItem(i < 0 ? [a] : L, Math.max(0, i)); }
+function openItem(list, i) { viewing = { list, i }; openOver("viewer", $("vx")); paintViewer(); }
+function openDrivePreview(id, name) {
+  if (!/^[\w-]{1,200}$/.test(String(id || ""))) { toast("הקובץ לא תקין"); return; }
+  openItem([{ drive: id, name: name || "קובץ מדרייב" }], 0);
+}
+function openEmbed(em, url, title) { openItem([{ em, url, name: title || em.name }], 0); }
+function clearBody() {
+  clearTimeout(vslow); $("vbody").querySelectorAll("audio,video").forEach((x) => { x.pause(); x.removeAttribute("src"); });
+  $("vbody").replaceChildren(); $("vbody").className = ""; $("vbody").scrollTop = 0; document.querySelectorAll(".vload").forEach((x) => x.remove());
+  if (viewing && viewing.url) { URL.revokeObjectURL(viewing.url); viewing.url = ""; }
+}
+function stepViewer(d) { if (!viewing || !viewing.list[viewing.i + d]) return; clearBody(); viewing.i += d; paintViewer(); if (document.activeElement === document.body) $("vx").focus(); }
+function viewFrame(src, title, opts) {
+  const f = el("iframe"), load = el("div", "vload"), box = el("div", "vmsg"), t = el("span", "", "טוען…");
+  f.title = title; f.allowFullscreen = true; f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  // YouTube מסרב לנגן כשלא נשלח אליו שם האתר. נשלח רק שם האתר, בלי כתובת הדף
+  if (opts && opts.origin) f.referrerPolicy = "strict-origin";
+  t.setAttribute("role", "status"); box.append(el("i", "vspin"), t); load.append(box);
+  f.onload = () => { clearTimeout(vslow); load.remove(); }; f.src = src;
+  $("vbody").append(f); $("vbody").parentNode.append(load);
+  vslow = setTimeout(() => { t.textContent = "הטעינה מתעכבת. אפשר להמתין, או לפתוח בכרטיסייה חדשה."; }, 12000);
+}
+function paintViewer() {
+  const v = viewing, it = v.list[v.i], my = ++vseq, body = $("vbody"), live = () => my === vseq && viewing === v; clearBody();
+  const kind = kindOf(it), meta = (size) => { $("vmeta").textContent = dots([it.em ? it.em.name : it.drive && !it.ref ? "Google Drive" : kindInfo(it)[0], size && fmtSize(size), it.who, it.at && fmtWhen(it.at), v.list.length > 1 && v.i + 1 + " מתוך " + v.list.length]); };
+  $("vname").textContent = it.name; $("vname").title = it.name; meta(it.file && it.file.size);
+  const tile = it.em ? el("i", "ft") : fileTile(it); if (it.em) { tile.style.setProperty("--fc", it.em.color); tile.append(icon(it.em.icon)); } tile.id = "vic"; $("vic").replaceWith(tile);
+  const ext = it.em ? it.url : it.drive && !it.ref ? driveUrl(it) : ""; $("vext").classList.toggle("hide", !ext);
+  if (ext) { $("vext").href = ext; const l = "פתיחה ב-" + (it.em ? it.em.name : "Google Drive") + " בכרטיסייה חדשה"; $("vext").title = l; $("vext").setAttribute("aria-label", l); } else $("vext").removeAttribute("href");
+  $("vdl").classList.toggle("hide", !it.ref && !it.file); $("vzoom").classList.add("hide"); $("vdrv").replaceChildren(...(it.ref ? [driveButton(it)] : []));
+  // כפתור שממוקד עומד להיעלם בקצה הרשימה: הפוקוס עובר לסגירה
+  for (const [id, on] of [["vprev", v.i > 0], ["vnext", v.i < v.list.length - 1]]) { if (!on && document.activeElement === $(id)) $("vx").focus(); $(id).classList.toggle("hide", !on); }
+  const hint = (t) => { $("vhint").textContent = t; $("vhint").classList.toggle("hide", !t); }; hint("");
+  const say = (title, text, ...btns) => { const m = el("div", "vmsg"); m.append(fileTile(it), el("b", "", title)); if (text) m.append(el("span", "", text)); m.append(...btns); m.setAttribute("role", "status"); body.className = ""; body.replaceChildren(m); };
+  const btn = (label, fn) => { const b = el("button", "btn", label); b.type = "button"; b.onclick = fn; return b; };
+  if (it.em) {
+    if (it.em.video) body.className = "vid" + (it.em.tall ? " tall" : "");
+    viewFrame(it.em.src, it.name, { origin: true });
+    return hint("התוכן מוצג ישירות מ-" + it.em.name + " לפי ההרשאות שלך. אם הוא לא מופיע, ייתכן שהוא פרטי, שההטמעה חסומה או שהסינון חוסם אותו. אפשר לפתוח אותו בכרטיסייה חדשה.");
+  }
+  if (!it.ref && !it.file) {
+    if (!/^[\w-]{1,200}$/.test(it.drive || "")) return say("אי אפשר להציג את הקובץ", "הקובץ לא זמין דרך האתר.");
+    viewFrame("https://drive.google.com/file/d/" + enc(it.drive) + "/preview", it.name);
+    return hint("אם התצוגה אינה נטענת, ודא שאתה מחובר לחשבון Google המתאים או השתמש בפתיחה בדרייב.");
+  }
+  const dl = () => btn("הורדת הקובץ", () => $("vdl").click());
+  const none = () => say("אין תצוגה מקדימה לסוג הקובץ הזה", /^(doc|xls|ppt|rtf|odt|ods|odp)$/.test(fileExt(it.name)) && it.ref ? "אפשר להוריד אותו, או להעלות לדרייב בכפתור שלמעלה ולצפות בו שם." : "אפשר להוריד אותו ולפתוח בתוכנה מתאימה.", dl());
+  const known = attachmentType(it) && attachmentType(it) !== "application/octet-stream" || fileExt(it.name);
+  if (!kind && known) return none();
+  const wait = el("div", "vmsg"), pct = el("span", "", "טוען…"); pct.setAttribute("role", "status"); wait.append(el("i", "vspin"), pct); body.append(wait);
+  (async () => {
+    // קובץ בלי שם וסוג מוכרים: קודם מזהים לפי ההתחלה שלו, ורק אם יש מה להציג מורידים את כולו
+    if (!kind && it.ref) {
+      const g = await b64Part(API + "file?ref=" + enc(it.ref) + "&name=" + enc(it.name), 0), id = g && await fileIdentity(new Blob([partBytes(g)], { type: g.type }), it);
+      if (!live()) return; if (!id || !vkind(id.type, fileExt(id.name))) { if (g) meta(g.total || g.size); return none(); }
+    }
+    const blob = it.file || (await blobOf(it, (d, n) => { if (live() && n > 1) pct.textContent = "טוען… " + Math.round((d / n) * 100) + "%"; })).blob; if (!live()) return;
+    const id = await fileIdentity(blob, it), k = vkind(id.type, fileExt(id.name)); if (!live()) return;
+    meta(blob.size);
+    if (!k) return none();
+    if (k === "image") {
+      const c = await paintImage({ blob: blob.type === id.type ? blob : blob.slice(0, blob.size, id.type) }, it.name); if (!live()) return;
+      body.replaceChildren(c); const z = $("vzoom"), fits = c.width <= body.clientWidth && c.height <= body.clientHeight; if (fits) { c.style.cursor = "default"; return; }
+      z.classList.remove("hide"); z.setAttribute("aria-pressed", "false"); z.replaceChildren(icon("expand"));
+      z.onclick = c.onclick = () => { const on = body.classList.toggle("zoom"); z.setAttribute("aria-pressed", String(on)); z.replaceChildren(icon(on ? "shrink" : "expand")); if (on) { body.scrollTop = (body.scrollHeight - body.clientHeight) / 2; body.scrollLeft = 0; } }; return;
+    }
+    if (k === "video" || k === "audio") {
+      const p = el(k); p.controls = true; p.playsInline = true; p.setAttribute("aria-label", it.name); v.url = URL.createObjectURL(blob.slice(0, blob.size, id.type)); p.src = v.url;
+      p.onerror = () => { if (live()) say("לא ניתן לנגן את הקובץ בדפדפן", "אפשר להוריד אותו ולנגן בתוכנה אחרת.", dl()); };
+      if (k === "video") body.className = "vid"; body.replaceChildren(p); p.play().catch(() => {}); return;
+    }
+    if (k === "pdf") {
+      if (navigator.pdfViewerEnabled === false) return say("הדפדפן הזה לא מציג PDF בתוך הדף", "אפשר להוריד את הקובץ, או להעלות אותו לדרייב ולצפות בו שם.", dl());
+      if ((await blob.slice(0, 1024).text()).indexOf("%PDF") < 0) throw new Error("הקובץ פגום או שאינו PDF");
+      if (!live()) return; v.url = URL.createObjectURL(blob.slice(0, blob.size, "application/pdf")); body.replaceChildren(); return viewFrame(v.url, it.name);
+    }
+    const nodes = await (k === "docx" ? viewDocx(blob) : k === "xlsx" ? viewXlsx(blob) : k === "pptx" ? viewPptx(blob) : k === "zip" ? viewZip(blob) : viewText(blob, it, k));
+    if (live()) body.replaceChildren(...nodes);
+  })().catch((e) => {
+    if (!live()) return;
+    const net = /חיבור|הורדת הקובץ/.test(e.message);
+    say(net ? "הקובץ לא נטען" : "אי אפשר להציג את הקובץ", /[א-ת]/.test(e.message) ? e.message : "ייתכן שהוא פגום או בפורמט שהדפדפן לא מכיר.", net ? btn("ניסיון חוזר", paintViewer) : dl());
+  });
+}
+const closeViewer = () => { vseq++; clearBody(); viewing = null; closeOver("viewer"); };
 $("vx").onclick = closeViewer;
-$("vdl").onclick = () => { if (viewing) download(viewing); };
-$("viewer").onclick = (e) => { if (e.target === $("viewer") || e.target === $("viewer").firstElementChild) closeViewer(); };
+$("vprev").onclick = () => stepViewer(-1); $("vnext").onclick = () => stepViewer(1);
+$("vdl").onclick = () => { const it = viewing && viewing.list[viewing.i]; if (!it) return; if (it.file) saveAttachment({ blob: it.file }, it).catch((e) => toast(e.message)); else download(it); };
+$("viewer").onclick = (e) => { if (e.target === $("viewer")) closeViewer(); };
+$("viewer").addEventListener("keydown", (e) => {
+  if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.ctrlKey || e.altKey || e.metaKey || e.target.closest("audio,video,.vtblw,.zoom")) return;
+  e.preventDefault(); stepViewer(e.key === "ArrowLeft" ? 1 : -1);
+});
 
 // ---- מקלדת
 const navOrder = () => navList().filter(([id]) => !st.coll[id]).flatMap(([, , l]) => l);
@@ -4027,8 +4464,8 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === "KeyK") { e.preventDefault(); return focusSearch(); }
-  if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); return stepChat(e.key === "ArrowDown" ? 1 : -1, e.shiftKey); }
-  if (typing || e.ctrlKey || e.metaKey || e.altKey || !$("sheet").classList.contains("hide") || !$("newdm").classList.contains("hide") || !$("newsp").classList.contains("hide")) return;
+  if (!viewing && e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); return stepChat(e.key === "ArrowDown" ? 1 : -1, e.shiftKey); }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || viewing || !$("sheet").classList.contains("hide") || !$("newdm").classList.contains("hide") || !$("newsp").classList.contains("hide")) return;
   const k = e.code === "Slash" ? (e.shiftKey ? "?" : "/") : e.key === "/" || e.key === "?" ? e.key : e.code;
   const map = { "/": focusSearch, "?": help, KeyN: () => openNew(false), KeyH: () => go("home"), KeyM: () => go("mentions"), KeyS: () => go("starred"), KeyR: () => st.cur && M.text.focus(), KeyF: toggleFind, KeyI: showInfo, KeyJ: toLatest };
   if (map[k]) { e.preventDefault(); map[k](); }
