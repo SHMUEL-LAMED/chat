@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-YBLEJvgm/arZmGWBcQ3WF7B1tKqnIrOr+gVqddmPRGQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-5NxuNIF5HmIlJpqBdISslxqNAn6bvEXHlwLdflrvVsI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="preconnect" href="https://ydcfafijktzasrkkxyux.supabase.co" crossorigin>
@@ -752,6 +752,14 @@ body.pside #side{background:color-mix(in srgb,var(--panel) 50%,var(--bg))}
 .pfab{position:absolute;bottom:20px;inset-inline-end:24px;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--panel);color:var(--acc);font:500 14px "Google Sans",Roboto,Arial,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);cursor:pointer;z-index:2}
 .pfab:hover{background:var(--rowh)}
 .pfab svg{width:20px;height:20px;fill:currentColor}
+.fileTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.fileTools label{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:22px;padding:0 14px;flex:1 1 100%;min-width:0;color:var(--mute)}
+.fileTools label:focus-within{outline:2px solid var(--acc)}
+.fileTools input{flex:1;min-width:0;background:transparent;color:var(--ink);border:none;outline:none;height:42px;font:inherit}
+.fileTools select{flex:1 1 110px;min-width:0;padding:7px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.fileTools .summary{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute);min-height:30px}
+.fileTools button{color:var(--acc);font-weight:500;padding:6px 10px;border-radius:14px}
+.fileTools button:hover{background:var(--hover)}
 .pcard{background:var(--field);border-radius:16px;padding:8px 0 12px;margin:0 0 16px}
 .pch{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 4px 16px}
 .pch b{font:500 16px/24px "Google Sans",Roboto,Arial,sans-serif}
@@ -2932,36 +2940,92 @@ async function membersPanel(s) {
   draw(await loadMembers(s.space, true));
 }
 function filesPanel(s) {
-  const msgs = allMsgs(M).slice().reverse();
+  const previous = $("infob").firstElementChild;
+  if (previous?.refreshFiles && previous.fileSpace === s.space) return previous.refreshFiles();
   const box = el("div", "pbody");
-  const card = (title, head, rows, emptyText) => {
+  const tools = el("div", "fileTools"), label = el("label"), query = el("input");
+  query.type = "search"; query.placeholder = "שם קובץ, קישור או שם השולח";
+  query.setAttribute("aria-label", query.placeholder);
+  label.append(icon("search"), query);
+  const select = (title, choices) => {
+    const node = el("select"); node.setAttribute("aria-label", title);
+    for (const [value, name] of Object.entries(choices)) node.add(new Option(name, value));
+    return node;
+  };
+  const kind = select("סוג הפריט", {all:"כל הסוגים", files:"כל הקבצים", image:"תמונות", video:"וידאו", audio:"שמע", doc:"מסמכים", other:"קבצים אחרים", link:"קישורים"});
+  const order = select("סדר התצוגה", {newest:"מהחדש לישן", oldest:"מהישן לחדש", name:"לפי שם"});
+  const summary = el("div", "summary"), count = el("span"), reset = el("button", "", "איפוס");
+  count.setAttribute("role", "status"); reset.type = "button";
+  summary.append(count, reset); tools.append(label, kind, order, summary);
+  const results = el("div");
+  const normalize = x => String(x || "").normalize("NFC").toLowerCase().replace(/[\u0591-\u05bd\u05bf\u05c1-\u05c2\u05c4-\u05c5\u05c7]/g, "");
+  const entry = (row, m, name, type, extra = "") => ({
+    row, name, type, time: Date.parse(m.at) || 0,
+    search: normalize([name, extra, m.who, m.mine ? "אני " + myName() : ""].join(" "))
+  });
+  const fileKind = a => {
+    const mime = String(attachmentType(a) || "");
+    const family = mime.split("/")[0];
+    if (["audio", "video", "image"].includes(family)) return family;
+    return /^(text\/|application\/(pdf|msword|vnd\.(ms-|openxmlformats|oasis|google-apps)))/.test(mime) || /\.(pdf|docx?|xlsx?|pptx?|csv|txt|rtf|odt)$/i.test(a.name) ? "doc" : "other";
+  };
+  const card = (title, head, rows) => {
     const c = el("section", "pcard"), h = el("div", "pch"), tg = ibtn("chev", "צמצום", () => { c.classList.toggle("shut"); tg.title = c.classList.contains("shut") ? "הרחבה" : "צמצום"; }, "sm");
     h.append(el("b", "", title), tg); c.append(h);
     const t = el("div", "ftbl");
     const hr = el("div", "ftr fth"); for (const x of head) hr.append(el("span", "", x)); t.append(hr);
-    if (!rows.length) t.append(el("div", "nempty", emptyText));
     for (const r of rows) t.append(r);
     c.append(t); return c;
   };
   const by = (m) => { const w = el("span", "fb"); w.append(avatar(m.mine ? myName() : m.who, "s20", m.mine ? "" : photoUrl(m.photo, 40)), el("span", "", m.mine ? "אני" : m.who)); return w; };
-  const fileRows = [];
-  for (const m of msgs) for (const a of m.atts || []) {
-    const r = el("div", "ftr"), nb = el("button", "fn"); nb.type = "button";
-    const ic = el("i", "fi"); ic.append(icon(/^image\//.test(a.type || "") ? "file" : /^(audio|video)/.test(a.type || "") ? "play" : "file")); nb.append(ic, el("span", "", a.name));
-    nb.title = a.name; nb.onclick = () => (a.ref || a.drive ? openViewer(a, M) : toast("אי אפשר להציג את הקובץ הזה"));
-    r.append(nb, by(m), el("span", "fd", fmtDay(m.at)));
-    if (a.ref || a.drive) r.append(driveButton(a)); else r.append(el("span"));
-    fileRows.push(r);
-  }
-  const linkRows = [], seen = new Set();
-  for (const m of msgs) for (const u of String(m.text || "").match(/https?:\/\/[^\s<>"')]+/g) || []) {
-    if (seen.has(u)) continue; seen.add(u);
-    const r = el("div", "ftr"), em = embedOf(u), a = linkEl(u, "fn", em), known = linkInfos.get(new URL(u).href);
-    const ic = el("i", "fi"); ic.append(icon(em ? em.icon : "link")); a.title = u; a.append(ic, el("span", "", (known && known.title) || u.replace(/^https?:\/\/(www\.)?/, "")));
-    r.append(a, by(m), el("span", "fd", fmtDay(m.at)), el("span")); linkRows.push(r);
-  }
-  box.append(card("קבצים", ["שם", "שותף על ידי", "תאריך השיתוף", ""], fileRows, "אין קבצים בהודעות שנטענו"),
-    card("קישורים", ["שם", "שותף על ידי", "תאריך השיתוף", ""], linkRows, "אין קישורים בהודעות שנטענו"),
+  const fileRows = [], linkRows = [], seen = new Set();
+  box.fileSpace = s.space;
+  box.refreshFiles = () => {
+    const msgs = allMsgs(M).slice().reverse();
+    fileRows.length = linkRows.length = 0;
+    for (const m of msgs) for (const a of m.atts || []) {
+      const r = el("div", "ftr"), nb = el("button", "fn"); nb.type = "button";
+      const ic = el("i", "fi"); ic.append(icon(/^image\//.test(a.type || "") ? "file" : /^(audio|video)/.test(a.type || "") ? "play" : "file")); nb.append(ic, el("span", "", a.name || "קובץ"));
+      nb.title = a.name; nb.onclick = () => (a.ref || a.drive ? openViewer(a, M) : toast("אי אפשר להציג את הקובץ הזה"));
+      r.append(nb, by(m), el("span", "fd", fmtDay(m.at)));
+      if (a.ref || a.drive) r.append(driveButton(a)); else r.append(el("span"));
+      fileRows.push(entry(r, m, a.name || "קובץ", fileKind(a)));
+    }
+    for (const m of msgs) for (const u of String(m.text || "").match(/https?:\/\/[^\s<>"')]+/g) || []) {
+      let href; try { href = new URL(u).href; } catch { continue; }
+      const r = el("div", "ftr"), em = embedOf(u), a = linkEl(u, "fn", em), known = linkInfos.get(href);
+      const ic = el("i", "fi"); ic.append(icon(em ? em.icon : "link")); a.title = u; a.append(ic, el("span", "", (known && known.title) || u.replace(/^https?:\/\/(www\.)?/, "")));
+      r.append(a, by(m), el("span", "fd", fmtDay(m.at)), el("span")); linkRows.push({...entry(r, m, (known && known.title) || u, "link", u), url:u});
+    }
+    update();
+  };
+  const collator = new Intl.Collator("he", {numeric:true, sensitivity:"base"});
+  const update = () => {
+    const words = normalize(query.value).trim().split(/\s+/);
+    const k = kind.value;
+    const matches = x => words.every(w => x.search.includes(w));
+    const sort = (a,b) => order.value === "name" ? collator.compare(a.name,b.name) :
+      order.value === "oldest" ? a.time-b.time : b.time-a.time;
+    const files = fileRows.filter(x => (k === "all" || k === "files" || k === x.type) && matches(x)).sort(sort);
+    seen.clear();
+    const links = (k === "all" || k === "link") ? linkRows.filter(matches).sort(sort).filter(x => {
+      if (seen.has(x.url)) return false;
+      seen.add(x.url); return true;
+    }) : [];
+    const total = files.length + links.length;
+    count.textContent = total === 1 ? "תוצאה אחת" : total + " תוצאות";
+    reset.hidden = !query.value && k === "all" && order.value === "newest";
+    results.replaceChildren();
+    const add = (title, items) => {
+      if (items.length) results.append(card(title + " (" + items.length + ")", ["שם", "שותף על ידי", "תאריך השיתוף", ""], items.map(x => x.row)));
+    };
+    add("קבצים", files); add("קישורים", links);
+    if (!total) results.append(el("div", "nempty", fileRows.length + linkRows.length ? "לא נמצאו תוצאות. נסו לשנות את החיפוש או הסינון" : "אין קבצים או קישורים בהודעות שנטענו"));
+  };
+  query.oninput = kind.onchange = order.onchange = update;
+  reset.onclick = () => { query.value = ""; kind.value = "all"; order.value = "newest"; update(); query.focus(); };
+  box.refreshFiles();
+  box.append(tools, results,
     el("div", "pnote", "מוצגים קבצים וקישורים מההודעות שנטענו בשיחה"));
   $("infob").replaceChildren(box);
 }
@@ -2994,6 +3058,7 @@ function threadsPanel(s) {
 }
 function closeSide() {
   if (!st.side) return;
+  if (st.side === "files") $("infob").replaceChildren();
   if (T.space) saveDraft(T);
   if (rec && rec.p === T) stopRec(true);
   st.side = ""; T.space = ""; T.thread = "";
