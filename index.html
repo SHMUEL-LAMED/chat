@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-5NxuNIF5HmIlJpqBdISslxqNAn6bvEXHlwLdflrvVsI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-mJ/WSom/6qDz7BE4o1aeR1cQua6aL5I590SXnwQRLgk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="preconnect" href="https://ydcfafijktzasrkkxyux.supabase.co" crossorigin>
@@ -1008,6 +1008,13 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 .file .ftx{display:flex;flex-direction:column;flex:1;min-width:0;line-height:18px}
 .file .ftx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:right}
 .file .ftx small{font-size:12px;opacity:.75}
+.previewSlot{display:flex;align-items:flex-start;gap:4px;width:396px;max-width:100%;margin-top:4px}
+.previewSlot .lwrap{flex:1;min-width:0;margin-top:0}
+.previewSlot>.ib{flex:none;background:var(--field);color:var(--mute)}
+.previewSlot>.ib:hover,.previewRestore:hover{background:var(--sel);color:var(--selink)}
+.previewSlot:has(>.lwrap.hide){display:none}
+.previewSlot.folded{width:auto}
+.previewRestore{font-size:12px;color:var(--link);padding:6px 10px;border-radius:16px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .lwrap{position:relative;margin-top:4px;width:360px;max-width:100%}
 .lcard{display:flex;align-items:stretch;min-height:76px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);color:var(--ink);text-decoration:none;text-align:start}
 .lcard:hover{background:var(--rowh)}
@@ -2500,10 +2507,51 @@ function linkCard(url) {
   return w;
 }
 // הכרטיסים נבנים מהקישורים שכבר זוהו בטקסט ההודעה, כך שאין שני מנגנוני זיהוי
-function linkCards(text) {
-  if (!prefs.links) return [];
+// נשמור רק מזהים מקומיים של תצוגות שהוסתרו, בלי כתובות הקישורים.
+const savedPreviews = store.json("chat_hidden_previews", []);
+const hiddenPreviews = new Set(Array.isArray(savedPreviews) ? savedPreviews : []);
+function previewKey(m, url) {
+  const value = JSON.stringify([m.space, m.id, url]);
+  let a = 2166136261, b = 5381;
+  for (let i = 0; i < value.length; i++) {
+    const c = value.charCodeAt(i);
+    a = Math.imul(a ^ c, 16777619);
+    b = Math.imul(b, 33) ^ c;
+  }
+  return (a >>> 0).toString(36) + "-" + (b >>> 0).toString(36);
+}
+function previewSlot(m, url, index) {
+  const key = previewKey(m, url), slot = el("div", "previewSlot");
+  const label = new URL(url).hostname + " · קישור " + (index + 1);
+  slot.dataset.previewKey = key;
+  function toggle(e) {
+    e.stopPropagation();
+    if (hiddenPreviews.has(key)) hiddenPreviews.delete(key);
+    else hiddenPreviews.add(key);
+    saveJ("chat_hidden_previews", [...hiddenPreviews]);
+    for (const node of document.querySelectorAll('.previewSlot[data-preview-key="' + key + '"]')) node.renderPreview();
+    slot.querySelector("button").focus({preventScroll:true});
+  }
+  slot.renderPreview = () => {
+    const old = slot.querySelector(".lwrap");
+    if (old) io.unobserve(old);
+    const folded = hiddenPreviews.has(key);
+    slot.classList.toggle("folded", folded);
+    if (folded) {
+      const show = el("button", "previewRestore", "הצג תצוגה מקדימה · " + label);
+      show.type = "button"; show.onclick = toggle; show.title = url;
+      slot.replaceChildren(show);
+    } else {
+      slot.replaceChildren(linkCard(url), ibtn("x", "הסתר תצוגה מקדימה של " + label, toggle));
+    }
+  };
+  slot.renderPreview();
+  return slot;
+}
+function linkCards(text, m) {
+  if (!prefs.links || m.atts?.length) return [];
   const urls = [...new Set([...text.querySelectorAll("a[href]")].map((a) => a.href))];
-  return urls.filter((u) => u.length < 2000 && (embedOf(u) || !ONCE_RE.test(u))).slice(0, MAX_CARDS).map(linkCard);
+  return urls.filter((u) => u.length < 2000 && (embedOf(u) || !ONCE_RE.test(u))).slice(0, MAX_CARDS).map((url, index) => previewSlot(m, url, index));
 }
 
 // גודל התמונה נשמר אחרי הציור הראשון, כדי שהמקום שלה יישמר מראש ולא יהיו קפיצות
@@ -2696,7 +2744,7 @@ function msgEl(p, m, s, cont, q) {
   }
   if (m.text) { const t = el("div", "mt"); t.append(richText(m.fmt || m.text, q, !!m.fmt)); if (m.edited) t.append(el("span", "ed", " (נערך)")); bub.append(t); if (!m.quote && onlyEmoji(m.text)) bub.classList.add("jumbo"); }
   if (bub.childNodes.length) b.append(bub);
-  if (m.text) b.append(...linkCards(bub.querySelector(".mt")));
+  if (m.text) b.append(...linkCards(bub.querySelector(".mt"), m));
   for (const a of m.atts || []) b.append(a.ref && /^image\//.test(attachmentType(a)) ? picEl(a, p) : withDrive(attEl(a, p), a));
   if (m.reacts && m.reacts.length) {
     const r = el("div", "rx");
