@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-mJ/WSom/6qDz7BE4o1aeR1cQua6aL5I590SXnwQRLgk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-JlXOohiQhJmk9FgHVBXc2Qk6Bfmtn+Bn233LlGfbYBo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="preconnect" href="https://ydcfafijktzasrkkxyux.supabase.co" crossorigin>
@@ -816,6 +816,19 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
 .row.mine .vcard{box-shadow:0 0 0 1.6px var(--mine)}
 .mrow:has(>.vcard){max-width:100%;align-items:flex-end}
 .vcard{max-width:min(100%,calc(100vw - 120px))}
+.dvbar{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.dvbar .btn{height:48px;padding:0 24px;border-radius:24px;flex:none}
+.dvbar .btn:disabled{opacity:.6}
+.dvi{padding:12px 24px;border-bottom:1px solid var(--line)}
+.dvh{display:flex;align-items:center;gap:4px;max-width:720px}
+.dvh>div{flex:1;min-width:0}
+.dvh b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvh small{color:var(--mute);font-size:12px}
+.dvi video,.dvi audio{display:block;margin-top:4px;max-width:min(100%,720px);max-height:70vh;border-radius:20px}
+.dvi .vcard{max-width:100%}
+.dvi .mrow{max-width:720px;padding:6px 0}
+.dvi .mrow>div{flex:1;min-width:0}
+@media (max-width:760px){.dvi{padding:12px}.dvbar .btn{padding:0 16px}}
 @media (max-width:760px){#convhead .mgrp,#popbtn,#cext,#thrbtn{display:none!important}#convhead .tgrp{height:44px}}
 /* שורת הכתיבה: בלי מסגרת כשכותבים, רקע כמו בגוגל */
 .pill{background:var(--field)}
@@ -1123,6 +1136,7 @@ pre.vdoc{white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace;tab-
       <button class="ni" data-v="mentions" data-i="at">תיוגים</button>
       <button class="ni" data-v="starred" data-i="star">מסומן בכוכב</button>
       <button class="ni" data-v="drafts" data-i="file">טיוטות<b class="dcnt" id="dcnt"></b></button>
+      <button class="ni" data-v="drive" data-i="play">סרטונים מדרייב</button>
       <a class="ni mobonly" href="claude.html" data-i="bot">שיחה עם Claude</a>
       <a class="ni mobonly" href="gpt.html" data-i="bot">העמוד של ChatGPT</a>
     </div>
@@ -1547,7 +1561,7 @@ async function tailMoov(base, top, total) {
 async function b64Blob(base, a, onProgress, onEarly) {
   const first = await b64Part(base, 0);
   if (!first) throw new Error("הקובץ ריק");
-  const total = Math.min(first.total || first.size, MAX_FILE), parts = [partBytes(first)];
+  const total = Math.min(first.total || first.size, a.dv ? DV_MAX : MAX_FILE), parts = [partBytes(first)];
   const type = attachmentType({ name: a.name, type: first.type }) || attachmentType(a);
   const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
   const n = offsets.length + 1;
@@ -1580,15 +1594,18 @@ async function b64Blob(base, a, onProgress, onEarly) {
   const b = new Blob([parts[0], ...rest], { type });
   return { url: URL.createObjectURL(b), type: b.type, blob: b };
 }
+// dv: סרטון מקישור לדרייב (מזהה הקובץ), במקום ref של קובץ מהצ'אט
+const DV_MAX = 1024 * 1024 * 1024, blobKey = (a) => a.ref || "dv:" + a.dv;
 function blobOf(a, onProgress, onEarly) {
-  if (!st.blobs.has(a.ref)) {
+  const key = blobKey(a);
+  if (!st.blobs.has(key)) {
     const p = (async () => {
       // כל קובץ (גם מסמכים) יורד קודם כטקסט מערבל, כי נטפרי חוסם הורדה רגילה של קבצים רבים.
       // הורדה רגילה נשארת רק כגיבוי, ותמונה לא יורדת אף פעם כקובץ תמונה מהרשת.
-      const base = API + "file?ref=" + enc(a.ref) + "&name=" + enc(a.name);
+      const base = API + (a.dv ? "file?drive=" + enc(a.dv) + (a.rk ? "&rk=" + enc(a.rk) : "") : "file?ref=" + enc(a.ref) + "&name=" + enc(a.name));
       let b64err;
       try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) {
-        if (/^image\//.test(attachmentType(a))) throw e;
+        if (a.dv || /^image\//.test(attachmentType(a))) throw e;
         b64err = e;
         console.warn("b64 download failed, falling back", e);
       }
@@ -1614,10 +1631,10 @@ function blobOf(a, onProgress, onEarly) {
       }
       const b = new Blob(parts,{type}); return {url:URL.createObjectURL(b),type:b.type,blob:b};
     })();
-    p.catch(() => st.blobs.delete(a.ref));
-    st.blobs.set(a.ref, p);
+    p.catch(() => st.blobs.delete(key));
+    st.blobs.set(key, p);
   }
-  return st.blobs.get(a.ref);
+  return st.blobs.get(key);
 }
 function saveAs(url, name) { const l = el("a"); l.href = url; l.download = name; document.body.append(l); l.click(); l.remove(); }
 async function download(a) {
@@ -1639,7 +1656,7 @@ function logout(silent) {
   store.del("chat_token"); store.del("chat_drafts");
   st.drafts = {}; st.pending = []; st.seen = null; st.spaces = []; st.cache = {}; st.ment = null; st.msgc.clear(); st.warm.clear(); st.navEls.clear(); st.homeEls.clear();
   for (const p of st.blobs.values()) p.then((b) => URL.revokeObjectURL(b.url)).catch(() => {});
-  st.blobs.clear(); linkInfos.clear(); if (viewing) closeViewer();
+  st.blobs.clear(); dvEls.clear(); linkInfos.clear(); if (viewing) closeViewer();
   st.timers.forEach(clearInterval); st.timers = [];
   document.title = TITLE;
   closeConv(true);
@@ -1776,6 +1793,7 @@ function navList() {
 }
 const preview = (s) => (s.preview ? (s.previewWho ? s.previewWho + ": " : "") + plainFmt(s.preview) : s.dm ? "צ'אט" : "מרחב");
 function renderNav() {
+  dvPause();
   const un = st.spaces.filter(unreadOf).length;
   document.title = (un ? "(" + un + ") " : "") + TITLE;
   document.querySelectorAll(".navs [data-v]").forEach((b) => { const on = !st.cur && st.view === b.dataset.v && !isMob(); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -2073,7 +2091,7 @@ function renderView() {
   if (st.cur) return;
   const v = st.view, list = $("vlist"), chips = $("vchips"), acts = $("vacts");
   document.body.classList.toggle("srch", v === "search");
-  acts.replaceChildren(); if (!(v === "browse" && st.bqEl && chips.firstChild === st.bqEl)) chips.replaceChildren(); chips.classList.remove("hide");
+  acts.replaceChildren(); if (!(v === "browse" && st.bqEl && chips.firstChild === st.bqEl) && !(v === "drive" && dvBar && chips.firstChild === dvBar)) chips.replaceChildren(); chips.classList.remove("hide");
   const out = [];
   if (v === "home") {
     $("vtitle").textContent = "דף הבית";
@@ -2121,6 +2139,12 @@ function renderView() {
     const L = Object.values(st.stars).sort((a, b) => b.at.localeCompare(a.at));
     for (const m of L) out.push(msgCard(m, "", () => { toggleStar(m); renderView(); }));
     if (!L.length) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("star")); e.append(i, el("b", "", "כאן יופיעו ההודעות שסימנת בכוכב"), el("span", "", "כדי לסמן הודעה: מעבירים את העכבר מעליה, לוחצים על ⋮ ובוחרים \"סימון בכוכב\".")); out.push(e); }
+  } else if (v === "drive") {
+    $("vtitle").textContent = "סרטונים מדרייב";
+    if (!dvBar || chips.firstChild !== dvBar) chips.replaceChildren(dvForm());
+    const now = new Map(); for (const x of dvList) now.set(x.dv, dvEls.get(x.dv) || dvItem(x)); dvEls = now;
+    out.push(...now.values());
+    if (!dvList.length) { const e = el("div", "bigempty"), i = el("i"); i.append(icon("play")); e.append(i, el("b", "", "עוד לא הוספת סרטונים"), el("span", "", "מדביקים למעלה קישור לסרטון בדרייב, והוא מתנגן כאן כמו הסרטונים שבצ'אט. הרשימה נשמרת בדפדפן הזה.")); out.push(e); }
   } else if (v === "browse") {
     $("vtitle").textContent = "חיפוש מרחבים";
     const nj = el("button", "pchip" + (st.bAll ? "" : " on")); nj.type = "button"; nj.setAttribute("aria-pressed", String(!st.bAll)); if (!st.bAll) nj.append(icon("check")); nj.append(el("span", "", "מרחבים שלא הצטרפתי אליהם"));
@@ -2159,6 +2183,55 @@ function renderView() {
     if (q.length >= 2) browseResults(out, $("search").value.trim(), true);
   }
   place(list, out);
+}
+// ---- סרטונים מדרייב: מדביקים קישור, והסרטון מוצג באותו נגן ובאותה דרך הורדה של סרטון מהצ'אט
+let dvBar = null, dvEls = new Map();
+const dvSaved = store.json("chat_drive_videos", []);
+let dvList = (Array.isArray(dvSaved) ? dvSaved : []).filter((x) => x && /^[\w-]{10,200}$/.test(x.dv) && x.name);
+const dvSave = () => saveJ("chat_drive_videos", dvList);
+const dvPause = () => { if (st.cur || st.view !== "drive") for (const w of dvEls.values()) w.querySelectorAll("video,audio").forEach((p) => p.pause()); };
+function dvParse(text) {
+  const raw = /(?:https?:\/\/)?(?:drive|docs|drive\.usercontent)\.google\.com\/\S+/i.exec(text); if (!raw) throw new Error("זה לא קישור לדרייב");
+  let u; try { u = new URL(/^http/i.test(raw[0]) ? raw[0] : "https://" + raw[0]); } catch (e) { throw new Error("הקישור לא תקין"); }
+  if (/\/folders\//.test(u.pathname)) throw new Error("זה קישור לתיקייה. צריך קישור לסרטון עצמו.");
+  const id = (/\/file\/(?:u\/\d+\/)?d\/([\w-]{10,200})/.exec(u.pathname) || [])[1] || u.searchParams.get("id") || "", rk = u.searchParams.get("resourcekey") || "";
+  if (!/^[\w-]{10,200}$/.test(id)) throw new Error("לא נמצא סרטון בקישור הזה");
+  return { id, rk: /^[\w-]{1,64}$/.test(rk) ? rk : "" };
+}
+async function dvAdd(text) {
+  let { id, rk } = dvParse(text), j;
+  // קיצור דרך בדרייב מוביל לקובץ אחר
+  for (let hop = 0; hop < 3; hop++) { j = await api("file", null, "?info=1&drive=" + enc(id) + (rk ? "&rk=" + enc(rk) : "")); if (!j.shortcut) break; id = j.shortcut; rk = j.rk || ""; }
+  if (!j.id) throw new Error("לא נמצא סרטון בקישור הזה");
+  if (j.size > DV_MAX) throw new Error("הסרטון גדול מדי לניגון באתר (עד ג'יגה אחד)");
+  dvList = [{ dv: id, rk, name: j.name, type: j.type, size: j.size }, ...dvList.filter((x) => x.dv !== id)].slice(0, 100); dvSave();
+}
+function dvForm() {
+  if (dvBar) return dvBar;
+  const f = el("form", "dvbar"), box = el("label", "bq"), inp = el("input"), b = el("button", "btn", "הוספה");
+  inp.type = "text"; inp.inputMode = "url"; inp.dir = "auto"; inp.placeholder = "הדבקת קישור לסרטון בדרייב"; inp.setAttribute("aria-label", "קישור לסרטון בדרייב"); inp.autocomplete = "off"; inp.maxLength = 2000;
+  b.type = "submit"; box.append(icon("link"), inp); f.append(box, b);
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (b.disabled) return; if (!inp.value.trim()) return inp.focus();
+    b.disabled = true; b.textContent = "בודק…";
+    try { await dvAdd(inp.value.trim()); inp.value = ""; if (st.view === "drive") { renderView(); $("vlist").scrollTop = 0; } }
+    catch (err) { toast(err.message); }
+    b.disabled = false; b.textContent = "הוספה";
+  };
+  return dvBar = f;
+}
+function dvItem(x) {
+  const w = el("div", "dvi"), h = el("div", "dvh"), t = el("div"), name = el("b", "", x.name), ext = el("a", "ib sm");
+  name.title = x.name; t.append(name, el("small", "", dots([kindInfo(x)[0], x.size && fmtSize(x.size)])));
+  ext.href = driveUrl({ drive: x.dv }) + (x.rk ? "?resourcekey=" + enc(x.rk) : ""); ext.target = "_blank"; ext.rel = "noopener noreferrer"; ext.title = "פתיחה בדרייב"; ext.setAttribute("aria-label", "פתיחה בדרייב: " + x.name); ext.append(icon("popout"));
+  h.append(t, ext, ibtn("trash", "הסרה מהרשימה: " + x.name, () => {
+    dvList = dvList.filter((y) => y !== x && y.dv !== x.dv); dvSave(); w.querySelectorAll("video,audio").forEach((p) => p.pause());
+    const k = blobKey(x), p = st.blobs.get(k); if (p) { st.blobs.delete(k); p.then((r) => URL.revokeObjectURL(r.url)).catch(() => {}); }
+    renderView();
+  }));
+  // הסרטון ממשיך להיטען ברקע, אבל לא מתחיל להתנגן אחרי שיצאו מהמסך
+  w.addEventListener("play", dvPause, true);
+  w.append(h, attEl(x)); return w;
 }
 // סריקת האזכורים: ההודעות האחרונות של כמה שיחות אחרונות (בלי לסמן אותן כנקראו)
 async function scanMentions(force) {
@@ -2616,7 +2689,7 @@ function withDrive(node,a) {
 // כל קובץ בשיחה מקבל כפתור הורדה נפרד לידו
 function attEl(a, p) {
   const x = attBody(a, p);
-  if (!a.ref) return x;
+  if (!a.ref && !a.dv) return x;
   const row = el("div", "mrow" + (x.classList.contains("pic") ? " prow" : ""));
   row.append(x, ibtn("dl", "הורדת " + a.name, () => download(a)));
   return row;
@@ -2628,7 +2701,7 @@ function picEl(a, p) {
   w.append(attBody(a, p), ov); return w;
 }
 function attBody(a, p) {
-  if (!a.ref) {
+  if (!a.ref && !a.dv) {
     if (!a.drive) { const d = el("div", "file"); d.append(icon("file"), el("span", "", a.name)); return d; }
     return fileCard(a, () => openViewer(a, p));
   }

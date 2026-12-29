@@ -1,0 +1,54 @@
+// בדיקת דפדפן: המסך "סרטונים מדרייב", מול שרת מדומה. דורש Playwright ו-ffmpeg.
+// הרצה: node test/drive-videos.mjs [תיקייה לצילומי מסך]
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { readFileSync, mkdtempSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const shots = process.argv[2] || "", root = new URL("../", import.meta.url), errors = [];
+let fails = 0; const ok = (c, m, x) => { console.log(c ? "ok -" : "FAIL:", m, c || x === undefined ? "" : JSON.stringify(x)); if (!c) fails++; };
+const f = mkdtempSync(tmpdir() + "/dv-") + "/v.webm";
+execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=25:d=20", "-c:v", "libvpx", "-b:v", "4M", "-minrate", "4M", "-maxrate", "4M", "-deadline", "realtime", "-cpu-used", "8", f]);
+const V = readFileSync(f); console.log("סרטון לדוגמה:", V.length);
+const srv = createServer(async (q, r) => { try { const p = new URL(q.url, "http://x").pathname; r.setHeader("content-type", "text/html"); r.end(await readFile(new URL("." + (p === "/" ? "/index.html" : p), root))); } catch { r.statusCode = 404; r.end(); } }).listen(0);
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chromium" }), parts = [];
+const cx = await browser.newContext({ locale: "he-IL", viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+await cx.route(/^https:/, async (route) => {
+  const q = route.request(), u = new URL(q.url()), headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, J = (json, status = 200) => route.fulfill({ status, headers, json });
+  if (!u.hostname.endsWith("supabase.co")) return route.fulfill({ body: "" });
+  if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+  const op = u.pathname.split("/").pop(), id = u.searchParams.get("drive");
+  if (op === "login") return J({ token: "t" });
+  if (op === "spaces") return J({ spaces: [] });
+  if (op !== "file" || !id) return J({ invites: [], files: [] });
+  if (id === "MISSING12345") return J({ error: "הסרטון לא נמצא" }, 404);
+  if (u.searchParams.get("info")) return id === "SHORT1234567" ? J({ shortcut: "VIDEO1234567", rk: "" }) : J({ id, name: "שיעור לדוגמה.webm", type: "video/webm", size: V.length });
+  const [, a, b] = /bytes=(\d+)-(\d+)/.exec(u.searchParams.get("range")).map(Number); parts.push(a);
+  const d = Buffer.from(V.subarray(a, b + 1)); for (let i = 0; i < d.length; i++) d[i] ^= ((a + i) * 13 + 91) & 255;
+  J({ data: d.toString("base64"), x: 1, start: a, size: d.length, total: V.length, type: "video/webm" });
+});
+const page = await cx.newPage(); page.setDefaultTimeout(15000);
+page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (/Content Security Policy|Refused to/.test(m.text())) errors.push(m.text()); });
+const login = async (p) => { await p.goto(`http://localhost:${srv.address().port}/`); await p.fill("#pin", "1"); await p.click("#go"); await p.locator("#app").waitFor(); };
+const shot = (n, p = page) => shots && p.screenshot({ path: shots + "/" + n + ".png" });
+await login(page); await page.click('[data-v="drive"]'); await page.locator(".bigempty").waitFor(); await shot("empty");
+const inp = page.locator(".dvbar input"), add = async (t) => { await inp.fill(t); await inp.press("Enter"); await page.waitForFunction(() => !document.querySelector(".dvbar .btn").disabled); };
+for (const [t, re] of [["https://example.com/a", /לא קישור לדרייב/], ["https://drive.google.com/drive/folders/ABCDEFGHIJKL", /תיקייה/], ["https://drive.google.com/file/d/MISSING12345/view", /לא נמצא/]]) { await add(t); ok(re.test(await page.locator("#toast").textContent()) && await page.locator(".dvi").count() === 0, "הודעה ברורה: " + t); }
+await add("https://drive.google.com/file/d/VIDEO1234567/view?usp=sharing"); ok(await page.locator(".dvi .vcard").count() === 1 && !(await inp.inputValue()), "הסרטון נוסף ככרטיס כמו בצ'אט"); await shot("added");
+await add("drive.google.com/open?id=SHORT1234567"); ok(await page.locator(".dvi").count() === 1, "קיצור דרך לאותו סרטון לא יוצר כפילות");
+await page.click(".dvi .vcard"); await page.waitForFunction(() => { const v = document.querySelector(".dvi video"); return v && v.currentTime > .3; }); ok(true, "הסרטון מתנגן בתוך הדף");
+await page.locator(".dvi .file").waitFor(); ok(new Set(parts).size === Math.ceil(V.length / 2097152) && parts.length === new Set(parts).size, "כל החלקים ירדו פעם אחת", parts);
+await page.evaluate(() => { window.v0 = document.querySelector(".dvi video"); renderView(); }); ok(await page.evaluate(() => window.v0.isConnected && !window.v0.paused), "רענון ברקע לא עוצר את הסרטון"); await shot("playing");
+const [dl] = await Promise.all([page.waitForEvent("download"), page.locator(".dvi .file").click()]); ok(readFileSync(await dl.path()).equals(V), "הקובץ שהורד זהה למקור");
+await page.click('[data-v="home"]'); ok(await page.evaluate(() => window.v0.paused), "יציאה מהמסך עוצרת את הסרטון");
+await page.evaluate(() => window.v0.play().catch(() => {})); await page.waitForTimeout(300); ok(await page.evaluate(() => window.v0.paused), "סרטון שסיים להיטען אחרי היציאה לא מתנגן ברקע");
+await page.click('[data-v="drive"]'); await page.evaluate(async () => { await window.v0.play(); openSpace({ space: "spaces/A", title: "צוות", last: "" }); }); await page.waitForTimeout(200); ok(await page.evaluate(() => !!st.cur && window.v0.paused), "פתיחת שיחה עוצרת את הסרטון");
+await page.reload(); await page.click('[data-v="drive"]'); ok(await page.locator(".dvi").count() === 1, "הרשימה נשמרת אחרי רענון");
+const mob = await cx.newPage(); await mob.setViewportSize({ width: 390, height: 800 }); await login(mob);
+if (!(await mob.locator('[data-v="drive"]').isVisible())) await mob.click("#navbtn"); await mob.click('[data-v="drive"]'); await mob.locator(".dvi").waitFor(); await mob.waitForTimeout(300); await shot("mobile", mob);
+ok(await mob.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector(".dvi .vcard").getBoundingClientRect().left >= 0), "טלפון: בלי גלישה לצדדים");
+await page.click('.dvi [aria-label^="הסרה"]'); ok(await page.locator(".dvi").count() === 0 && await page.evaluate(() => localStorage.getItem("chat_drive_videos")) === "[]", "הסרה מהרשימה");
+ok(!errors.length, "אין שגיאות סקריפט או CSP", errors);
+await browser.close(); srv.close(); process.exit(fails ? 1 : 0);
