@@ -1,7 +1,7 @@
 :root{
-  --bg:#fff;--side:#fafafa;--panel:#fff;--ink:rgba(0,0,0,.9);--ink2:rgba(0,0,0,.6);--mute:rgba(0,0,0,.47);--ph:#878787;--line:rgba(0,0,0,.1);--line2:rgba(0,0,0,.12);--hair:rgba(0,0,0,.08);
+  --bg:#fff;--side:#fafafa;--panel:#fff;--ink:rgba(0,0,0,.9);--ink2:rgba(0,0,0,.66);--mute:rgba(0,0,0,.6);--ph:#6f6f6f;--line:rgba(0,0,0,.1);--line2:rgba(0,0,0,.12);--hair:rgba(0,0,0,.08);
   --hover:rgba(0,0,0,.05);--hover2:rgba(0,0,0,.075);--sel:rgba(0,0,0,.1);--acc:#c6613f;--acc2:#d97757;--accink:#fff;--soft:rgba(210,95,37,.14);--clay:#d97757;
-  --user:rgba(11,11,11,.05);--code:rgba(0,0,0,.05);--card:rgba(0,0,0,.035);--cardh:rgba(0,0,0,.06);--bad:#a42528;--ok:#10a122;--link:#1757ac;--pri:#191919;--prih:#3c3c3c;--priink:#fff;--solid:#191919;--pre:#14181f;--dis:rgba(0,0,0,.4);--okfill:#10a122;--jumpbg:#fff;--cbbg:rgba(255,255,255,.5);--field:rgba(255,255,255,.5);--fs:15px;
+  --user:rgba(11,11,11,.05);--code:rgba(0,0,0,.05);--card:rgba(0,0,0,.035);--cardh:rgba(0,0,0,.06);--bad:#a42528;--ok:#0b7a19;--link:#1757ac;--pri:#191919;--prih:#3c3c3c;--priink:#fff;--solid:#191919;--pre:#14181f;--dis:rgba(0,0,0,.4);--okfill:#10a122;--jumpbg:#fff;--cbbg:rgba(255,255,255,.5);--field:rgba(255,255,255,.5);--fs:15px;
   --shadow:0 4px 20px rgba(0,0,0,.035),0 0 0 1px rgba(0,0,0,.12);--shadowf:0 4px 20px rgba(0,0,0,.075),0 0 0 1px rgba(0,0,0,.12);
   --pop:0 0 0 1px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.08);
   --md:0 2px 4px rgba(11,11,11,.07),0 6px 16px rgba(11,11,11,.08);
@@ -12,7 +12,7 @@
   --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#191919;--side:#1f1f1f;--panel:#303030;--ink:rgba(255,255,255,.93);--ink2:rgba(255,255,255,.57);--mute:rgba(255,255,255,.4);--ph:#878787;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.12);--hair:rgba(255,255,255,.04);
+  --bg:#191919;--side:#1f1f1f;--panel:#303030;--ink:rgba(255,255,255,.93);--ink2:rgba(255,255,255,.66);--mute:rgba(255,255,255,.58);--ph:#a0a0a0;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.12);--hair:rgba(255,255,255,.04);
   --hover:rgba(255,255,255,.075);--hover2:rgba(255,255,255,.1);--sel:rgba(255,255,255,.15);--soft:rgba(210,95,37,.12);--dis:rgba(255,255,255,.4);--jumpbg:#1f1f1f;--cbbg:rgba(31,31,31,.5);--field:rgba(255,255,255,.05);
   --user:rgba(255,255,255,.05);--code:rgba(255,255,255,.075);--card:rgba(255,255,255,.03);--cardh:rgba(255,255,255,.05);--bad:#f17778;--ok:#53c556;--link:#6aabf1;--pri:#efefef;--prih:#d7d7d7;--priink:#191919;--solid:#efefef;--pre:#eaecf0;
   --shadow:0 4px 20px rgba(0,0,0,.035),inset 0 0 0 1px rgba(255,255,255,.08);--shadowf:0 4px 20px rgba(0,0,0,.075),inset 0 0 0 1px rgba(255,255,255,.08);

@@ -11,7 +11,7 @@ const OPS = /^\/(gpt_send|gpt_history)$/;
 const cors = () => ({
   "access-control-allow-origin": GH_ORIGIN,
   "access-control-allow-methods": "GET, POST, OPTIONS",
-  "access-control-allow-headers": "content-type",
+  "access-control-allow-headers": "content-type, x-chat-token",
   "access-control-expose-headers": "content-disposition",
   "access-control-max-age": "86400",
   "vary": "Origin",
@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
   let rest = i >= 0 ? u.pathname.slice(i + FN.length) : u.pathname;
   if (!rest.startsWith("/")) rest = "/" + rest;
   if (!OPS.test(rest)) return json({ error: "לא נמצא" }, 404);
-  const token = u.searchParams.get("token") || "";
+  const token = req.headers.get("x-chat-token") || u.searchParams.get("token") || "";
   u.searchParams.delete("token");
   const up = new URL(TARGET + rest.slice(1));
   for (const [k, v] of u.searchParams) up.searchParams.append(k, v);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-JlXOohiQhJmk9FgHVBXc2Qk6Bfmtn+Bn233LlGfbYBo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4eB142BIseZtjS2wb0ArNaVkcDbDy2pG3sJOxpAKHtM=' 'sha256-hap7VIsQQeVPOAsSEkb//BNuZlmdjfeTXCnI/LNDzsQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://ydcfafijktzasrkkxyux.supabase.co; img-src data:; media-src blob:; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.loom.com https://open.spotify.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#eff5f2">
 <title>צ'אט</title>
 <link rel="preconnect" href="https://ydcfafijktzasrkkxyux.supabase.co" crossorigin>
@@ -110,7 +110,7 @@ body.navx #main{margin-inline-start:16px}
 .ni .nm,.ni .d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ni .d,.ni .tm{display:none}
 .ni.un{font-weight:700}
-.ni.muted .nm{opacity:.6}
+.ni.muted .nm{opacity:.8}
 .ni .ic{width:14px;height:14px}
 .ud{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
 .cnt{font-size:12px;font-weight:700;margin-inline-start:auto}
@@ -219,7 +219,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 .file:hover{filter:brightness(.97)}
 .file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file svg{color:var(--acc)}
-.mrow{display:flex;align-items:center;gap:6px;max-width:340px}
+.mrow{display:flex;align-items:center;gap:6px;min-width:0;max-width:min(340px,100%)}
 .mrow>.file{flex:1;min-width:0}
 .mrow>.ib{flex:none;margin-top:4px}
 .mrow.prow{align-items:flex-end;max-width:none}
@@ -259,7 +259,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 
 .row.mine .file svg{color:inherit}
 .row.mine .tb{inset-inline-end:auto;inset-inline-start:32px}
-#side .row .bub>.tb,.row .bub>.tb{top:-40px;inset-inline-end:0;inset-inline-start:auto}
+#side .row .bub>.tb,.row .bub>.tb{top:-40px;inset-inline-end:min(0px,calc(100% - 232px));inset-inline-start:auto}
 .pend .mb{opacity:.6}
 .fail .mb{opacity:1}
 .stt{font-size:12px;color:var(--mute)}
@@ -329,7 +329,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 #emo.ep .enone{color:var(--mute);text-align:center;padding:28px 8px;font-size:13px}
 #emo .l{font-size:12px;color:var(--mute);padding:4px 4px 2px}
 #emo.stkp{width:380px;max-height:none;overflow:visible;display:flex;flex-direction:column}
-#emo .stabs{display:flex;gap:4px;overflow-x:auto;padding:0 0 6px;scrollbar-width:thin}
+#emo .stabs{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 6px;scrollbar-width:thin}
 #emo .stabs button{flex:none;height:28px;font-size:13px;padding:0 10px;border-radius:14px;border:1px solid var(--line,#c4c7c5);background:none;color:inherit;white-space:nowrap}
 #emo .stabs button.on{background:var(--sel);color:var(--selink);border-color:transparent;font-weight:600}
 #emo.stkp .sg{max-height:300px;overflow-y:auto;grid-template-columns:repeat(5,1fr)}
@@ -491,7 +491,7 @@ body.navx #app{grid-template-columns:0 minmax(0,1fr) auto 56px}
 .ra.on{color:var(--acc)}
 .ra svg{width:24px;height:24px}
 .ra i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:#fff}
-.ra .rc{background:#d97757;font-family:Georgia,serif}
+.ra .rc{background:#b5532f;font-family:Georgia,serif}
 .ra .rg{background:#10a37f}
 .ra .rg svg{width:18px;height:18px}
 .rsep{width:24px;height:1px;background:#bec9c5;margin:2px 0}
@@ -661,7 +661,7 @@ body.navx #main{margin-inline-start:16px}
 
 /* הזמנות ועיון במרחבים */
 .invb{font-size:11px;font-weight:500;background:var(--sel);color:var(--selink);border-radius:4px;padding:0 6px;line-height:16px;margin-inline-start:auto}
-.bq{display:flex;align-items:center;gap:8px;height:48px;border-radius:28px;background:var(--field);padding:0 16px;flex:1;max-width:640px}
+.bq{min-width:0;display:flex;align-items:center;gap:8px;height:48px;border-radius:28px;background:var(--field);padding:0 16px;flex:1;max-width:640px}
 .bq svg{width:22px;height:22px;color:var(--mute)}
 .bq input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:16px}
 .chips:has(.bq){padding:4px 24px 12px}
@@ -715,7 +715,7 @@ button{touch-action:manipulation}
 #popbtn svg{width:18px;height:18px}
 .mgrp{display:flex;align-items:center;background:var(--soft);border-radius:16px;height:48px;padding:0 4px;margin-inline-end:8px;flex:none}
 .mgrp .ib{width:36px;height:40px;border-radius:12px}
-.mgrp #meetdd{width:22px}
+.mgrp #meetdd{width:28px}
 .mgrp #meetdd svg{width:18px;height:18px}
 .tgrp .ib.on{background:var(--sel);color:var(--selink)}
 body.pside #infobtn,body.pside #filesbtn,body.pside #thrbtn{display:none}
@@ -962,8 +962,8 @@ body:not(.pfull) .ftr>.fd,body:not(.pfull) .fth>span:nth-child(3){display:none}
 .pca .btn svg{width:18px;height:18px;fill:currentColor}
 .clk{cursor:pointer}
 .hd b.clk:hover{text-decoration:underline}
-#minis{position:fixed;bottom:0;inset-inline-end:72px;z-index:25;display:flex;gap:12px;align-items:flex-end;pointer-events:none}
-.mwin{width:380px;height:520px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;background:var(--panel);border-radius:16px 16px 0 0;box-shadow:0 4px 16px rgba(0,0,0,.25);overflow:hidden;pointer-events:auto}
+#minis{max-width:calc(100vw - 84px);position:fixed;bottom:0;inset-inline-end:72px;z-index:25;display:flex;gap:12px;align-items:flex-end;pointer-events:none}
+.mwin{flex:0 1 380px;min-width:0;height:520px;max-height:calc(100vh - 80px);display:flex;flex-direction:column;background:var(--panel);border-radius:16px 16px 0 0;box-shadow:0 4px 16px rgba(0,0,0,.25);overflow:hidden;pointer-events:auto}
 .mwin.min{height:52px}
 .mwin.min iframe{display:none}
 .mwh{display:flex;align-items:center;gap:2px;height:52px;padding:0 6px 0 4px;background:var(--soft);flex:none}
@@ -983,7 +983,7 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 #mng .vh{gap:10px}
 #mngback{display:grid!important;width:40px;height:40px}
 .mlab{font-size:12px;font-weight:500;color:var(--mute);padding:6px 16px}
-@media (max-width:760px){.mngw{flex-direction:column;padding:8px}.mngnav{width:auto;flex-direction:row;overflow-x:auto}.mnb{flex:none}.mtr{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 40px}.mtr>.mte,.mth>span:nth-child(2){display:none}}
+@media (max-width:1000px){.mngw{flex-direction:column;padding:8px}.mngnav{width:auto;flex-direction:row;overflow-x:auto}.mnb{flex:none}.mtr{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 40px}.mtr>.mte,.mth>span:nth-child(2){display:none}}
 
 .upload-status{display:flex;flex-direction:column;gap:5px;width:min(260px,100%);padding:8px 10px;margin-top:5px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:12px;color:var(--mute)}
 .upload-status progress{width:100%;height:7px;accent-color:var(--acc)}
@@ -1020,7 +1020,7 @@ body.mini #cname .who b{font-size:16px;line-height:22px}
 .ft svg,.file .ft svg,.row.mine .file .ft svg{width:20px;height:20px;color:#fff}
 .file .ftx{display:flex;flex-direction:column;flex:1;min-width:0;line-height:18px}
 .file .ftx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext;text-align:right}
-.file .ftx small{font-size:12px;opacity:.75}
+.file .ftx small{font-size:12px;opacity:.9}
 .previewSlot{display:flex;align-items:flex-start;gap:4px;width:396px;max-width:100%;margin-top:4px}
 .previewSlot .lwrap{flex:1;min-width:0;margin-top:0}
 .previewSlot>.ib{flex:none;background:var(--field);color:var(--mute)}
@@ -1098,6 +1098,26 @@ pre.vdoc{white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace;tab-
   .vwh{padding-inline:12px 4px;gap:2px}.vwh .ft{display:none}
   .vdoc{padding:18px 16px}
   .vnav{width:40px;height:40px;opacity:.9}
+}
+/* ---- מסכים צרים: שום כפתור או שם לא יוצא מהמקום שלו */
+.ni{max-width:calc(100% - 44px)}
+.ni .nm,.mtn span{unicode-bidi:plaintext;text-align:right}
+.compose textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1000px){.mngnav{flex-wrap:wrap}}
+@media (max-width:760px){.ni{max-width:100%}.fmtbar{flex-wrap:wrap;overflow:visible}}
+.rep{min-height:24px}
+.mrow>.file,.file{min-width:0}
+.mb .mrow:not(.prow){padding:0;gap:4px}
+.mb .file:has(.ftx){min-width:130px}
+@media (min-width:761px) and (max-width:1365px){body.side .row:not(.mine) .mb{padding-inline-end:16px}body.side .row.mine .mb{padding-inline-start:40px}}
+.ftr .fn span{unicode-bidi:plaintext;text-align:right}
+@container (max-width:330px){.tools .ib{width:28px}.pill{padding:0 6px 0 4px}.pill textarea{min-width:44px;padding-inline:4px}}
+@media (min-width:761px) and (max-width:1000px){#convhead .mgrp,#popbtn{display:none}}
+@media (max-width:760px){.navs{flex-wrap:wrap}#convhead .who b{font-size:17px}#cname{gap:6px;padding-inline:0}#cname .cchev{display:none}}
+@media (min-width:1101px) and (max-width:1365px){
+  body.pside #side{width:38vw}
+  body.side .cwrap{padding-inline:12px}
+  body.side .mgrp,body.side #popbtn{display:none}
 }
 </style>
 </head>
@@ -1558,10 +1578,14 @@ async function tailMoov(base, top, total) {
   }
   return null;
 }
+const tooBig = (a) => Object.assign(new Error("הקובץ גדול מדי להורדה באתר (עד " + (a.dv ? "ג'יגה אחד" : "200 מגה") + ")"), { big: true });
 async function b64Blob(base, a, onProgress, onEarly) {
   const first = await b64Part(base, 0);
   if (!first) throw new Error("הקובץ ריק");
-  const total = Math.min(first.total || first.size, a.dv ? DV_MAX : MAX_FILE), parts = [partBytes(first)];
+  const total = first.total || first.size;
+  // קובץ שגדול מהמגבלה לא נחתך באמצע: אומרים שאי אפשר להוריד אותו כאן
+  if (total > (a.dv ? DV_MAX : MAX_FILE)) throw tooBig(a);
+  const parts = [partBytes(first)];
   const type = attachmentType({ name: a.name, type: first.type }) || attachmentType(a);
   const offsets = []; for (let o = B64_STEP; o < total; o += B64_STEP) offsets.push(o);
   const n = offsets.length + 1;
@@ -1605,7 +1629,7 @@ function blobOf(a, onProgress, onEarly) {
       const base = API + (a.dv ? "file?drive=" + enc(a.dv) + (a.rk ? "&rk=" + enc(a.rk) : "") : "file?ref=" + enc(a.ref) + "&name=" + enc(a.name));
       let b64err;
       try { return await b64Blob(base, a, onProgress, onEarly); } catch (e) {
-        if (a.dv || /^image\//.test(attachmentType(a))) throw e;
+        if (e.big || a.dv || /^image\//.test(attachmentType(a))) throw e;
         b64err = e;
         console.warn("b64 download failed, falling back", e);
       }
@@ -1627,7 +1651,7 @@ function blobOf(a, onProgress, onEarly) {
         type = attachmentType({name:a.name,type:b.type}) || type;
         parts.push(b);
         if (!ranged || (r.status!==206 && r.headers.get("x-chat-partial")!=="1") || b.size<step) break;
-        if (offset+step >= MAX_FILE) break;
+        if (offset+step > MAX_FILE) throw tooBig(a);
       }
       const b = new Blob(parts,{type}); return {url:URL.createObjectURL(b),type:b.type,blob:b};
     })();
@@ -1654,6 +1678,11 @@ function logout(silent) {
   if (!silent && st.token) api("logout", {}).catch(() => {});
   st.token = ""; try {sessionStorage.removeItem("chat_token"); sessionStorage.removeItem("chat_spaces")}catch{}
   store.del("chat_token"); store.del("chat_drafts");
+  if (!silent) try { sessionStorage.removeItem("claude_failed"); } catch (e) {}
+  // שום חלון עם תוכן לא נשאר פתוח מעל מסך הכניסה
+  $("minis").replaceChildren(); closeNewPop(); closeCard();
+  for (const id of ["sheet", "newsp", "newdm"]) { overFrom[id] = null; $(id).classList.add("hide"); }
+  $("sheetb").replaceChildren(); st.mem = {}; st.prevConv = ""; clearSearch(true);
   st.drafts = {}; st.pending = []; st.seen = null; st.spaces = []; st.cache = {}; st.ment = null; st.msgc.clear(); st.warm.clear(); st.navEls.clear(); st.homeEls.clear();
   for (const p of st.blobs.values()) p.then((b) => URL.revokeObjectURL(b.url)).catch(() => {});
   st.blobs.clear(); dvEls.clear(); linkInfos.clear(); if (viewing) closeViewer();
@@ -2009,6 +2038,7 @@ function go(v) {
   if (v === "mentions") scanMentions();
 }
 function leaveConv() {
+  $("mng").classList.add("hide");
   if (!st.cur) return;
   saveDraft(M); st.cur = null; M.space = ""; closeSide(); stopRec(true);
   $("conv").classList.add("hide"); $("home").classList.remove("hide");
@@ -2209,7 +2239,7 @@ async function dvAdd(text) {
 function dvForm() {
   if (dvBar) return dvBar;
   const f = el("form", "dvbar"), box = el("label", "bq"), inp = el("input"), b = el("button", "btn", "הוספה");
-  inp.type = "text"; inp.inputMode = "url"; inp.dir = "auto"; inp.placeholder = "הדבקת קישור לסרטון בדרייב"; inp.setAttribute("aria-label", "קישור לסרטון בדרייב"); inp.autocomplete = "off"; inp.maxLength = 2000;
+  inp.type = "text"; inp.inputMode = "url"; inp.dir = "auto"; inp.placeholder = "קישור לסרטון בדרייב"; inp.setAttribute("aria-label", "קישור לסרטון בדרייב"); inp.autocomplete = "off"; inp.maxLength = 2000;
   b.type = "submit"; box.append(icon("link"), inp); f.append(box, b);
   f.onsubmit = async (e) => {
     e.preventDefault(); if (b.disabled) return; if (!inp.value.trim()) return inp.focus();
@@ -2254,7 +2284,7 @@ $("search").oninput = () => {
   $("sclear").classList.toggle("hide", !q);
   clearTimeout(sTimer);
   sTimer = setTimeout(() => {
-    if (q) { if (st.view !== "search") st.prevView = st.cur ? "conv" : st.view; if (st.view !== "search" || st.cur) go("search"); else renderView(); }
+    if (q) { if (st.view !== "search") { st.prevView = st.cur ? "conv" : st.view; st.prevConv = st.cur ? st.cur.space : ""; } if (st.view !== "search" || st.cur) go("search"); else renderView(); }
     else clearSearch();
   }, 150);
 };
@@ -2263,7 +2293,11 @@ $("search").onkeydown = (e) => {
   if (e.key === "Escape") { e.stopPropagation(); clearSearch(); $("search").blur(); }
 };
 function clearSearch(quiet) {
+  clearTimeout(sTimer);
   $("search").value = ""; $("sclear").classList.add("hide"); document.body.classList.remove("srch");
+  // חיפוש שהתחיל מתוך שיחה חוזר לאותה שיחה, והסמן נשאר בשדה החיפוש
+  const back = st.view === "search" && !quiet && st.prevView === "conv" && !isMob() && spaceOf(st.prevConv);
+  if (back) return openSpace(back, { still: true });
   if (st.view === "search" && !quiet) { st.view = st.prevView === "conv" ? "home" : st.prevView; if (isMob()) document.body.classList.remove("open"); renderNav(); renderView(); }
 }
 $("sclear").onclick = () => { clearSearch(); $("search").focus(); };
@@ -2326,7 +2360,7 @@ function switchView(p) {
   p.edit = null; setFiles(p, []); setQuote(p, null); if (rec && rec.p === p) stopRec(true); hideSugg(); closeEmo();
   p.editbar.classList.add("hide");
   const s = st.cur;
-  p.text.placeholder = p.thread ? "תגובה בשרשור" : s ? (s.dm ? "הודעה אל " + s.title : "הודעה במרחב " + s.title) : "";
+  p.text.placeholder = MINI || isMob() ? (p.thread ? "תגובה" : s ? "הודעה" : "") : p.thread ? "תגובה בשרשור" : s ? (s.dm ? "הודעה אל " + s.title : "הודעה במרחב " + s.title) : "";
   p.text.value = st.drafts[pk(p)] || ""; grow(p); count(p); fmtPreview(p);
   p.latest = []; p.older = []; p.more = false; p.divider = ""; p.loadedKey = ""; p.lastId = ""; p.stale = false; p.recenter = false;
   if (p === M) closeFind();
@@ -2344,8 +2378,10 @@ async function openSpace(s, o) {
   $("home").classList.add("hide"); $("mng").classList.add("hide"); $("conv").classList.remove("hide"); grow(M);
   if (!same) showCached(M);
   setHead(); renderNav(); loadMembers(s.space);
-  if (!mob && !o.thread) M.text.focus({ preventScroll: true });
+  if (!mob && !o.thread && !o.still) M.text.focus({ preventScroll: true });
   if (!same) await loadMsgs(M, takeWarm(s.space));
+  // בינתיים עברו לשיחה אחרת: לא פותחים לידה שרשור של השיחה הזאת
+  if (!st.cur || st.cur.space !== s.space) return;
   if (o.thread) { await openThread(o.thread); if (o.jump) jumpTo(T, o.jump); }
   else if (o.jump) jumpTo(M, o.jump);
 }
@@ -2398,8 +2434,9 @@ function patchMsg(id, fn) { for (const p of [M, T]) for (const arr of [p.older, 
 // חברי השיחה: לאזכורים (@) ולחלון הפרטים
 async function loadMembers(space, force) {
   if (st.mem[space] && !force) return st.mem[space];
-  try { st.mem[space] = (await api("members", null, "?space=" + enc(space))).members; }
-  catch (e) { if (!st.mem[space]) st.mem[space] = []; }
+  // כישלון לא נשמר כרשימה ריקה, כדי שהפעם הבאה תנסה שוב
+  try { st.mem[space] = (await api("members", null, "?space=" + enc(space))).members || []; }
+  catch (e) { return st.mem[space] || []; }
   const me = (st.mem[space] || []).find((x) => x.me);
   if (me && me.name && store.get("chat_me_name") !== me.name) { store.set("chat_me_name", me.name); paintAcct(); }
   if (st.cur && st.cur.space === space) { setHead(); for (const p of [M, T]) if (p.space) paint(p); }
@@ -2683,7 +2720,7 @@ function driveButton(a) {
 }
 function withDrive(node,a) {
   const wrap = el("div");
-  wrap.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;";
+  wrap.style.cssText = "display:flex;align-items:center;gap:6px;max-width:100%;";
   wrap.append(node,driveButton(a)); return wrap;
 }
 // כל קובץ בשיחה מקבל כפתור הורדה נפרד לידו
@@ -3112,7 +3149,8 @@ function filesPanel(s) {
       if (a.ref || a.drive) r.append(driveButton(a)); else r.append(el("span"));
       fileRows.push(entry(r, m, a.name || "קובץ", fileKind(a)));
     }
-    for (const m of msgs) for (const u of String(m.text || "").match(/https?:\/\/[^\s<>"')]+/g) || []) {
+    for (const m of msgs) for (let u of String(m.text || "").match(/https?:\/\/[^\s<>"'|{}]+/g) || []) {
+      u = u.replace(/[.,;:!?)\]}]+$/, "");
       let href; try { href = new URL(u).href; } catch { continue; }
       const r = el("div", "ftr"), em = embedOf(u), a = linkEl(u, "fn", em), known = linkInfos.get(href);
       const ic = el("i", "fi"); ic.append(icon(em ? em.icon : "link")); a.title = u; a.append(ic, el("span", "", (known && known.title) || u.replace(/^https?:\/\/(www\.)?/, "")));
@@ -3466,9 +3504,9 @@ async function react(p, m, e) {
 function startEdit(p, m) {
   p.edit = m; setFiles(p, []); setQuote(p, null);
   p.editbar.classList.remove("hide");
-  p.text.value = m.text; grow(p); fmtPreview(p); p.text.focus();
+  p.text.value = m.text; grow(p); count(p); fmtPreview(p); p.text.focus();
 }
-function stopEdit(p) { p.edit = null; p.editbar.classList.add("hide"); p.text.value = st.drafts[pk(p)] || ""; grow(p); fmtPreview(p); }
+function stopEdit(p) { p.edit = null; p.editbar.classList.add("hide"); p.text.value = st.drafts[pk(p)] || ""; grow(p); count(p); fmtPreview(p); }
 async function removeMsg(p, m) {
   const s = st.cur; if (!s) return;
   try { await api("delete", { space: s.space, id: m.id }); patchMsg(m.id, () => null); if (st.cache[s.space]) st.cache[s.space].delete(m.id); paint(M); paint(T); toast("ההודעה נמחקה"); loadMsgs(p); }
@@ -3526,7 +3564,7 @@ async function pickFile(p, f) {
 // הקריאה של כל קובץ מסתיימת לפני הבא, כדי שהמגבלות ייבדקו נכון
 async function pickFiles(p, list) { for (const f of [...list]) { await pickFile(p, f); } }
 // הקלטה קולית: לחיצה מתחילה, לחיצה נוספת מסיימת ומצרפת את ההקלטה להודעה
-let rec = null;
+let rec = null, recWait = false;
 function stopRec(discard) {
   if (!rec) return;
   const r = rec; rec = null; r.discard = !!discard;
@@ -3538,8 +3576,11 @@ async function toggleRec(p) {
   if (rec) { const same = rec.p === p; stopRec(!same); if (same) return; }
   if (p.edit) return toast("אי אפשר להקליט בזמן עריכת הודעה");
   if (!navigator.mediaDevices || !window.MediaRecorder) return toast("הדפדפן הזה לא תומך בהקלטה");
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast("אין גישה למיקרופון"); }
+  if (recWait) return;
+  let stream; const where = pk(p); recWait = true;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast("אין גישה למיקרופון"); } finally { recWait = false; }
+  // עברו שיחה בזמן שהדפדפן ביקש אישור למיקרופון
+  if (!where || pk(p) !== where || p.edit) return stream.getTracks().forEach((t) => t.stop());
   const mr = new MediaRecorder(stream), chunks = [], r = { p, mr, stream, discard: false, start: Date.now() }, t = p.mic.querySelector(".mict");
   mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   mr.onstop = () => {
@@ -3684,12 +3725,13 @@ function fmtPreview(p) {
   if (show) p.fpv.lastChild.replaceChildren(richText(v.trim(), "", true));
 }
 // אזכור: אחרי @ מוצעים חברי השיחה
-let sugg = { list: [], i: 0, from: 0, p: null };
+let sugg = { list: [], i: 0, from: 0, p: null }, memWait = false;
 function hideSugg() { $("sugg").classList.add("hide"); if (sugg.p) { sugg.p.text.setAttribute("aria-expanded", "false"); sugg.p.text.removeAttribute("aria-activedescendant"); } sugg.list = []; }
 function updateSugg(p) {
   const x = p.text, s = st.cur; if (!s || p.edit) return hideSugg();
   const m = /(^|\s)@([^\s@]*)$/.exec(x.value.slice(0, x.selectionStart));
   const mem = st.mem[s.space] || [];
+  if (m && !st.mem[s.space] && !memWait) { memWait = true; loadMembers(s.space).then((l) => { memWait = false; if (l.length && st.cur && st.cur.space === s.space && document.activeElement === x) updateSugg(p); }); }
   if (!m || !mem.length) return hideSugg();
   const q = m[2].toLowerCase();
   const list = mem.filter((u) => !u.me && u.name && u.name.toLowerCase().includes(q)).slice(0, 6);
@@ -3711,7 +3753,7 @@ function drawSugg() {
   box.style.left = Math.max(8, Math.min(r.right - box.offsetWidth, innerWidth - box.offsetWidth - 8)) + "px";
   box.style.top = Math.max(8, r.top - box.offsetHeight - 6) + "px";
 }
-function pickSugg(i) { const u = sugg.list[i], p = sugg.p, x = p.text; if (!u) return; x.setRangeText("@" + u.name + " ", sugg.from, x.selectionStart, "end"); hideSugg(); x.focus(); saveDraft(p); }
+function pickSugg(i) { const u = sugg.list[i], p = sugg.p, x = p.text; if (!u) return; x.setRangeText("@" + u.name + " ", sugg.from, x.selectionStart, "end"); hideSugg(); afterEdit(p); }
 // לפני השליחה: @שם הופך לאזכור אמיתי של גוגל
 function withMentions(text, space) {
   const mem = (st.mem[space] || []).filter((u) => u.name && !u.me).concat({ name: "כולם", uid: "users/all" }).sort((a, b) => b.name.length - a.name.length);
@@ -3773,6 +3815,33 @@ async function submit(p) {
   if (!p.fmtbar.classList.contains("hide")) p.text.focus();
   deliver(x);
 }
+// הכנת קבצים לשליחה: עד 8 מגה יחד נכנסים להודעה עצמה, ויותר מזה עולים קודם בחלקים
+async function packFiles(space, files, on) {
+  const out = [];
+  const large = files.reduce((sum,f)=>sum+f.size,0) > LEGACY_FILE;
+  const totalBytes = files.reduce((sum,f)=>sum+f.size,0) || 1; let doneBytes = 0;
+  for (const f of files) {
+    if (!large) { out.push({name:f.name,type:f.type,data:f.data || await b64(f.blob)}); continue; }
+    if (!f.uploaded) {
+      const u = await api("send",{space,uploadAction:"start",name:f.name,type:f.type,size:f.size});
+      const step = 4*1024*1024;
+      for (let offset=0;offset<f.size;offset+=step) {
+        const data = await b64(f.blob.slice(offset,offset+step));
+        // חלק שנכשל בגלל ניתוק רשת נשלח שוב (עד 4 ניסיונות), כדי שקובץ גדול לא ייפול באמצע
+        let j;
+        for (let attempt=0;;attempt++) {
+          try { j = await api("send",{space,uploadAction:"chunk",size:f.size,offset,session:u.session,proof:u.proof,data}); break; }
+          catch (e) { if (attempt >= 3 || !/^אין חיבור|^תקלה בחיבור/.test(e.message)) throw e; on(null, "החיבור נקטע, מנסה שוב…"); await new Promise((ok) => setTimeout(ok, 1500 * (attempt + 1))); }
+        }
+        if (j.attachment) f.uploaded = {attachment:j.attachment,proof:j.proof};
+        const pct = Math.round((doneBytes + Math.min(offset+step,f.size))/totalBytes*100); on(pct, "מעלה " + f.name + " · " + pct + "%");
+      }
+      if (!f.uploaded) throw new Error("ההעלאה לא הושלמה");
+    }
+    out.push(f.uploaded); doneBytes += f.size;
+  }
+  return out;
+}
 async function deliver(x) {
   if (x.inFlight) return; x.inFlight = true;
   x.state = "sending"; x.err = ""; x.progress = 0; x.progressLabel = "מכין את הקבצים…";
@@ -3780,31 +3849,7 @@ async function deliver(x) {
   try {
     const body = { space: x.space, text: withMentions(x.text, x.space) };
     if (x.thread) body.thread = x.thread;
-    if (x.files.length) {
-      body.files = [];
-      const large = x.files.reduce((sum,f)=>sum+f.size,0) > LEGACY_FILE;
-      const totalBytes = x.files.reduce((sum,f)=>sum+f.size,0) || 1; let doneBytes = 0;
-      for (const f of x.files) {
-        if (!large) { body.files.push({name:f.name,type:f.type,data:f.data || await b64(f.blob)}); continue; }
-        if (!f.uploaded) {
-          const u = await api("send",{space:x.space,uploadAction:"start",name:f.name,type:f.type,size:f.size});
-          const step = 4*1024*1024;
-          for (let offset=0;offset<f.size;offset+=step) {
-            const data = await b64(f.blob.slice(offset,offset+step));
-            // חלק שנכשל בגלל ניתוק רשת נשלח שוב (עד 4 ניסיונות), כדי שקובץ גדול לא ייפול באמצע
-            let j;
-            for (let attempt=0;;attempt++) {
-              try { j = await api("send",{space:x.space,uploadAction:"chunk",size:f.size,offset,session:u.session,proof:u.proof,data}); break; }
-              catch (e) { if (attempt >= 3 || !/^אין חיבור|^תקלה בחיבור/.test(e.message)) throw e; x.progressLabel = "החיבור נקטע, מנסה שוב…"; repaint(x.key); await new Promise((ok) => setTimeout(ok, 1500 * (attempt + 1))); }
-            }
-            if (j.attachment) f.uploaded = {attachment:j.attachment,proof:j.proof};
-            x.progress = Math.round((doneBytes + Math.min(offset+step,f.size))/totalBytes*100); x.progressLabel = "מעלה " + f.name + " · " + x.progress + "%"; repaint(x.key);
-          }
-          if (!f.uploaded) throw new Error("ההעלאה לא הושלמה");
-        }
-        body.files.push(f.uploaded); doneBytes += f.size;
-      }
-    }
+    if (x.files.length) body.files = await packFiles(x.space, x.files, (n, label) => { if (n != null) x.progress = n; x.progressLabel = label; repaint(x.key); });
     if (x.quote) body.quote = { id: x.quote.id, upd: x.quote.upd, text: (x.quote.text || "").slice(0, 80) };
     if (x.files.length) { x.progress = 100; x.progressLabel = "שולח את ההודעה…"; repaint(x.key); }
     await api("send", body);
@@ -4156,7 +4201,7 @@ function openMini(s) {
   const box = $("minis");
   const old = [...box.children].find((w) => w.dataset.space === s.space);
   if (old) { old.classList.remove("min"); return; }
-  if (box.children.length >= 3) box.firstElementChild.remove();
+  const room = Math.max(1, Math.min(3, Math.floor((innerWidth - 84) / 312))); while (box.children.length >= room) box.firstElementChild.remove();
   const w = el("div", "mwin"); w.dataset.space = s.space; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "חלון צ'אט: " + s.title);
   const h = el("div", "mwh"), t = el("button", "mwt"); t.type = "button"; t.append(spAv(s, "s24"), el("span", "", s.title)); t.title = "צמצום או הרחבה";
   t.onclick = () => w.classList.toggle("min");
@@ -4184,7 +4229,7 @@ function closeOver(id) {
 }
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
-  const o = ["viewer", "sheet", "newdm"].map($).find((x) => !x.classList.contains("hide")); if (!o) return;
+  const o = ["viewer", "sheet", "newdm", "newsp"].map($).find((x) => !x.classList.contains("hide")); if (!o) return;
   const f = focusables(o); if (!f.length) return;
   const i = f.indexOf(document.activeElement);
   if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -4209,7 +4254,7 @@ async function showReactors(m) {
   } catch (e) { openSheet("מי הגיב", [el("div", "empty", e.message)]); }
 }
 const b64 = (blob) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = bad; r.readAsDataURL(blob); });
-// העברה: הטקסט וגם הקבצים שצורפו (עד 8 מגה), עם הערה מאיפה ההודעה
+// העברה: הטקסט וגם הקבצים שצורפו, עם הערה מאיפה ההודעה
 function forward(m) {
   const from = st.cur, inp = el("input", "in"); inp.type = "search"; inp.placeholder = "חיפוש שיחה"; inp.setAttribute("aria-label", "חיפוש שיחה");
   const note = el("input", "in"); note.placeholder = "הוספת הערה (לא חובה)"; note.setAttribute("aria-label", "הערה");
@@ -4221,11 +4266,16 @@ function forward(m) {
       b.onclick = async () => {
         b.disabled = true;
         try {
-          const files = [];
-          let size = 0;
-          for (const a of (m.atts || []).filter((a) => a.ref).slice(0, MAX_FILES)) { const r = await blobOf(a); size += r.blob.size; if (size > LEGACY_FILE) break; files.push({ name: a.name, type: r.type || a.type, data: await b64(r.blob) }); }
+          const atts = m.atts || [], files = [];
+          for (const a of atts.filter((a) => a.ref)) { toast("מכין את " + a.name + "…"); const r = await blobOf(a); files.push({ name: a.name, type: r.type || a.type, size: r.blob.size, blob: r.blob }); }
+          const packed = files.length ? await packFiles(x.space, files, (n, label) => toast(label)) : [];
+          // קובץ שנמצא בדרייב עובר כקישור
+          const links = atts.filter((a) => !a.ref && a.drive).map((a) => "\n" + a.name + ": https://drive.google.com/file/d/" + a.drive + "/view").join("");
           const head = (note.value.trim() ? note.value.trim() + "\n" : "") + "הועבר מ" + (from.dm ? "צ'אט עם " : "") + from.title + " (" + (m.mine ? myName() : m.who) + "):\n";
-          await api("send", Object.assign({ space: x.space, text: head + (m.text || "") }, files.length ? { files } : {}));
+          await api("send", Object.assign({ space: x.space, text: head + (m.text || "") + links }, packed.length ? { files: packed.slice(0, MAX_FILES) } : {}));
+          // יותר קבצים ממה שנכנס להודעה אחת ממשיכים בהודעות נוספות
+          try { for (let i = MAX_FILES; i < packed.length; i += MAX_FILES) await api("send", { space: x.space, text: "", files: packed.slice(i, i + MAX_FILES) }); }
+          catch (e) { closeSheet(); loadSpaces(); return toast("ההודעה הועברה, אבל חלק מהקבצים לא: " + e.message); }
           closeSheet(); toast("ההודעה הועברה אל " + x.title); loadSpaces();
         } catch (e) { b.disabled = false; toast(e.message); }
       };
@@ -4641,10 +4691,10 @@ document.addEventListener("keydown", (e) => {
     if (!$("emo").classList.contains("hide")) return closeEmo(true);
     if (!$("menu").classList.contains("hide")) return closeMenu(true);
     if (!$("pcardp").classList.contains("hide")) return closeCard();
-    if (!$("mng").classList.contains("hide") && !typing) return closeManage();
     if (!$("sheet").classList.contains("hide")) return closeSheet();
     if (!$("newdm").classList.contains("hide")) return closeNew();
     if (!$("newsp").classList.contains("hide")) return closeNewSpace();
+    if (!$("mng").classList.contains("hide") && !typing) return closeManage();
     if (!$("findbar").classList.contains("hide")) { closeFind(); M.toBottom = true; return paint(M); }
     if (st.side) return sideBack();
     return;
