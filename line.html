@@ -53,6 +53,8 @@ const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls)
 const dayFmt = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long" });
 const timeFmt = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" });
 const KIND = { approval: "אישור" };
+// סימונים פנימיים של דף Claude מוצגים כאן במילים פשוטות
+const clean = (t) => String(t || "").replace(/\[קובץ מ-Claude: ([^\]\n|]+?) \| ([^\]\n|]*?) \|[^\]\n]*\]/g, "קובץ: \u2068$1\u2069 ($2)").replace(/^\[קלוד קוד · מאגר: ([^\]\n]+)\]\n?/, "מאגר: \u2068$1\u2069\n");
 function render(items) {
   const list = $("list"); list.textContent = "";
   let last = "";
@@ -60,7 +62,7 @@ function render(items) {
     const d = new Date(it.at), day = dayFmt.format(d);
     if (day !== last) { list.appendChild(el("div", "day", day)); last = day; }
     const m = el("div", "m" + (it.from === "me" ? " me" : ""));
-    m.appendChild(el("div", "b", it.text)).dir = "auto";
+    m.appendChild(el("div", "b", clean(it.text))).dir = "auto";
     const w = el("div", "w", (it.from === "me" ? "אני, בקו" : "Claude") + " · " + timeFmt.format(d));
     if (KIND[it.kind]) { w.append(" · "); w.appendChild(el("span", "tag", KIND[it.kind])); }
     m.appendChild(w); list.appendChild(m);
