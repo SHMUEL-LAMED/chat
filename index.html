@@ -1114,6 +1114,30 @@ pre.vdoc{white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace;tab-
 @container (max-width:330px){.tools .ib{width:28px}.pill{padding:0 6px 0 4px}.pill textarea{min-width:44px;padding-inline:4px}}
 @media (min-width:761px) and (max-width:1000px){#convhead .mgrp,#popbtn{display:none}}
 @media (max-width:760px){.navs{flex-wrap:wrap}#convhead .who b{font-size:17px}#cname{gap:6px;padding-inline:0}#cname .cchev{display:none}}
+/* שדות חיפוש ממלאים את כל גובה המסגרת, כדי שכל לחיצה עליה תפגע */
+#sbox input,.mngq input,.bq input{align-self:stretch;height:auto}
+.nsp{padding-bottom:0}
+.nsp .nbtns{bottom:0;margin-bottom:0;padding-bottom:16px;background:var(--panel)}
+/* טלפון: כל כפתור מספיק גדול לאצבע */
+@media (max-width:760px){
+  .navs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .navs .ni{height:40px;min-width:0;padding:0 10px;gap:10px}
+  .navs .ni:last-child:nth-child(odd){grid-column:1/-1}
+  .nfind{width:100%;height:48px;padding:0 26px;gap:24px;border-radius:0!important}
+  .filt .chip,.editx{height:36px}
+  .sec,.sh{height:36px}.sh{line-height:36px}
+  .rep{min-height:36px}
+  .sec .ib.sm{width:36px;height:36px;opacity:1}
+  #mmsgs .ib.sm,#side .ib.sm{width:36px!important;height:36px!important}
+  .fmtbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.fmtbar .fsep{display:none}
+  .fmtbar button{min-width:0;width:100%;height:36px}
+  .pill:has(.fmtbar:not(.hide)) .fpv{max-height:72px}
+  .pill:has(.fmtbar:not(.hide)) textarea{max-height:30vh}
+  .tgl{min-height:40px}
+  .keys td:first-child{width:50%}
+  .keys td:last-child{white-space:normal}kbd{white-space:nowrap}
+}
+@container (max-width:330px){.tools .ib{width:32px}}
 @media (min-width:1101px) and (max-width:1365px){
   body.pside #side{width:38vw}
   body.side .cwrap{padding-inline:12px}
