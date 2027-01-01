@@ -61,7 +61,7 @@ function codeBlock(code, lang) {
   const pre = el("pre"); pre.appendChild(el("code", "", code)); if (lang) pre.dataset.lang = lang;
   w.append(pre, b); return w;
 }
-const IRE = /`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\[([^\]]+)\]\(\s*(https?:\/\/[^\s)]+)\s*\)|(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]])|\*([^*\s](?:[^*]*[^*\s])?)\*/g;
+const IRE = /`([^`]+)`|\*\*(.+?)\*\*|(?<![\wא-ת])__(?=\S)((?:(?!__).)+)(?<=\S)__(?![\wא-ת]|\.\w)|~~(.+?)~~|\[([^\]]+)\]\(\s*(https?:\/\/[^\s)]+)\s*\)|(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]])|\*([^*\s](?:[^*]*[^*\s])?)\*/g;
 function inline(node, s) {
   const re = new RegExp(IRE.source, "g");
   let last = 0, m;
@@ -94,7 +94,7 @@ function renderAtts() {
   const box = $("atts"); box.textContent = "";
   atts.forEach((a, i) => box.appendChild(fileChip(a.name + (a.busy ? " – עולה " + a.pct + "%" : a.up ? " (" + sizeLabel(a.up.size) + ")" : ""), () => { a.gone = true; atts.splice(i, 1); renderAtts(); updSend(); })));
   const used = atts.reduce((n, a) => n + a.text.length, 0);
-  $("hint").textContent = uploading ? "קובץ עולה, רגע..." : used ? Math.round(used / 1000) + " מתוך " + MAX_ATT / 1000 + " אלף תווים" : "";
+  $("hint").textContent = atts.some((a) => a.busy) ? "קובץ עולה, רגע..." : used ? Math.round(used / 1000) + " מתוך " + MAX_ATT / 1000 + " אלף תווים" : "";
 }
 async function upPart(a, i, f) {
   const q = "&id=" + a.up.id + "&part=" + i + "&parts=" + a.up.parts + "&size=" + f.size + "&name=" + encodeURIComponent(a.name) + "&type=" + encodeURIComponent(f.type || "");
@@ -111,30 +111,31 @@ async function upPart(a, i, f) {
   }
   throw err;
 }
-async function uploadFile(f) {
+async function uploadFile(f, to) {
   if (!f.size) { toast("הקובץ " + f.name + " ריק"); return; }
   if (f.size > UP_MAX) { toast("הקובץ " + f.name + " גדול מדי – אפשר עד 100 מגה"); return; }
   const a = { name: f.name.replace(/[\]\n|]/g, " "), text: "", busy: true, pct: 0, up: { id: newId("f").replace(/[^a-z0-9]/gi, ""), parts: Math.ceil(f.size / UP_CHUNK), size: f.size } };
-  atts.push(a); uploading++; renderAtts(); updSend();
+  to.push(a); renderAtts(); updSend();
   try {
     for (let i = 0; i < a.up.parts && !a.gone; i++) { await upPart(a, i, f); a.pct = Math.round(((i + 1) / a.up.parts) * 100); renderAtts(); }
     a.busy = false;
   } catch (e) {
-    const k = atts.indexOf(a); if (k >= 0) atts.splice(k, 1);
+    const k = to.indexOf(a); if (k >= 0) to.splice(k, 1);
     toast("העלאת " + f.name + " נכשלה: " + e.message);
-  } finally { uploading--; renderAtts(); updSend(); }
+  } finally { renderAtts(); updSend(); }
 }
 async function addFiles(list) {
+  const to = atts; // השיחה שבה בחרו את הקבצים, גם אם עוברים ממנה בזמן ההעלאה
   for (const f of list) {
     let text = null;
     if (!/^(image|video|audio)\//.test(f.type) && f.size <= 400000) {
       try { text = await f.text(); } catch (e) { text = null; }
       if (text != null && /[\x00-\x08\x0e-\x1a]/.test(text.slice(0, 2000))) text = null;
       // קובץ טקסט שאין לו מקום בהודעה עולה כקובץ רגיל, במקום להיחתך
-      if (text != null && atts.reduce((n, a) => n + a.text.length, 0) + text.length > MAX_ATT) text = null;
+      if (text != null && to.reduce((n, a) => n + a.text.length, 0) + text.length > MAX_ATT) text = null;
     }
-    if (text != null) atts.push({ name: f.name.replace(/[\]\n]/g, " "), text });
-    else await uploadFile(f);
+    if (text != null) to.push({ name: f.name.replace(/[\]\n]/g, " "), text });
+    else await uploadFile(f, to);
   }
   renderAtts(); updSend();
 }
@@ -187,7 +188,7 @@ $("text").addEventListener("paste", (e) => { const f = [...((e.clipboardData && 
 
 // ---- שליחה
 function grow() { const t = $("text"); t.style.height = "auto"; t.style.height = Math.min(260, t.scrollHeight) + "px"; updJump(); }
-function updSend() { $("sendbtn").disabled = sending || uploading > 0 || (!$("text").value.trim() && !atts.length); }
+function updSend() { $("sendbtn").disabled = sending || atts.some((a) => a.busy) || (!$("text").value.trim() && !atts.length); }
 $("text").addEventListener("input", () => { grow(); updSend(); store.set("claude_draft_" + cur, $("text").value); });
 $("text").addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
@@ -196,11 +197,11 @@ $("text").addEventListener("keydown", (e) => {
 cmp.onsubmit = (e) => {
   e.preventDefault();
   if (sending) return;
-  if (uploading) { toast("רגע, קובץ עדיין עולה"); return; }
+  if (atts.some((a) => a.busy)) { toast("רגע, קובץ עדיין עולה"); return; }
   const t = $("text"); let body = t.value.trim();
   if (atts.length) body = (body || "מצורף קובץ") + atts.map((a) => a.up ? "\n\n[קובץ שהועלה: " + a.name + " | " + sizeLabel(a.up.size) + " | מזהה: " + a.up.id + " | חלקים: " + a.up.parts + "]" : "\n\n[קובץ מצורף: " + a.name + "]\n```\n" + a.text + "\n```").join("");
   if (!body) return;
-  stopDict(); t.value = ""; atts = []; renderAtts(); grow(); store.set("claude_draft_" + cur, "");
+  stopDict(); t.value = ""; atts.length = 0; renderAtts(); grow(); store.set("claude_draft_" + cur, "");
   send(body);
 };
 // ההנחיות של הפרויקט נשלחות פעם אחת בכל שיחה (ושוב אם השתנו), בתוך סימון ברור
@@ -242,7 +243,7 @@ async function send(body, o) {
     if (items.length && !items.some((m) => "conv" in m) && cur !== OLD) openConv(OLD);
   } catch (err) {
     items = items.filter((m) => m !== tmp);
-    failed.push({ id: "f" + Date.now(), conv: cid, text, key, at: tmp.at, err: err.message });
+    setFailed(failed.concat({ id: "f" + Date.now(), conv: cid, text, key, at: tmp.at, err: err.message }));
     sig = ""; render(); toast(err.message);
   } finally { sending = false; updSend(); }
 }
@@ -259,6 +260,7 @@ async function load() {
       if (list.length && Date.now() - list[0].last < 6 * 3600e3) cur = list[0].id;
       else { cur = newId(); meta[cur] = { made: Date.now(), mode }; if (mode === "code") Object.assign(meta[cur], lastRepo()); saveMeta(); }
       store.set("claude_cur", cur);
+      attsOf.set(cur, atts); // קבצים שצורפו עוד לפני שהשיחה נטענה
     }
     mode = convMode(cur);
     loadDraft();
@@ -322,7 +324,7 @@ function renderPanel() {
   const con = sec("חיבור");
   const cr = el("div", "pr"); const dot = el("i", "dot" + (live ? " on" : "")); cr.append(dot, el("span", "", live ? "Claude מחובר" : "Claude לא מחובר כרגע")); con.appendChild(cr);
   const mineN = mine.filter((m) => m.from === "me").length, ansN = mine.length - mineN;
-  con.appendChild(row(IC.chat, "הודעות בשיחה", null, { small: mineN + " שלך · " + ansN + " תשובות" }));
+  con.appendChild(row(IC.chat, "הודעות בשיחה", null, { small: "\u2067" + mineN + " שלך · " + ansN + " תשובות\u2069" }));
   const files = []; for (const m of mine) if (m.from === "me") for (const f of parse(m.text).files) if (!files.includes(f)) files.push(f);
   if (files.length) { const fs = sec("קבצים ששלחת"); for (const f of files.slice(0, 12)) fs.appendChild(row(IC.file, f)); if (files.length > 12) fs.appendChild(el("div", "more", "ועוד " + (files.length - 12))); }
   const blocks = codeBlocks(cur);
@@ -415,7 +417,7 @@ async function checkVersion() {
     if (!r.ok) return;
     const m = (await r.text()).match(/const VER = "([^"]+)"/);
     if (!m || m[1] === VER) return;
-    const busy = sending || $("dlg").open || $("text").value.trim() || atts.length || renaming || editing || rec;
+    const busy = sending || $("dlg").open || $("text").value.trim() || [...attsOf.values()].some((l) => l.length) || renaming || editing || rec;
     if (busy) { toast("יש גרסה חדשה של הדף", "רענון", () => location.replace(location.pathname + "?v=" + encodeURIComponent(m[1]))); return; }
     location.replace(location.pathname + "?v=" + encodeURIComponent(m[1]));
   } catch (e) {}

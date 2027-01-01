@@ -19,6 +19,7 @@
 ## בדיקות
 
 - `node test/drive-videos.mjs` – בדיקת דפדפן למסך "סרטונים מדרייב" (דורש Playwright).
+- `node test/fixes.mjs` – הפעולות העיקריות, תקלות שתוקנו ומידות מסך, מול שרת מדומה (`test/mock.mjs`, דורש Playwright). אפשר להריץ חלק אחד: `chat`, `flows`, `claude` או `layout`.
 - `node test/csp.mjs` – חתימות הסקריפטים ב-CSP. אחרי כל שינוי בסקריפט: `node test/csp.mjs --fix`, אחרת הדף נשאר ריק.
 - `node test/sim-link.mjs` – פעולת `link` בגשר, עם רשת מדומה.
 - `node test/preview.mjs` – בדיקת דפדפן (דורש Playwright).

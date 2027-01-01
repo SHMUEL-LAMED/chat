@@ -14,7 +14,6 @@ if (!token) location.replace("./");
 const OLD = "old", OWNER = "SHMUEL-LAMED";
 const REPOS = ["rosh-berosh-2", "1", "SongToNotes", "Email-management-line", "shmuel-lamed.github.io"];
 const MAX_ATT = 12000, UP_CHUNK = 3 * 1024 * 1024, UP_MAX = 100 * 1024 * 1024;
-let uploading = 0;
 let items = [], live = false, sig = "", sending = false, loaded = false, failed = [], editing = "", editDraft = null;
 let meta = store.get("claude_convs", {}); if (!meta || typeof meta !== "object" || Array.isArray(meta)) meta = {};
 let projects = store.get("claude_projects", []); if (!Array.isArray(projects)) projects = [];
@@ -22,7 +21,13 @@ let cur = store.get("claude_cur", "") || "";
 let mode = store.get("claude_mode", "chat") === "code" ? "code" : "chat";
 let view = "chat"; // chat | chats | projects | p:<id>
 let chatQ = "", chatsSig = "";
-let atts = [];
+// הקבצים המצורפים נשמרים לכל שיחה בנפרד, כדי שמעבר שיחה לא ימחק אותם
+const attsOf = new Map();
+function attList(id) { if (!attsOf.has(id)) attsOf.set(id, []); return attsOf.get(id); }
+let atts = attList(cur);
+// הודעות שלא נשלחו נשמרות עד שסוגרים את הכרטיסייה, כדי שרענון לא ימחק אותן
+try { const f = JSON.parse(sessionStorage.getItem("claude_failed") || "[]"); if (Array.isArray(f)) failed = f.filter((x) => x && typeof x.text === "string"); } catch (e) {}
+function setFailed(list) { failed = list; try { sessionStorage.setItem("claude_failed", JSON.stringify(list)); } catch (e) {} }
 const prefs = Object.assign({ side: "left", theme: (store.get("chat_prefs", {}) || {}).theme || "auto", fs: "m", enter: true, serif: false }, store.get("claude_prefs", {}) || {});
 let fb = store.get("claude_fb", {}); if (!fb || typeof fb !== "object") fb = {};
 let chatTab = "active", projQ = "", projSearch = false, projSort = store.get("claude_psort", "updated");
@@ -146,7 +151,8 @@ function openSettings() {
 // ---- פענוח ההודעות: כותרת קלוד קוד, הנחיות פרויקט, קבצים מצורפים
 const HEAD_RE = /^\[קלוד קוד(?: · מאגר: ([^\]·\n]+?))?(?: · ענף: ([^\]·\n]+?))?\]\n?/;
 const PROJ_RE = /^\[הנחיות הפרויקט: ([^\]\n]+)\]\n([\s\S]*?)\n\[סוף ההנחיות\]\n*/;
-const ATT_RE = /\n*\[קובץ מצורף: ([^\]\n]+)\]\n```\n[\s\S]*?(\n```|$)/g;
+// הקבצים תמיד בסוף ההודעה, ולכן ``` בתוך הקובץ עצמו לא מסיים אותו
+const ATT_RE = /\n*\[קובץ מצורף: ([^\]\n]+)\]\n```\n[\s\S]*?(\n```(?=\s*$|\n\n\[קובץ (?:מצורף|שהועלה): )|$)/g;
 const UP_RE = /\n*\[קובץ שהועלה: ([^\]\n|]+?) \| [^\]\n]*\]/g;
 function parse(t) {
   let s = String(t), code = null, proj = null, m;

@@ -121,7 +121,7 @@ function openConv(id) {
   cur = id; view = "chat"; mode = convMode(id); store.set("claude_cur", cur); store.set("claude_mode", mode);
   sig = ""; editing = ""; loadDraft(); render();
 }
-function loadDraft() { stopDict(); $("text").value = store.get("claude_draft_" + cur, "") || ""; atts = []; renderAtts(); grow(); updSend(); }
+function loadDraft() { stopDict(); $("text").value = store.get("claude_draft_" + cur, "") || ""; atts = attList(cur); renderAtts(); grow(); updSend(); }
 function tagEl(ic, text, ltr, fn) {
   const t = el(fn ? "button" : "span", "tag" + (ltr ? " ltr" : "")); if (fn) { t.type = "button"; t.onclick = fn; }
   const ts = el("span", "", text); if (!ltr) ts.dir = "auto"; t.append(icon(ic), ts); return t;
@@ -310,7 +310,7 @@ function userMsg(m) {
     const row = el("div", "row");
     const no = el("button", "btn", "ביטול"); no.type = "button"; no.onclick = () => { editing = ""; sig = ""; render(); };
     const ok = el("button", "btn pri", "שליחה מחדש"); ok.type = "button";
-    ok.onclick = () => { const v = ta.value.trim(); if (!v && !P.attPart) return; editing = ""; send((v || "מצורף קובץ") + P.attPart); };
+    ok.onclick = () => { const v = ta.value.trim(); if (!v && !P.attPart) return; if (sending) return toast("רגע, הודעה קודמת עדיין נשלחת"); editing = ""; if (m.status === "fail") setFailed(failed.filter((f) => f.id !== m.id)); send((v || "מצורף קובץ") + P.attPart); };
     ta.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ok.click(); if (e.key === "Escape") no.click(); };
     row.append(no, ok); ed.append(ta, row); wrap.appendChild(ed);
     setTimeout(() => { ta.focus(); ta.style.height = Math.min(320, ta.scrollHeight + 4) + "px"; });
@@ -323,9 +323,9 @@ function userMsg(m) {
   const acts = el("div", "uacts");
   if (m.status === "fail") {
     acts.append(el("span", "err", "לא נשלח" + (m.err ? " – " + m.err : "")),
-      ibtn(IC.retry, "ניסיון חוזר", () => { failed = failed.filter((f) => f.id !== m.id); send(m.text, { plain: true, key: m.key }); }),
-      ibtn(IC.edit, "עריכה", () => { failed = failed.filter((f) => f.id !== m.id); const t = $("text"); t.value = P.text; grow(); updSend(); t.focus(); sig = ""; render(); }),
-      ibtn(IC.trash, "הסרה", () => { failed = failed.filter((f) => f.id !== m.id); sig = ""; render(); }));
+      ibtn(IC.retry, "ניסיון חוזר", () => { if (sending) return toast("רגע, הודעה קודמת עדיין נשלחת"); setFailed(failed.filter((f) => f.id !== m.id)); send(m.text, { plain: true, key: m.key }); }),
+      ibtn(IC.edit, "עריכה", () => { editing = m.id; editDraft = null; sig = ""; render(); }),
+      ibtn(IC.trash, "הסרה", () => { setFailed(failed.filter((f) => f.id !== m.id)); sig = ""; render(); }));
   } else {
     acts.append(ibtn(IC.copy, "העתקה", (e) => copy(P.text, e.currentTarget)));
     if (m.status !== "new" || !String(m.id).startsWith("tmp")) acts.append(ibtn(IC.edit, "עריכה ושליחה מחדש", () => { editing = m.id; editDraft = null; sig = ""; render(); }));
